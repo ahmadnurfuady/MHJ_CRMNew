@@ -911,6 +911,12 @@ onBeforeUnmount(() => {
   color: #94a3b8;
 }
 
+/* Use the custom clear button below instead of the browser's native one. */
+.hospital-search input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
+  display: none;
+}
+
 .hospital-search__loading {
   width: 15px;
   height: 15px;
