@@ -1,0 +1,3578 @@
+[
+  {
+    "dir": "req",
+    "method": "GET",
+    "url": "http://localhost:5174/src/api/index.ts",
+    "post": null
+  },
+  {
+    "dir": "resp",
+    "status": 200,
+    "url": "http://localhost:5174/src/api/index.ts",
+    "body": "import.meta.env = {\"BASE_URL\": \"/\", \"DEV\": true, \"MODE\": \"development\", \"PROD\": false, \"SSR\": false, \"VITE_API_BASE_URL\": \"https://mhjcrmapi.siapsoft.com/api/\", \"VITE_FCM_TOKEN_ENDPOINT\": \"/fcm/device-token\", \"VITE_FIREBASE_API_KEY\": \"AIzaSyABrrc5Gfry_ZzNBvI1Mcvcn3vSj4IiebA\", \"VITE_FIREBASE_APP_ID\": \"1:507488945887:web:60891882cc9e32b2ddcb6a\", \"VITE_FIREBASE_AUTH_DOMAIN\": \"siapmhjcrmapi.firebaseapp.com\", \"VITE_FIREBASE_MEASUREMENT_ID\": \"G-WSXHKTJCYN\", \"VITE_FIREBASE_MESSAGING_SENDER_ID\": \"507488945887\", \"VITE_FIREBASE_PROJECT_ID\": \"siapmhjcrmapi\", \"VITE_FIREBASE_STORAGE_BUCKET\": \"siapmhjcrmapi.firebasestorage.app\", \"VITE_FIREBASE_VAPID_KEY\": \"BM41DkeMCW6kXEtgibapSB353UeWzIbGBcHtCfs_tEBsJahA407shfcAxgoiFmZIDPKNStC_lrNMQxO4eCEVoBk\", \"VITE_GOOGLE_MAPS_BROWSER_KEY\": \"AIzaSyBPPnFf0Jo8xv64n1kpegs5-nnPg48Eu0o\"};import axios from \"/node_modules/.vite/deps/axios.js?v=ef137a13\";\nimport { triggerSessionExpired } from \"/src/store/sessionSignal.ts\";\nfunction resolveBaseUrl() {\n  const envUrl = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_APP_API_URL || \"https://mhjcrmapi.siapsoft.com/api\";\n  let url = envUrl.trim().replace(/\\/+$/, \"\");\n  if (!url.endsWith(\"/api\")) {\n    url = `${url}/api`;\n  }\n  return url;\n}\nexport const BASE_API_URL = resolveBaseUrl();\nconst isDevelopment = import.meta.env.VITE_APP_DEVELOPMENT === \"true\";\nfunction resolveEndpoint(endpoint) {\n  const clean = endpoint.replace(/^\\/+/, \"\");\n  return isDevelopment ? `/dev/${clean}` : `/${clean}`;\n}\nconst client = axios.create({\n  baseURL: BASE_API_URL,\n  timeout: 15e3,\n  headers: {\n    \"Content-Type\": \"application/json\",\n    Accept: \"application/json\",\n    // Penanda asal request; backend membedakan input web vs mobile di /api/* yang sama.\n    \"X-Client-Platform\": \"web\"\n  }\n});\nlet sessionActive = false;\nfunction clearSessionStorage() {\n  localStorage.removeItem(\"token\");\n  localStorage.removeItem(\"refresh_token\");\n  localStorage.removeItem(\"user\");\n  localStorage.removeItem(\"menuuser\");\n  localStorage"
+  },
+  {
+    "dir": "req",
+    "method": "GET",
+    "url": "https://mhjcrmapi.siapsoft.com/api/menuweb",
+    "post": null
+  },
+  {
+    "dir": "req",
+    "method": "GET",
+    "url": "http://localhost:5174/src/api/response.ts",
+    "post": null
+  },
+  {
+    "dir": "resp",
+    "status": 200,
+    "url": "https://mhjcrmapi.siapsoft.com/api/menuweb",
+    "body": {
+      "dbmenu2": [
+        {
+          "NamaCaption": "Dashboard",
+          "namaparent": "",
+          "USERID": "admin@gmail.com",
+          "L0": "0",
+          "L1": "01",
+          "Parent": "",
+          "CAPTION": "Dashboard",
+          "ICON": "LayoutDashboard",
+          "pathfile": "/crmAdmin",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": null,
+          "Status": "0",
+          "tambah": "1",
+          "hapus": "1",
+          "koreksi": "1",
+          "export": "0",
+          "ImageIndex": "-1",
+          "TreeLevel": "1",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "Dashboard"
+        },
+        {
+          "NamaCaption": "Contacts",
+          "namaparent": "",
+          "USERID": "admin@gmail.com",
+          "L0": "0",
+          "L1": "02",
+          "Parent": "",
+          "CAPTION": "Contacts",
+          "ICON": "Users",
+          "pathfile": "/crmAdmin/contacts",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": null,
+          "Status": "0",
+          "tambah": "1",
+          "hapus": "1",
+          "koreksi": "1",
+          "export": "0",
+          "ImageIndex": "-1",
+          "TreeLevel": "1",
+          "cakupan_tampil": "2",
+          "cakupan_tambah": "1",
+          "cakupan_koreksi": "1",
+          "cakupan_hapus": "1",
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "Contacts"
+        },
+        {
+          "NamaCaption": "Hospital",
+          "namaparent": "",
+          "USERID": "admin@gmail.com",
+          "L0": "0",
+          "L1": "03",
+          "Parent": "",
+          "CAPTION": "Hospital",
+          "ICON": "Building2",
+          "pathfile": "/crmAdmin/companies",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": null,
+          "Status": "0",
+          "tambah": "1",
+          "hapus": "1",
+          "koreksi": "1",
+          "export": "0",
+          "ImageIndex": "-1",
+          "TreeLevel": "1",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "Hospital"
+        },
+        {
+          "NamaCaption": "Projects",
+          "namaparent": "",
+          "USERID": "admin@gmail.com",
+          "L0": "0",
+          "L1": "05",
+          "Parent": "",
+          "CAPTION": "Projects",
+          "ICON": "Package",
+          "pathfile": "/crmAdmin/Projects/list",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": null,
+          "Status": "0",
+          "tambah": "1",
+          "hapus": "1",
+          "koreksi": "1",
+          "export": "0",
+          "ImageIndex": "-1",
+          "TreeLevel": "1",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "Projects"
+        },
+        {
+          "NamaCaption": "Tasks",
+          "namaparent": "",
+          "USERID": "admin@gmail.com",
+          "L0": "0",
+          "L1": "06",
+          "Parent": "",
+          "CAPTION": "Tasks",
+          "ICON": "CheckSquare",
+          "pathfile": "/crmAdmin/task",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": null,
+          "Status": "0",
+          "tambah": "1",
+          "hapus": "1",
+          "koreksi": "1",
+          "export": "0",
+          "ImageIndex": "-1",
+          "TreeLevel": "1",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "Tasks"
+        },
+        {
+          "NamaCaption": "Report",
+          "namaparent": "",
+          "USERID": "admin@gmail.com",
+          "L0": "0",
+          "L1": "07",
+          "Parent": "",
+          "CAPTION": "Report",
+          "ICON": "BarChart3",
+          "pathfile": "/crmAdmin/Report",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": null,
+          "Status": "0",
+          "tambah": "1",
+          "hapus": "1",
+          "koreksi": "1",
+          "export": "0",
+          "ImageIndex": "-1",
+          "TreeLevel": "1",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "Report"
+        },
+        {
+          "NamaCaption": "Kalender",
+          "namaparent": "",
+          "USERID": "admin@gmail.com",
+          "L0": "0",
+          "L1": "08",
+          "Parent": "",
+          "CAPTION": "Kalender",
+          "ICON": "Calendar",
+          "pathfile": "/crmAdmin/calendar",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": null,
+          "Status": "0",
+          "tambah": "1",
+          "hapus": "1",
+          "koreksi": "1",
+          "export": "0",
+          "ImageIndex": "-1",
+          "TreeLevel": "1",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "Kalender"
+        },
+        {
+          "NamaCaption": "User",
+          "namaparent": "",
+          "USERID": "admin@gmail.com",
+          "L0": "0",
+          "L1": "09",
+          "Parent": "",
+          "CAPTION": "User",
+          "ICON": "Users",
+          "pathfile": "/crmAdmin/users",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": null,
+          "Status": "0",
+          "tambah": "1",
+          "hapus": "1",
+          "koreksi": "1",
+          "export": "0",
+          "ImageIndex": "-1",
+          "TreeLevel": "1",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "User"
+        },
+        {
+          "NamaCaption": "    User list",
+          "namaparent": "User",
+          "USERID": "admin@gmail.com",
+          "L0": "1",
+          "L1": "0901",
+          "Parent": "09",
+          "CAPTION": "User list",
+          "ICON": "Users",
+          "pathfile": "/crmAdmin/users/list",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": null,
+          "Status": "0",
+          "tambah": "1",
+          "hapus": "1",
+          "koreksi": "1",
+          "export": "0",
+          "ImageIndex": "-1",
+          "TreeLevel": "2",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "User > User list"
+        },
+        {
+          "NamaCaption": "    Roles & Permission",
+          "namaparent": "User",
+          "USERID": "admin@gmail.com",
+          "L0": "1",
+          "L1": "0902",
+          "Parent": "09",
+          "CAPTION": "Roles & Permission",
+          "ICON": "Shield",
+          "pathfile": "/crmAdmin/roles",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": null,
+          "Status": "0",
+          "tambah": "1",
+          "hapus": "1",
+          "koreksi": "1",
+          "export": "0",
+          "ImageIndex": "-1",
+          "TreeLevel": "2",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "User > Roles & Permission"
+        },
+        {
+          "NamaCaption": "Settings",
+          "namaparent": "",
+          "USERID": "admin@gmail.com",
+          "L0": "0",
+          "L1": "10",
+          "Parent": "",
+          "CAPTION": "Settings",
+          "ICON": "Settings",
+          "pathfile": "/crmAdmin/settings",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": null,
+          "Status": "0",
+          "tambah": "1",
+          "hapus": "1",
+          "koreksi": "1",
+          "export": "1",
+          "ImageIndex": "-1",
+          "TreeLevel": "1",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "Settings"
+        },
+        {
+          "NamaCaption": "    Promo",
+          "namaparent": "Settings",
+          "USERID": "admin@gmail.com",
+          "L0": "1",
+          "L1": "1001",
+          "Parent": "10",
+          "CAPTION": "Promo",
+          "ICON": "Tag",
+          "pathfile": "/crmAdmin/settings/promo",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": null,
+          "Status": "0",
+          "tambah": "1",
+          "hapus": "1",
+          "koreksi": "1",
+          "export": "1",
+          "ImageIndex": "-1",
+          "TreeLevel": "2",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "Settings > Promo"
+        },
+        {
+          "NamaCaption": "    Target",
+          "namaparent": "Settings",
+          "USERID": "admin@gmail.com",
+          "L0": "1",
+          "L1": "1002",
+          "Parent": "10",
+          "CAPTION": "Target",
+          "ICON": "Target",
+          "pathfile": "/crmAdmin/settings/target",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": null,
+          "Status": "0",
+          "tambah": "1",
+          "hapus": "1",
+          "koreksi": "1",
+          "export": "1",
+          "ImageIndex": "-1",
+          "TreeLevel": "2",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "Settings > Target"
+        },
+        {
+          "NamaCaption": "Master",
+          "namaparent": "",
+          "USERID": "admin@gmail.com",
+          "L0": "0",
+          "L1": "11",
+          "Parent": "",
+          "CAPTION": "Master",
+          "ICON": "Database",
+          "pathfile": "/crmAdmin/master",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": "",
+          "Status": "1",
+          "tambah": "0",
+          "hapus": "0",
+          "koreksi": "0",
+          "export": "0",
+          "ImageIndex": "0",
+          "TreeLevel": "1",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "Master"
+        },
+        {
+          "NamaCaption": "    Jabatan",
+          "namaparent": "Master",
+          "USERID": "admin@gmail.com",
+          "L0": "1",
+          "L1": "1101",
+          "Parent": "11",
+          "CAPTION": "Jabatan",
+          "ICON": "UserCheck",
+          "pathfile": "/crmAdmin/master/jabatan",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": "",
+          "Status": "1",
+          "tambah": "1",
+          "hapus": "1",
+          "koreksi": "1",
+          "export": "0",
+          "ImageIndex": "0",
+          "TreeLevel": "2",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "Master > Jabatan"
+        },
+        {
+          "NamaCaption": "    Tipe Marketing",
+          "namaparent": "Master",
+          "USERID": "admin@gmail.com",
+          "L0": "1",
+          "L1": "1102",
+          "Parent": "11",
+          "CAPTION": "Tipe Marketing",
+          "ICON": "Tag",
+          "pathfile": "/crmAdmin/master/tipemarketing",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": "",
+          "Status": "1",
+          "tambah": "0",
+          "hapus": "0",
+          "koreksi": "0",
+          "export": "0",
+          "ImageIndex": "0",
+          "TreeLevel": "2",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "Master > Tipe Marketing"
+        },
+        {
+          "NamaCaption": "    Devisi",
+          "namaparent": "Master",
+          "USERID": "admin@gmail.com",
+          "L0": "1",
+          "L1": "1103",
+          "Parent": "11",
+          "CAPTION": "Devisi",
+          "ICON": "Layers",
+          "pathfile": "/crmAdmin/master/devisi",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": "",
+          "Status": "1",
+          "tambah": "0",
+          "hapus": "0",
+          "koreksi": "0",
+          "export": "0",
+          "ImageIndex": "0",
+          "TreeLevel": "2",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "Master > Devisi"
+        },
+        {
+          "NamaCaption": "    Cabang",
+          "namaparent": "Master",
+          "USERID": "admin@gmail.com",
+          "L0": "1",
+          "L1": "1104",
+          "Parent": "11",
+          "CAPTION": "Cabang",
+          "ICON": "Map",
+          "pathfile": "/crmAdmin/master/cabang",
+          "ACCESS": "0",
+          "HASACCESS": "1",
+          "FLAGKRM": "",
+          "Status": "1",
+          "tambah": "0",
+          "hapus": "0",
+          "koreksi": "0",
+          "export": "0",
+          "ImageIndex": "0",
+          "TreeLevel": "2",
+          "cakupan_tampil": null,
+          "cakupan_tambah": null,
+          "cakupan_koreksi": null,
+          "cakupan_hapus": null,
+          "pathfiledefault": "/crmAdmin",
+          "captiondefault": "Dashboard",
+          "captionmenu": "Master > Cabang"
+        }
+      ],
+      "user": "admin@gmail.com"
+    }
+  },
+  {
+    "dir": "resp",
+    "status": 200,
+    "url": "http://localhost:5174/src/api/response.ts",
+    "body": "import { getUserErrorMessage } from \"/src/utils/errorParser.ts\";\nexport function isRecord(value) {\n  return typeof value === \"object\" && value !== null && !Array.isArray(value);\n}\nfunction readMeta(source) {\n  const page = source.current_page ?? source.currentPage ?? source.page;\n  const perPage = source.per_page ?? source.perPage ?? source.page_size;\n  const total = source.total ?? source.total_count;\n  const lastPage = source.last_page ?? source.lastPage ?? source.total_pages;\n  if ([page, perPage, total, lastPage].every((value) => value === void 0)) {\n    for (const key of [\"meta\", \"pagination\"]) {\n      const nested = source[key];\n      if (isRecord(nested)) {\n        const nestedMeta = readMeta(nested);\n        if (nestedMeta) return nestedMeta;\n      }\n    }\n    return void 0;\n  }\n  const meta = {};\n  if (page !== void 0) meta.page = Number(page);\n  if (perPage !== void 0) meta.perPage = Number(perPage);\n  if (total !== void 0) meta.total = Number(total);\n  if (lastPage !== void 0) meta.lastPage = Number(lastPage);\n  return meta;\n}\nexport function extractList(payload, keys = []) {\n  if (Array.isArray(payload)) return { items: payload };\n  if (!isRecord(payload)) return { items: [] };\n  const containers = [payload];\n  if (isRecord(payload.data)) containers.push(payload.data);\n  for (const container of containers) {\n    for (const key of [...keys, \"data\", \"items\"]) {\n      const value = container[key];\n      if (Array.isArray(value)) {\n        return { items: value, meta: readMeta(container) };\n      }\n      if (isRecord(value) && Array.isArray(value.data)) {\n        return { items: value.data, meta: readMeta(value) };\n      }\n    }\n  }\n  return { items: [] };\n}\nexport function extractItem(payload, keys = []) {\n  if (!isRecord(payload)) return null;\n  for (const key of keys) {\n    const value = payload[key];\n    if (isRecord(value)) return value;\n    if (Array.isArray(value) && isRecord(value[0])) return value[0];\n  }\n  if (isRecord(payload.data)) return payload"
+  },
+  {
+    "dir": "req",
+    "method": "GET",
+    "url": "https://mhjcrmapi.siapsoft.com/api/notifications",
+    "post": null
+  },
+  {
+    "dir": "req",
+    "method": "GET",
+    "url": "https://mhjcrmapi.siapsoft.com/api/notifications/unreadcount",
+    "post": null
+  },
+  {
+    "dir": "resp",
+    "status": 200,
+    "url": "https://mhjcrmapi.siapsoft.com/api/notifications",
+    "body": []
+  },
+  {
+    "dir": "resp",
+    "status": 200,
+    "url": "https://mhjcrmapi.siapsoft.com/api/notifications/unreadcount",
+    "body": {
+      "count": 0
+    }
+  },
+  {
+    "dir": "req",
+    "method": "GET",
+    "url": "https://mhjcrmapi.siapsoft.com/api/company?per_page=10",
+    "post": null
+  },
+  {
+    "dir": "req",
+    "method": "GET",
+    "url": "https://mhjcrmapi.siapsoft.com/api/company/filters",
+    "post": null
+  },
+  {
+    "dir": "resp",
+    "status": 200,
+    "url": "https://mhjcrmapi.siapsoft.com/api/company/filters",
+    "body": {
+      "status_peluang": [
+        {
+          "value": "all",
+          "label": "Semua"
+        },
+        {
+          "value": "has",
+          "label": "Ada Peluang"
+        },
+        {
+          "value": "none",
+          "label": "Tanpa Peluang"
+        },
+        {
+          "value": "many",
+          "label": "Banyak Peluang (≥ 3)"
+        }
+      ],
+      "sort": [
+        {
+          "value": "default",
+          "label": "Default"
+        },
+        {
+          "value": "name_asc",
+          "label": "Nama A-Z"
+        },
+        {
+          "value": "name_desc",
+          "label": "Nama Z-A"
+        },
+        {
+          "value": "opportunity_desc",
+          "label": "Banyak Peluang"
+        },
+        {
+          "value": "opportunity_asc",
+          "label": "Peluang Paling Sedikit"
+        },
+        {
+          "value": "sales_desc",
+          "label": "Penjualan Tertinggi"
+        },
+        {
+          "value": "visit_recent",
+          "label": "Kunjungan Terakhir"
+        },
+        {
+          "value": "visit_oldest",
+          "label": "Kunjungan Terlama"
+        },
+        {
+          "value": "installed_desc",
+          "label": "Alat Terpasang Terbanyak"
+        }
+      ],
+      "installed_base": [
+        {
+          "value": "all",
+          "label": "Semua"
+        },
+        {
+          "value": "installed",
+          "label": "Ada Alat Terpasang"
+        },
+        {
+          "value": "not_installed",
+          "label": "Belum Ada Terpasang"
+        }
+      ],
+      "visit_urgency": [
+        {
+          "value": "all",
+          "label": "Semua"
+        },
+        {
+          "value": "lt_30",
+          "label": "< 30 Hari"
+        },
+        {
+          "value": "30_90",
+          "label": "30 - 90 Hari"
+        },
+        {
+          "value": "gt_90",
+          "label": "> 90 Hari / Baru"
+        },
+        {
+          "value": "never",
+          "label": "Belum Dikunjungi"
+        }
+      ],
+      "grading": [
+        {
+          "value": "all",
+          "label": "Semua"
+        },
+        {
+          "value": "A",
+          "label": "Grade A"
+        },
+        {
+          "value": "B",
+          "label": "Grade B"
+        },
+        {
+          "value": "C",
+          "label": "Grade C"
+        },
+        {
+          "value": "D",
+          "label": "Grade D"
+        }
+      ],
+      "tipe_penyelenggara": [
+        {
+          "value": "all",
+          "label": "Semua"
+        },
+        {
+          "value": "A",
+          "label": "A"
+        },
+        {
+          "value": "B",
+          "label": "B"
+        },
+        {
+          "value": "C",
+          "label": "C"
+        },
+        {
+          "value": "D",
+          "label": "D"
+        },
+        {
+          "value": "D Pratama",
+          "label": "D Pratama"
+        },
+        {
+          "value": "BUMN",
+          "label": "BUMN"
+        },
+        {
+          "value": "Organisasi Sosial",
+          "label": "Organisasi Sosial"
+        },
+        {
+          "value": "Pemda Kab/Kota",
+          "label": "Pemda Kab/Kota"
+        },
+        {
+          "value": "Pemda Provinsi",
+          "label": "Pemda Provinsi"
+        },
+        {
+          "value": "Pemerintah Pusat",
+          "label": "Pemerintah Pusat"
+        },
+        {
+          "value": "Polri",
+          "label": "Polri"
+        },
+        {
+          "value": "Swasta",
+          "label": "Swasta"
+        },
+        {
+          "value": "TNI",
+          "label": "TNI"
+        }
+      ],
+      "cabang": [
+        {
+          "value": "all",
+          "label": "Semua",
+          "hospital_count": null,
+          "province_count": null
+        },
+        {
+          "value": "00",
+          "label": "SURABAYA PUSAT",
+          "kode_cabang": "00",
+          "nama_cabang": "SURABAYA PUSAT",
+          "hospital_count": 0,
+          "province_count": 0
+        },
+        {
+          "value": "01",
+          "label": "SURABAYA",
+          "kode_cabang": "01",
+          "nama_cabang": "SURABAYA",
+          "hospital_count": 3,
+          "province_count": 3
+        },
+        {
+          "value": "02",
+          "label": "SURABAYA TIDAR",
+          "kode_cabang": "02",
+          "nama_cabang": "SURABAYA TIDAR",
+          "hospital_count": 0,
+          "province_count": 0
+        },
+        {
+          "value": "03",
+          "label": "JAKARTA",
+          "kode_cabang": "03",
+          "nama_cabang": "JAKARTA",
+          "hospital_count": 6,
+          "province_count": 6
+        },
+        {
+          "value": "04",
+          "label": "SOLO",
+          "kode_cabang": "04",
+          "nama_cabang": "SOLO",
+          "hospital_count": 2,
+          "province_count": 2
+        },
+        {
+          "value": "05",
+          "label": "MAKASSAR",
+          "kode_cabang": "05",
+          "nama_cabang": "MAKASSAR",
+          "hospital_count": 7,
+          "province_count": 7
+        },
+        {
+          "value": "06",
+          "label": "PEKAN BARU",
+          "kode_cabang": "06",
+          "nama_cabang": "PEKAN BARU",
+          "hospital_count": 7,
+          "province_count": 7
+        },
+        {
+          "value": "07",
+          "label": "MEDAN",
+          "kode_cabang": "07",
+          "nama_cabang": "MEDAN",
+          "hospital_count": 2,
+          "province_count": 2
+        },
+        {
+          "value": "08",
+          "label": "BALIKPAPAN",
+          "kode_cabang": "08",
+          "nama_cabang": "BALIKPAPAN",
+          "hospital_count": 2,
+          "province_count": 2
+        },
+        {
+          "value": "12",
+          "label": "BANDUNG",
+          "kode_cabang": "12",
+          "nama_cabang": "BANDUNG",
+          "hospital_count": 1,
+          "province_count": 1
+        },
+        {
+          "value": "13",
+          "label": "BANJARMASIN",
+          "kode_cabang": "13",
+          "nama_cabang": "BANJARMASIN",
+          "hospital_count": 3,
+          "province_count": 3
+        },
+        {
+          "value": "14",
+          "label": "SURABAYA RUNGKUT",
+          "kode_cabang": "14",
+          "nama_cabang": "SURABAYA RUNGKUT",
+          "hospital_count": 0,
+          "province_count": 0
+        },
+        {
+          "value": "15",
+          "label": "SURABAYA M",
+          "kode_cabang": "15",
+          "nama_cabang": "SURABAYA M",
+          "hospital_count": 0,
+          "province_count": 0
+        },
+        {
+          "value": "16",
+          "label": "BALI",
+          "kode_cabang": "16",
+          "nama_cabang": "BALI",
+          "hospital_count": 3,
+          "province_count": 3
+        },
+        {
+          "value": "17",
+          "label": "MALUKU / PAPUA",
+          "kode_cabang": "17",
+          "nama_cabang": "MALUKU / PAPUA",
+          "hospital_count": 4,
+          "province_count": 4
+        }
+      ],
+      "provinsi": [
+        {
+          "value": "all",
+          "label": "Semua",
+          "hospital_count": null
+        },
+        {
+          "value": "Aceh",
+          "label": "Aceh",
+          "hospital_count": 23
+        },
+        {
+          "value": "Bali",
+          "label": "Bali",
+          "hospital_count": 10
+        },
+        {
+          "value": "Banten",
+          "label": "Banten",
+          "hospital_count": 7
+        },
+        {
+          "value": "Bengkulu",
+          "label": "Bengkulu",
+          "hospital_count": 5
+        },
+        {
+          "value": "DI Yogyakarta",
+          "label": "DI Yogyakarta",
+          "hospital_count": 5
+        },
+        {
+          "value": "DKI Jakarta",
+          "label": "DKI Jakarta",
+          "hospital_count": 8
+        },
+        {
+          "value": "Gorontalo",
+          "label": "Gorontalo",
+          "hospital_count": 4
+        },
+        {
+          "value": "Jambi",
+          "label": "Jambi",
+          "hospital_count": 4
+        },
+        {
+          "value": "Jawa Barat",
+          "label": "Jawa Barat",
+          "hospital_count": 28
+        },
+        {
+          "value": "Jawa Tengah",
+          "label": "Jawa Tengah",
+          "hospital_count": 35
+        },
+        {
+          "value": "Jawa Timur",
+          "label": "Jawa Timur",
+          "hospital_count": 43
+        },
+        {
+          "value": "Jawa Timur 60118",
+          "label": "Jawa Timur 60118",
+          "hospital_count": 1
+        },
+        {
+          "value": "Jawa Timur 60299",
+          "label": "Jawa Timur 60299",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kalimantan Barat",
+          "label": "Kalimantan Barat",
+          "hospital_count": 12
+        },
+        {
+          "value": "Kalimantan Selatan",
+          "label": "Kalimantan Selatan",
+          "hospital_count": 13
+        },
+        {
+          "value": "Kalimantan Tengah",
+          "label": "Kalimantan Tengah",
+          "hospital_count": 14
+        },
+        {
+          "value": "Kalimantan Timur",
+          "label": "Kalimantan Timur",
+          "hospital_count": 7
+        },
+        {
+          "value": "Kalimantan Utara",
+          "label": "Kalimantan Utara",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kepulauan Bangka Belitung",
+          "label": "Kepulauan Bangka Belitung",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kepulauan Riau",
+          "label": "Kepulauan Riau",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kota Jakarta Barat",
+          "label": "Kota Jakarta Barat",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kota Jakarta Selatan",
+          "label": "Kota Jakarta Selatan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kota Makassar",
+          "label": "Kota Makassar",
+          "hospital_count": 1
+        },
+        {
+          "value": "Lampung",
+          "label": "Lampung",
+          "hospital_count": 10
+        },
+        {
+          "value": "Maluku",
+          "label": "Maluku",
+          "hospital_count": 5
+        },
+        {
+          "value": "Maluku Utara",
+          "label": "Maluku Utara",
+          "hospital_count": 7
+        },
+        {
+          "value": "Nusa Tenggara Barat",
+          "label": "Nusa Tenggara Barat",
+          "hospital_count": 7
+        },
+        {
+          "value": "Nusa Tenggara Timur",
+          "label": "Nusa Tenggara Timur",
+          "hospital_count": 12
+        },
+        {
+          "value": "Papua",
+          "label": "Papua",
+          "hospital_count": 8
+        },
+        {
+          "value": "Papua Barat",
+          "label": "Papua Barat",
+          "hospital_count": 5
+        },
+        {
+          "value": "Riau",
+          "label": "Riau",
+          "hospital_count": 11
+        },
+        {
+          "value": "Sulawesi Barat",
+          "label": "Sulawesi Barat",
+          "hospital_count": 5
+        },
+        {
+          "value": "Sulawesi Selatan",
+          "label": "Sulawesi Selatan",
+          "hospital_count": 20
+        },
+        {
+          "value": "Sulawesi Tengah",
+          "label": "Sulawesi Tengah",
+          "hospital_count": 10
+        },
+        {
+          "value": "Sulawesi Tenggara",
+          "label": "Sulawesi Tenggara",
+          "hospital_count": 10
+        },
+        {
+          "value": "Sulawesi Utara",
+          "label": "Sulawesi Utara",
+          "hospital_count": 12
+        },
+        {
+          "value": "Sumatera Barat",
+          "label": "Sumatera Barat",
+          "hospital_count": 15
+        },
+        {
+          "value": "Sumatera Selatan",
+          "label": "Sumatera Selatan",
+          "hospital_count": 12
+        },
+        {
+          "value": "Sumatera Utara",
+          "label": "Sumatera Utara",
+          "hospital_count": 20
+        }
+      ],
+      "kota": [
+        {
+          "value": "all",
+          "label": "Semua",
+          "hospital_count": null
+        },
+        {
+          "value": "Badung Regency",
+          "label": "Badung Regency",
+          "hospital_count": 1
+        },
+        {
+          "value": "DKI Jakarta",
+          "label": "DKI Jakarta",
+          "hospital_count": 2
+        },
+        {
+          "value": "Jakarta Pusat",
+          "label": "Jakarta Pusat",
+          "hospital_count": 1
+        },
+        {
+          "value": "Jakarta Selatan",
+          "label": "Jakarta Selatan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kab. Banyuwangi",
+          "label": "Kab. Banyuwangi",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kab. Lumajang",
+          "label": "Kab. Lumajang",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kab. Tulungagung",
+          "label": "Kab. Tulungagung",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabuapten Subang",
+          "label": "Kabuapten Subang",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Aceh Barat",
+          "label": "Kabupaten Aceh Barat",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Aceh Barat Daya",
+          "label": "Kabupaten Aceh Barat Daya",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Aceh Besar",
+          "label": "Kabupaten Aceh Besar",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Aceh Jaya",
+          "label": "Kabupaten Aceh Jaya",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Aceh Selatan",
+          "label": "Kabupaten Aceh Selatan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Aceh Singkil",
+          "label": "Kabupaten Aceh Singkil",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Aceh Tamiang",
+          "label": "Kabupaten Aceh Tamiang",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Aceh Tengah",
+          "label": "Kabupaten Aceh Tengah",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Aceh Tenggara",
+          "label": "Kabupaten Aceh Tenggara",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Aceh Timur",
+          "label": "Kabupaten Aceh Timur",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Agam",
+          "label": "Kabupaten Agam",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Badung",
+          "label": "Kabupaten Badung",
+          "hospital_count": 8
+        },
+        {
+          "value": "Kabupaten Balangan",
+          "label": "Kabupaten Balangan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Bandung",
+          "label": "Kabupaten Bandung",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Bandung Barat",
+          "label": "Kabupaten Bandung Barat",
+          "hospital_count": 8
+        },
+        {
+          "value": "Kabupaten Banggai",
+          "label": "Kabupaten Banggai",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Bangka",
+          "label": "Kabupaten Bangka",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Bangka Barat",
+          "label": "Kabupaten Bangka Barat",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Bangka Selatan",
+          "label": "Kabupaten Bangka Selatan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Bangka Tengah",
+          "label": "Kabupaten Bangka Tengah",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Bangkalan",
+          "label": "Kabupaten Bangkalan",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Bangli",
+          "label": "Kabupaten Bangli",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Banjar",
+          "label": "Kabupaten Banjar",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Banjarnegara",
+          "label": "Kabupaten Banjarnegara",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Bantaeng",
+          "label": "Kabupaten Bantaeng",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Bantul",
+          "label": "Kabupaten Bantul",
+          "hospital_count": 5
+        },
+        {
+          "value": "Kabupaten Banyu Asin",
+          "label": "Kabupaten Banyu Asin",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Banyumas",
+          "label": "Kabupaten Banyumas",
+          "hospital_count": 16
+        },
+        {
+          "value": "Kabupaten Banyuwangi",
+          "label": "Kabupaten Banyuwangi",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kabupaten Barito Kuala",
+          "label": "Kabupaten Barito Kuala",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Barito Selatan",
+          "label": "Kabupaten Barito Selatan",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Barito Timur",
+          "label": "Kabupaten Barito Timur",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Barru",
+          "label": "Kabupaten Barru",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Batang",
+          "label": "Kabupaten Batang",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Batang Hari",
+          "label": "Kabupaten Batang Hari",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Bekasi",
+          "label": "Kabupaten Bekasi",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Belitung",
+          "label": "Kabupaten Belitung",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Bener Meriah",
+          "label": "Kabupaten Bener Meriah",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Bengkalis",
+          "label": "Kabupaten Bengkalis",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Bengkayang",
+          "label": "Kabupaten Bengkayang",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Bengkulu Selatan",
+          "label": "Kabupaten Bengkulu Selatan",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Bengkulu Tengah",
+          "label": "Kabupaten Bengkulu Tengah",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Bima",
+          "label": "Kabupaten Bima",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Bireuen",
+          "label": "Kabupaten Bireuen",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Blitar",
+          "label": "Kabupaten Blitar",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Blora",
+          "label": "Kabupaten Blora",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kabupaten Bogor",
+          "label": "Kabupaten Bogor",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Bojonegoro",
+          "label": "Kabupaten Bojonegoro",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kabupaten Bombana",
+          "label": "Kabupaten Bombana",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Bondowoso",
+          "label": "Kabupaten Bondowoso",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Bone",
+          "label": "Kabupaten Bone",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Bone Bolango",
+          "label": "Kabupaten Bone Bolango",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Boolang Mongondow Selatan",
+          "label": "Kabupaten Boolang Mongondow Selatan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Boolang Mongondow Utara",
+          "label": "Kabupaten Boolang Mongondow Utara",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Boyolali",
+          "label": "Kabupaten Boyolali",
+          "hospital_count": 5
+        },
+        {
+          "value": "Kabupaten Brebes",
+          "label": "Kabupaten Brebes",
+          "hospital_count": 5
+        },
+        {
+          "value": "Kabupaten Buleleng",
+          "label": "Kabupaten Buleleng",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Bulukumba",
+          "label": "Kabupaten Bulukumba",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Buru Selatan",
+          "label": "Kabupaten Buru Selatan",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Buton",
+          "label": "Kabupaten Buton",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Ciamis",
+          "label": "Kabupaten Ciamis",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Cianjur",
+          "label": "Kabupaten Cianjur",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Cilacap",
+          "label": "Kabupaten Cilacap",
+          "hospital_count": 7
+        },
+        {
+          "value": "Kabupaten Cirebon",
+          "label": "Kabupaten Cirebon",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Dairi",
+          "label": "Kabupaten Dairi",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Deli Serdang",
+          "label": "Kabupaten Deli Serdang",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Demak",
+          "label": "Kabupaten Demak",
+          "hospital_count": 7
+        },
+        {
+          "value": "Kabupaten Donggala",
+          "label": "Kabupaten Donggala",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Empat Lawang",
+          "label": "Kabupaten Empat Lawang",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Ende",
+          "label": "Kabupaten Ende",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Flores Timur",
+          "label": "Kabupaten Flores Timur",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Garut",
+          "label": "Kabupaten Garut",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Gayo Lues",
+          "label": "Kabupaten Gayo Lues",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Gianyar",
+          "label": "Kabupaten Gianyar",
+          "hospital_count": 5
+        },
+        {
+          "value": "Kabupaten Gorontalo",
+          "label": "Kabupaten Gorontalo",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Gorontalo Utara",
+          "label": "Kabupaten Gorontalo Utara",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Gowa",
+          "label": "Kabupaten Gowa",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Gresik",
+          "label": "Kabupaten Gresik",
+          "hospital_count": 9
+        },
+        {
+          "value": "Kabupaten Grobogan",
+          "label": "Kabupaten Grobogan",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Gunung Kidul",
+          "label": "Kabupaten Gunung Kidul",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Gunung Mas",
+          "label": "Kabupaten Gunung Mas",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Halmahera Selatan",
+          "label": "Kabupaten Halmahera Selatan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Halmahera Timur",
+          "label": "Kabupaten Halmahera Timur",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Halmahera Utara",
+          "label": "Kabupaten Halmahera Utara",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Hulu Sungai Selatan",
+          "label": "Kabupaten Hulu Sungai Selatan",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Hulu Sungai Utara",
+          "label": "Kabupaten Hulu Sungai Utara",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Humbang Hasundutan",
+          "label": "Kabupaten Humbang Hasundutan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Indragiri Hilir",
+          "label": "Kabupaten Indragiri Hilir",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Indragiri Hulu",
+          "label": "Kabupaten Indragiri Hulu",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Indramayu",
+          "label": "Kabupaten Indramayu",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kabupaten Jayawijaya",
+          "label": "Kabupaten Jayawijaya",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Jember",
+          "label": "Kabupaten Jember",
+          "hospital_count": 7
+        },
+        {
+          "value": "Kabupaten Jembrana",
+          "label": "Kabupaten Jembrana",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Jeneponto",
+          "label": "Kabupaten Jeneponto",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Jepara",
+          "label": "Kabupaten Jepara",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Jombang",
+          "label": "Kabupaten Jombang",
+          "hospital_count": 9
+        },
+        {
+          "value": "Kabupaten Kaimana",
+          "label": "Kabupaten Kaimana",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Kampar",
+          "label": "Kabupaten Kampar",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Kapuas",
+          "label": "Kabupaten Kapuas",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Kapuas Hulu",
+          "label": "Kabupaten Kapuas Hulu",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Karanganyar",
+          "label": "Kabupaten Karanganyar",
+          "hospital_count": 9
+        },
+        {
+          "value": "Kabupaten Karangasem",
+          "label": "Kabupaten Karangasem",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Karawang",
+          "label": "Kabupaten Karawang",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kabupaten Karimun",
+          "label": "Kabupaten Karimun",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Katingan",
+          "label": "Kabupaten Katingan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Kayong Utara",
+          "label": "Kabupaten Kayong Utara",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Kebumen",
+          "label": "Kabupaten Kebumen",
+          "hospital_count": 13
+        },
+        {
+          "value": "Kabupaten Kediri",
+          "label": "Kabupaten Kediri",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Kendal",
+          "label": "Kabupaten Kendal",
+          "hospital_count": 7
+        },
+        {
+          "value": "Kabupaten Kepahiang",
+          "label": "Kabupaten Kepahiang",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Kepulauan Mentawai",
+          "label": "Kabupaten Kepulauan Mentawai",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Kepulauan Meranti",
+          "label": "Kabupaten Kepulauan Meranti",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Kepulauan Sangihe",
+          "label": "Kabupaten Kepulauan Sangihe",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Kepulauan Seribu",
+          "label": "Kabupaten Kepulauan Seribu",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Kepulauan Sula",
+          "label": "Kabupaten Kepulauan Sula",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Kepulauan Talaud",
+          "label": "Kabupaten Kepulauan Talaud",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Ketapang",
+          "label": "Kabupaten Ketapang",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Klaten",
+          "label": "Kabupaten Klaten",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kabupaten Klungkung",
+          "label": "Kabupaten Klungkung",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Kolaka",
+          "label": "Kabupaten Kolaka",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Kolaka Utara",
+          "label": "Kabupaten Kolaka Utara",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Konawe",
+          "label": "Kabupaten Konawe",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Konawe Selatan",
+          "label": "Kabupaten Konawe Selatan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Kota Baru",
+          "label": "Kabupaten Kota Baru",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Kotawaringin",
+          "label": "Kabupaten Kotawaringin",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Kotawaringin Barat",
+          "label": "Kabupaten Kotawaringin Barat",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Kotawaringin Timur",
+          "label": "Kabupaten Kotawaringin Timur",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Kuantan Singingi",
+          "label": "Kabupaten Kuantan Singingi",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Kubu Raya",
+          "label": "Kabupaten Kubu Raya",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Kudus",
+          "label": "Kabupaten Kudus",
+          "hospital_count": 11
+        },
+        {
+          "value": "Kabupaten Kulon Progo",
+          "label": "Kabupaten Kulon Progo",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Kuningan",
+          "label": "Kabupaten Kuningan",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Kupang",
+          "label": "Kabupaten Kupang",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Kutai Kartanegara",
+          "label": "Kabupaten Kutai Kartanegara",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Kutai Timur",
+          "label": "Kabupaten Kutai Timur",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Labuhan Batu",
+          "label": "Kabupaten Labuhan Batu",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Labuhan Batu Selatan",
+          "label": "Kabupaten Labuhan Batu Selatan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Lahat",
+          "label": "Kabupaten Lahat",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Lamandau",
+          "label": "Kabupaten Lamandau",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Lamongan",
+          "label": "Kabupaten Lamongan",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kabupaten Lampung Selatan",
+          "label": "Kabupaten Lampung Selatan",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Lampung Tengah",
+          "label": "Kabupaten Lampung Tengah",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Lampung Timur",
+          "label": "Kabupaten Lampung Timur",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Landak",
+          "label": "Kabupaten Landak",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Langkat",
+          "label": "Kabupaten Langkat",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Lebak",
+          "label": "Kabupaten Lebak",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Lebong",
+          "label": "Kabupaten Lebong",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Lembata",
+          "label": "Kabupaten Lembata",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Lima Puluh Kota",
+          "label": "Kabupaten Lima Puluh Kota",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Lombok Barat",
+          "label": "Kabupaten Lombok Barat",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Lombok Timur",
+          "label": "Kabupaten Lombok Timur",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Lombok Utara",
+          "label": "Kabupaten Lombok Utara",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Lumajang",
+          "label": "Kabupaten Lumajang",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kabupaten Luwu",
+          "label": "Kabupaten Luwu",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Luwu Timur",
+          "label": "Kabupaten Luwu Timur",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Madiun",
+          "label": "Kabupaten Madiun",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Magelang",
+          "label": "Kabupaten Magelang",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Magetan",
+          "label": "Kabupaten Magetan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Majalengka",
+          "label": "Kabupaten Majalengka",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Majene",
+          "label": "Kabupaten Majene",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Malang",
+          "label": "Kabupaten Malang",
+          "hospital_count": 7
+        },
+        {
+          "value": "Kabupaten Maluku Barat Daya",
+          "label": "Kabupaten Maluku Barat Daya",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Maluku Tengah",
+          "label": "Kabupaten Maluku Tengah",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Mamasa",
+          "label": "Kabupaten Mamasa",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Mamuju",
+          "label": "Kabupaten Mamuju",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Mamuju Tengah",
+          "label": "Kabupaten Mamuju Tengah",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Mandailing Natal",
+          "label": "Kabupaten Mandailing Natal",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Manggarai Barat",
+          "label": "Kabupaten Manggarai Barat",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Manggarai Timur",
+          "label": "Kabupaten Manggarai Timur",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Manokwari",
+          "label": "Kabupaten Manokwari",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Mappi",
+          "label": "Kabupaten Mappi",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Maros",
+          "label": "Kabupaten Maros",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Melawi",
+          "label": "Kabupaten Melawi",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Merauke",
+          "label": "Kabupaten Merauke",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Mesuji",
+          "label": "Kabupaten Mesuji",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Mimika",
+          "label": "Kabupaten Mimika",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Minahasa",
+          "label": "Kabupaten Minahasa",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kabupaten Minahasa Selatan",
+          "label": "Kabupaten Minahasa Selatan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Minahasa Tenggara",
+          "label": "Kabupaten Minahasa Tenggara",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Minahasa Utara",
+          "label": "Kabupaten Minahasa Utara",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Mojokerto",
+          "label": "Kabupaten Mojokerto",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Morowali",
+          "label": "Kabupaten Morowali",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Morowali Utara",
+          "label": "Kabupaten Morowali Utara",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Muara Enim",
+          "label": "Kabupaten Muara Enim",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Muaro Jambi",
+          "label": "Kabupaten Muaro Jambi",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Muna Barat",
+          "label": "Kabupaten Muna Barat",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Murung Raya",
+          "label": "Kabupaten Murung Raya",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Musi Banyu Asin",
+          "label": "Kabupaten Musi Banyu Asin",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Nagan Raya",
+          "label": "Kabupaten Nagan Raya",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Natuna",
+          "label": "Kabupaten Natuna",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Nduga",
+          "label": "Kabupaten Nduga",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Nganjuk",
+          "label": "Kabupaten Nganjuk",
+          "hospital_count": 5
+        },
+        {
+          "value": "Kabupaten Ngawi",
+          "label": "Kabupaten Ngawi",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Nunukan",
+          "label": "Kabupaten Nunukan",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Ogan Ilir",
+          "label": "Kabupaten Ogan Ilir",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Ogan Komering Ilir",
+          "label": "Kabupaten Ogan Komering Ilir",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Ogan Komering Ulu",
+          "label": "Kabupaten Ogan Komering Ulu",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Ogan Komering Ulu Selatan",
+          "label": "Kabupaten Ogan Komering Ulu Selatan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Pacitan",
+          "label": "Kabupaten Pacitan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Padang Lawas",
+          "label": "Kabupaten Padang Lawas",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Padang Pariaman",
+          "label": "Kabupaten Padang Pariaman",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Pamekasan",
+          "label": "Kabupaten Pamekasan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Pandeglang",
+          "label": "Kabupaten Pandeglang",
+          "hospital_count": 5
+        },
+        {
+          "value": "Kabupaten Pangkajene Dan Kepulauan",
+          "label": "Kabupaten Pangkajene Dan Kepulauan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Paniai",
+          "label": "Kabupaten Paniai",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Parigi Moutong",
+          "label": "Kabupaten Parigi Moutong",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Pasaman Barat",
+          "label": "Kabupaten Pasaman Barat",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Paser",
+          "label": "Kabupaten Paser",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Pasuruan",
+          "label": "Kabupaten Pasuruan",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Pati",
+          "label": "Kabupaten Pati",
+          "hospital_count": 11
+        },
+        {
+          "value": "Kabupaten Pekalongan",
+          "label": "Kabupaten Pekalongan",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kabupaten Pemalang",
+          "label": "Kabupaten Pemalang",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Penajam Paser Utara",
+          "label": "Kabupaten Penajam Paser Utara",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Pesawaran",
+          "label": "Kabupaten Pesawaran",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Pesisir Selatan",
+          "label": "Kabupaten Pesisir Selatan",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Pidie",
+          "label": "Kabupaten Pidie",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Pidie Jaya",
+          "label": "Kabupaten Pidie Jaya",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Pinrang",
+          "label": "Kabupaten Pinrang",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Polewali Mandar",
+          "label": "Kabupaten Polewali Mandar",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Ponorogo",
+          "label": "Kabupaten Ponorogo",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kabupaten Poso",
+          "label": "Kabupaten Poso",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Pringsewu",
+          "label": "Kabupaten Pringsewu",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Probolinggo",
+          "label": "Kabupaten Probolinggo",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Pulang Pisau",
+          "label": "Kabupaten Pulang Pisau",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Pulau Morotai",
+          "label": "Kabupaten Pulau Morotai",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Purbalingga",
+          "label": "Kabupaten Purbalingga",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kabupaten Purwakarta",
+          "label": "Kabupaten Purwakarta",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Purworejo",
+          "label": "Kabupaten Purworejo",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Rembang",
+          "label": "Kabupaten Rembang",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Rokan Hilir",
+          "label": "Kabupaten Rokan Hilir",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Rokan Hulu",
+          "label": "Kabupaten Rokan Hulu",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Rote Ndao",
+          "label": "Kabupaten Rote Ndao",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Sambas",
+          "label": "Kabupaten Sambas",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Samosir",
+          "label": "Kabupaten Samosir",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Sampang",
+          "label": "Kabupaten Sampang",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Sekadau",
+          "label": "Kabupaten Sekadau",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Semarang",
+          "label": "Kabupaten Semarang",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Seruyan",
+          "label": "Kabupaten Seruyan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Sidenreng Rappang",
+          "label": "Kabupaten Sidenreng Rappang",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Sidoarjo",
+          "label": "Kabupaten Sidoarjo",
+          "hospital_count": 18
+        },
+        {
+          "value": "Kabupaten Sigi",
+          "label": "Kabupaten Sigi",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Sijunjung",
+          "label": "Kabupaten Sijunjung",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Sikka",
+          "label": "Kabupaten Sikka",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Sinjai",
+          "label": "Kabupaten Sinjai",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Sintang",
+          "label": "Kabupaten Sintang",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Situbondo",
+          "label": "Kabupaten Situbondo",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Sleman",
+          "label": "Kabupaten Sleman",
+          "hospital_count": 12
+        },
+        {
+          "value": "Kabupaten Solok Selatan",
+          "label": "Kabupaten Solok Selatan",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Sragen",
+          "label": "Kabupaten Sragen",
+          "hospital_count": 11
+        },
+        {
+          "value": "Kabupaten Subang",
+          "label": "Kabupaten Subang",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Sukabumi",
+          "label": "Kabupaten Sukabumi",
+          "hospital_count": 7
+        },
+        {
+          "value": "Kabupaten Sukamara",
+          "label": "Kabupaten Sukamara",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Sukoharjo",
+          "label": "Kabupaten Sukoharjo",
+          "hospital_count": 9
+        },
+        {
+          "value": "Kabupaten Sumba Barat",
+          "label": "Kabupaten Sumba Barat",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Sumba Timur",
+          "label": "Kabupaten Sumba Timur",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Sumbawa",
+          "label": "Kabupaten Sumbawa",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Sumbawa Barat",
+          "label": "Kabupaten Sumbawa Barat",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Sumedang",
+          "label": "Kabupaten Sumedang",
+          "hospital_count": 5
+        },
+        {
+          "value": "Kabupaten Sumenep",
+          "label": "Kabupaten Sumenep",
+          "hospital_count": 5
+        },
+        {
+          "value": "Kabupaten Tabalong",
+          "label": "Kabupaten Tabalong",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Tabanan",
+          "label": "Kabupaten Tabanan",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Takalar",
+          "label": "Kabupaten Takalar",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Tana Tidung",
+          "label": "Kabupaten Tana Tidung",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Tana Toraja",
+          "label": "Kabupaten Tana Toraja",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Tanah Bumbu",
+          "label": "Kabupaten Tanah Bumbu",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kabupaten Tanah Laut",
+          "label": "Kabupaten Tanah Laut",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Tangerang",
+          "label": "Kabupaten Tangerang",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Tanggamus",
+          "label": "Kabupaten Tanggamus",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Tanjung Jabung Barat",
+          "label": "Kabupaten Tanjung Jabung Barat",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Tapanuli Tengah",
+          "label": "Kabupaten Tapanuli Tengah",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Tapanuli Utara",
+          "label": "Kabupaten Tapanuli Utara",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Tapin",
+          "label": "Kabupaten Tapin",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Tasikmalaya",
+          "label": "Kabupaten Tasikmalaya",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Tegal",
+          "label": "Kabupaten Tegal",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kabupaten Teluk Bintuni",
+          "label": "Kabupaten Teluk Bintuni",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Teluk Wondama",
+          "label": "Kabupaten Teluk Wondama",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Temanggung",
+          "label": "Kabupaten Temanggung",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Timor Tengah Utara",
+          "label": "Kabupaten Timor Tengah Utara",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Toba Samosir",
+          "label": "Kabupaten Toba Samosir",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Tojo Una-Una",
+          "label": "Kabupaten Tojo Una-Una",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Toli-Toli",
+          "label": "Kabupaten Toli-Toli",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Toraja Utara",
+          "label": "Kabupaten Toraja Utara",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Trenggalek",
+          "label": "Kabupaten Trenggalek",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kabupaten Tuban",
+          "label": "Kabupaten Tuban",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Tulang Bawang",
+          "label": "Kabupaten Tulang Bawang",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Tulungagung",
+          "label": "Kabupaten Tulungagung",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kabupaten Wajo",
+          "label": "Kabupaten Wajo",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Wakatobi",
+          "label": "Kabupaten Wakatobi",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Way Kanan",
+          "label": "Kabupaten Way Kanan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kabupaten Wonogiri",
+          "label": "Kabupaten Wonogiri",
+          "hospital_count": 7
+        },
+        {
+          "value": "Kabupaten Wonosobo",
+          "label": "Kabupaten Wonosobo",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kabupaten Yahukimo",
+          "label": "Kabupaten Yahukimo",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kota Aceh Utara",
+          "label": "Kota Aceh Utara",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kota Ambon",
+          "label": "Kota Ambon",
+          "hospital_count": 8
+        },
+        {
+          "value": "Kota Balikpapan",
+          "label": "Kota Balikpapan",
+          "hospital_count": 12
+        },
+        {
+          "value": "Kota Banda Aceh",
+          "label": "Kota Banda Aceh",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kota Bandar Lampung",
+          "label": "Kota Bandar Lampung",
+          "hospital_count": 11
+        },
+        {
+          "value": "Kota Bandung",
+          "label": "Kota Bandung",
+          "hospital_count": 51
+        },
+        {
+          "value": "Kota Banjar",
+          "label": "Kota Banjar",
+          "hospital_count": 5
+        },
+        {
+          "value": "Kota Banjar Baru",
+          "label": "Kota Banjar Baru",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kota Banjarmasin",
+          "label": "Kota Banjarmasin",
+          "hospital_count": 12
+        },
+        {
+          "value": "Kota Batam",
+          "label": "Kota Batam",
+          "hospital_count": 5
+        },
+        {
+          "value": "Kota Batu",
+          "label": "Kota Batu",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kota Bau-Bau",
+          "label": "Kota Bau-Bau",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kota Bekasi",
+          "label": "Kota Bekasi",
+          "hospital_count": 29
+        },
+        {
+          "value": "Kota Bengkulu",
+          "label": "Kota Bengkulu",
+          "hospital_count": 5
+        },
+        {
+          "value": "Kota Binjai",
+          "label": "Kota Binjai",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kota Bitung",
+          "label": "Kota Bitung",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kota Blitar",
+          "label": "Kota Blitar",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kota Bogor",
+          "label": "Kota Bogor",
+          "hospital_count": 15
+        },
+        {
+          "value": "Kota Bontang",
+          "label": "Kota Bontang",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kota Bukittinggi",
+          "label": "Kota Bukittinggi",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kota Cilegon",
+          "label": "Kota Cilegon",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kota Cimahi",
+          "label": "Kota Cimahi",
+          "hospital_count": 8
+        },
+        {
+          "value": "Kota Cirebon",
+          "label": "Kota Cirebon",
+          "hospital_count": 17
+        },
+        {
+          "value": "Kota Denpasar",
+          "label": "Kota Denpasar",
+          "hospital_count": 33
+        },
+        {
+          "value": "Kota Depok",
+          "label": "Kota Depok",
+          "hospital_count": 13
+        },
+        {
+          "value": "Kota Dumai",
+          "label": "Kota Dumai",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kota Gorontalo",
+          "label": "Kota Gorontalo",
+          "hospital_count": 7
+        },
+        {
+          "value": "Kota Jakarta Barat",
+          "label": "Kota Jakarta Barat",
+          "hospital_count": 28
+        },
+        {
+          "value": "Kota Jakarta Pusat",
+          "label": "Kota Jakarta Pusat",
+          "hospital_count": 23
+        },
+        {
+          "value": "Kota Jakarta Selatan",
+          "label": "Kota Jakarta Selatan",
+          "hospital_count": 35
+        },
+        {
+          "value": "Kota Jakarta Timur",
+          "label": "Kota Jakarta Timur",
+          "hospital_count": 29
+        },
+        {
+          "value": "Kota Jakarta Utara",
+          "label": "Kota Jakarta Utara",
+          "hospital_count": 19
+        },
+        {
+          "value": "Kota Jambi",
+          "label": "Kota Jambi",
+          "hospital_count": 12
+        },
+        {
+          "value": "Kota Jayapura",
+          "label": "Kota Jayapura",
+          "hospital_count": 9
+        },
+        {
+          "value": "Kota Juang",
+          "label": "Kota Juang",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kota Kediri",
+          "label": "Kota Kediri",
+          "hospital_count": 15
+        },
+        {
+          "value": "Kota Kendari",
+          "label": "Kota Kendari",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kota Kisaran Barat",
+          "label": "Kota Kisaran Barat",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kota Kotamobagu",
+          "label": "Kota Kotamobagu",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kota Kupang",
+          "label": "Kota Kupang",
+          "hospital_count": 8
+        },
+        {
+          "value": "Kota Langsa",
+          "label": "Kota Langsa",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kota Lhokseumawe",
+          "label": "Kota Lhokseumawe",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kota Lubuk Linggau",
+          "label": "Kota Lubuk Linggau",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kota Madiun",
+          "label": "Kota Madiun",
+          "hospital_count": 8
+        },
+        {
+          "value": "Kota Magelang",
+          "label": "Kota Magelang",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kota Makassar",
+          "label": "Kota Makassar",
+          "hospital_count": 35
+        },
+        {
+          "value": "Kota Malang",
+          "label": "Kota Malang",
+          "hospital_count": 21
+        },
+        {
+          "value": "Kota Manado",
+          "label": "Kota Manado",
+          "hospital_count": 12
+        },
+        {
+          "value": "Kota Mataram",
+          "label": "Kota Mataram",
+          "hospital_count": 8
+        },
+        {
+          "value": "Kota Medan",
+          "label": "Kota Medan",
+          "hospital_count": 31
+        },
+        {
+          "value": "Kota Mojokerto",
+          "label": "Kota Mojokerto",
+          "hospital_count": 8
+        },
+        {
+          "value": "Kota Padang",
+          "label": "Kota Padang",
+          "hospital_count": 11
+        },
+        {
+          "value": "Kota Padang Panjang",
+          "label": "Kota Padang Panjang",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kota Padang Sidempuan",
+          "label": "Kota Padang Sidempuan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kota Palangka Raya",
+          "label": "Kota Palangka Raya",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kota Palembang",
+          "label": "Kota Palembang",
+          "hospital_count": 8
+        },
+        {
+          "value": "Kota Palopo",
+          "label": "Kota Palopo",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kota Palu",
+          "label": "Kota Palu",
+          "hospital_count": 7
+        },
+        {
+          "value": "Kota Pangkal Pinang",
+          "label": "Kota Pangkal Pinang",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kota Pare-Pare",
+          "label": "Kota Pare-Pare",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kota Pariaman",
+          "label": "Kota Pariaman",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kota Pasuruan",
+          "label": "Kota Pasuruan",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kota Payakumbuh",
+          "label": "Kota Payakumbuh",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kota Pekalongan",
+          "label": "Kota Pekalongan",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kota Pekanbaru",
+          "label": "Kota Pekanbaru",
+          "hospital_count": 20
+        },
+        {
+          "value": "Kota Pematang Siantar",
+          "label": "Kota Pematang Siantar",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kota Pontianak",
+          "label": "Kota Pontianak",
+          "hospital_count": 9
+        },
+        {
+          "value": "Kota Prabumulih",
+          "label": "Kota Prabumulih",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kota Probolinggo",
+          "label": "Kota Probolinggo",
+          "hospital_count": 6
+        },
+        {
+          "value": "Kota Sabang",
+          "label": "Kota Sabang",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kota Salatiga",
+          "label": "Kota Salatiga",
+          "hospital_count": 7
+        },
+        {
+          "value": "Kota Samarinda",
+          "label": "Kota Samarinda",
+          "hospital_count": 12
+        },
+        {
+          "value": "Kota Semarang",
+          "label": "Kota Semarang",
+          "hospital_count": 36
+        },
+        {
+          "value": "Kota Serang",
+          "label": "Kota Serang",
+          "hospital_count": 10
+        },
+        {
+          "value": "Kota Sibolga",
+          "label": "Kota Sibolga",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kota Singkawang",
+          "label": "Kota Singkawang",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kota Solok",
+          "label": "Kota Solok",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kota Sorong",
+          "label": "Kota Sorong",
+          "hospital_count": 8
+        },
+        {
+          "value": "Kota Subulussalam",
+          "label": "Kota Subulussalam",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kota Sukabumi",
+          "label": "Kota Sukabumi",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kota Surabaya",
+          "label": "Kota Surabaya",
+          "hospital_count": 74
+        },
+        {
+          "value": "Kota Surakarta",
+          "label": "Kota Surakarta",
+          "hospital_count": 14
+        },
+        {
+          "value": "Kota Tangerang",
+          "label": "Kota Tangerang",
+          "hospital_count": 24
+        },
+        {
+          "value": "Kota Tangerang Selatan",
+          "label": "Kota Tangerang Selatan",
+          "hospital_count": 14
+        },
+        {
+          "value": "Kota Tanjung Pinang",
+          "label": "Kota Tanjung Pinang",
+          "hospital_count": 3
+        },
+        {
+          "value": "Kota Tanjungbalai",
+          "label": "Kota Tanjungbalai",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kota Tarakan",
+          "label": "Kota Tarakan",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kota Tasikmalaya",
+          "label": "Kota Tasikmalaya",
+          "hospital_count": 4
+        },
+        {
+          "value": "Kota Tebing Tinggi",
+          "label": "Kota Tebing Tinggi",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kota Tegal",
+          "label": "Kota Tegal",
+          "hospital_count": 9
+        },
+        {
+          "value": "Kota Ternate",
+          "label": "Kota Ternate",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kota Tidore Kepulauan",
+          "label": "Kota Tidore Kepulauan",
+          "hospital_count": 2
+        },
+        {
+          "value": "Kota Tomohon",
+          "label": "Kota Tomohon",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kota Tual",
+          "label": "Kota Tual",
+          "hospital_count": 1
+        },
+        {
+          "value": "Kota Yogyakarta",
+          "label": "Kota Yogyakarta",
+          "hospital_count": 13
+        },
+        {
+          "value": "Mekarmukti",
+          "label": "Mekarmukti",
+          "hospital_count": 1
+        },
+        {
+          "value": "padang",
+          "label": "padang",
+          "hospital_count": 1
+        },
+        {
+          "value": "Patrang",
+          "label": "Patrang",
+          "hospital_count": 1
+        },
+        {
+          "value": "Pekanbaru",
+          "label": "Pekanbaru",
+          "hospital_count": 2
+        },
+        {
+          "value": "Sulawesi Selatan",
+          "label": "Sulawesi Selatan",
+          "hospital_count": 1
+        },
+        {
+          "value": "Surabaya",
+          "label": "Surabaya",
+          "hospital_count": 3
+        },
+        {
+          "value": "Waru",
+          "label": "Waru",
+          "hospital_count": 1
+        }
+      ],
+      "msg": "Opsi filter faskes berhasil diambil"
+    }
+  },
+  {
+    "dir": "resp",
+    "status": 200,
+    "url": "https://mhjcrmapi.siapsoft.com/api/company?per_page=10",
+    "body": {
+      "companies": {
+        "data": [
+          {
+            "id": "11712",
+            "company_name": "RS Umum Daerah Pratama Takalar",
+            "name": "RS Umum Daerah Pratama Takalar",
+            "address": "RSUD PRATAMA TAKALAR, Palleko, Takalar Regency, South Sulawesi, Indonesia",
+            "city": "Kabupaten Takalar",
+            "province": "Sulawesi Selatan",
+            "phone": "085299932842",
+            "email": "",
+            "jenis_id": "1",
+            "jenis_rs": "RSU",
+            "jenis_rs_name": "RSU",
+            "type": "RSU",
+            "tipe_id": "5",
+            "tipe_rs": "D Pratama",
+            "tipe_rs_name": "D Pratama",
+            "financial_grade": "D Pratama",
+            "penyelenggara_id": "3",
+            "ownership": "Pemda Kab/Kota",
+            "company_owner": "Pemda Kab/Kota",
+            "tipemarket": "003",
+            "marketing_tier": "003",
+            "marketing_tier_name": "GOVERNMENT",
+            "tipemarket_name": "GOVERNMENT",
+            "kode_cabang": "05",
+            "kodecabang": "05",
+            "nama_cabang": "MAKASSAR",
+            "cabang": "MAKASSAR",
+            "branch_name": "MAKASSAR",
+            "sirs_code": "RS Umum Daerah Pratama Takalar",
+            "total_sales_volume": "0",
+            "total_contacts": "0",
+            "last_visit_at": null,
+            "last_visit_by": null,
+            "count_active_projects": "0",
+            "count_installed_bases": "0",
+            "lokasi": "POINT (119.463627 -5.355622)",
+            "industry": null,
+            "website": null,
+            "description": null,
+            "created_by": "9",
+            "total_count": "1708"
+          },
+          {
+            "id": "11711",
+            "company_name": "RS Diana Medical Center",
+            "name": "RS Diana Medical Center",
+            "address": "Jl. Medan-Banda Aceh No. 88",
+            "city": "Kota Aceh Utara",
+            "province": "Aceh",
+            "phone": "081264511212",
+            "email": "",
+            "jenis_id": "1",
+            "jenis_rs": "RSU",
+            "jenis_rs_name": "RSU",
+            "type": "RSU",
+            "tipe_id": null,
+            "tipe_rs": "-",
+            "tipe_rs_name": "-",
+            "financial_grade": "A",
+            "penyelenggara_id": "7",
+            "ownership": "Swasta",
+            "company_owner": "Swasta",
+            "tipemarket": "004",
+            "marketing_tier": "004",
+            "marketing_tier_name": "PRIVATE",
+            "tipemarket_name": "PRIVATE",
+            "kode_cabang": "07",
+            "kodecabang": "07",
+            "nama_cabang": "MEDAN",
+            "cabang": "MEDAN",
+            "branch_name": "MEDAN",
+            "sirs_code": "Rumah Sakit Diana Medical Center",
+            "total_sales_volume": "0",
+            "total_contacts": "0",
+            "last_visit_at": null,
+            "last_visit_by": null,
+            "count_active_projects": "0",
+            "count_installed_bases": "0",
+            "lokasi": null,
+            "industry": null,
+            "website": null,
+            "description": null,
+            "created_by": "9",
+            "total_count": "1708"
+          },
+          {
+            "id": "11710",
+            "company_name": "Klinik PKU Muhammadiyah Cilacap",
+            "name": "Klinik PKU Muhammadiyah Cilacap",
+            "address": "Klinik PKU Muhammadiyah Cilacap, Jalan Kutilang Timur, Pasiran, Tegalreja, Cilacap Regency, Central Java, Indonesia",
+            "city": "Kabupaten Cilacap",
+            "province": "Jawa Tengah",
+            "phone": "0282521208",
+            "email": "",
+            "jenis_id": null,
+            "jenis_rs": "-",
+            "jenis_rs_name": "-",
+            "type": "Swasta",
+            "tipe_id": null,
+            "tipe_rs": "-",
+            "tipe_rs_name": "-",
+            "financial_grade": "A",
+            "penyelenggara_id": "7",
+            "ownership": "Swasta",
+            "company_owner": "Swasta",
+            "tipemarket": "004",
+            "marketing_tier": "004",
+            "marketing_tier_name": "PRIVATE",
+            "tipemarket_name": "PRIVATE",
+            "kode_cabang": "04",
+            "kodecabang": "04",
+            "nama_cabang": "SOLO",
+            "cabang": "SOLO",
+            "branch_name": "SOLO",
+            "sirs_code": "-",
+            "total_sales_volume": "0",
+            "total_contacts": "0",
+            "last_visit_at": null,
+            "last_visit_by": null,
+            "count_active_projects": "0",
+            "count_installed_bases": "0",
+            "lokasi": "POINT (109.007953 -7.716985)",
+            "industry": null,
+            "website": null,
+            "description": null,
+            "created_by": "9",
+            "total_count": "1708"
+          },
+          {
+            "id": "11709",
+            "company_name": "ADHE IKHMAYNAR PUTERI, SpOG, DR",
+            "name": "ADHE IKHMAYNAR PUTERI, SpOG, DR",
+            "address": "JL. KUTACANE UTARA NO. 8 KAWASAN ANDALAS BUKIT BARUGA, KOTA MAKASSAR, SULAWESI SELATAN",
+            "city": "Kota Makassar",
+            "province": "Sulawesi Selatan",
+            "phone": "-",
+            "email": "",
+            "jenis_id": null,
+            "jenis_rs": "-",
+            "jenis_rs_name": "-",
+            "type": "Swasta",
+            "tipe_id": null,
+            "tipe_rs": "-",
+            "tipe_rs_name": "-",
+            "financial_grade": "A",
+            "penyelenggara_id": "7",
+            "ownership": "Swasta",
+            "company_owner": "Swasta",
+            "tipemarket": "004",
+            "marketing_tier": "004",
+            "marketing_tier_name": "PRIVATE",
+            "tipemarket_name": "PRIVATE",
+            "kode_cabang": "05",
+            "kodecabang": "05",
+            "nama_cabang": "MAKASSAR",
+            "cabang": "MAKASSAR",
+            "branch_name": "MAKASSAR",
+            "sirs_code": "-",
+            "total_sales_volume": "0",
+            "total_contacts": "0",
+            "last_visit_at": null,
+            "last_visit_by": null,
+            "count_active_projects": "0",
+            "count_installed_bases": "0",
+            "lokasi": null,
+            "industry": null,
+            "website": null,
+            "description": null,
+            "created_by": "9",
+            "total_count": "1708"
+          },
+          {
+            "id": "11708",
+            "company_name": "I GUSTI NGURAH AGUNG TRISNU KAMAJAYA",
+            "name": "I GUSTI NGURAH AGUNG TRISNU KAMAJAYA",
+            "address": "JL. P. IRIAN SKIP NO.49 RT.002 RW.001 KAMPUNG SATU/SKIP TARAKAN TENGAH KOTA TARAKAN KALIMANTAN UTARA",
+            "city": "Kota Tarakan",
+            "province": "Kalimantan Utara",
+            "phone": "-",
+            "email": "",
+            "jenis_id": null,
+            "jenis_rs": "-",
+            "jenis_rs_name": "-",
+            "type": "Swasta",
+            "tipe_id": null,
+            "tipe_rs": "-",
+            "tipe_rs_name": "-",
+            "financial_grade": "A",
+            "penyelenggara_id": null,
+            "ownership": "Andhi Rochmansyah",
+            "company_owner": "Andhi Rochmansyah",
+            "tipemarket": null,
+            "marketing_tier": null,
+            "marketing_tier_name": null,
+            "tipemarket_name": null,
+            "kode_cabang": "08",
+            "kodecabang": "08",
+            "nama_cabang": "BALIKPAPAN",
+            "cabang": "BALIKPAPAN",
+            "branch_name": "BALIKPAPAN",
+            "sirs_code": "-",
+            "total_sales_volume": "0",
+            "total_contacts": "0",
+            "last_visit_at": null,
+            "last_visit_by": null,
+            "count_active_projects": "0",
+            "count_installed_bases": "0",
+            "lokasi": null,
+            "industry": null,
+            "website": null,
+            "description": null,
+            "created_by": "9",
+            "total_count": "1708"
+          },
+          {
+            "id": "11707",
+            "company_name": "PT. QUANTUM SARANA MEDIK",
+            "name": "PT. QUANTUM SARANA MEDIK",
+            "address": "JL. RAYA SESETAN NO.20, SESETAN, DENPASAR, BALI 80223",
+            "city": "Kota Denpasar",
+            "province": "Bali",
+            "phone": "-",
+            "email": "",
+            "jenis_id": null,
+            "jenis_rs": "-",
+            "jenis_rs_name": "-",
+            "type": "Swasta",
+            "tipe_id": null,
+            "tipe_rs": "-",
+            "tipe_rs_name": "-",
+            "financial_grade": "A",
+            "penyelenggara_id": null,
+            "ownership": "Andhi Rochmansyah",
+            "company_owner": "Andhi Rochmansyah",
+            "tipemarket": null,
+            "marketing_tier": null,
+            "marketing_tier_name": null,
+            "tipemarket_name": null,
+            "kode_cabang": "16",
+            "kodecabang": "16",
+            "nama_cabang": "BALI",
+            "cabang": "BALI",
+            "branch_name": "BALI",
+            "sirs_code": "-",
+            "total_sales_volume": "0",
+            "total_contacts": "0",
+            "last_visit_at": null,
+            "last_visit_by": null,
+            "count_active_projects": "0",
+            "count_installed_bases": "0",
+            "lokasi": "POINT (116.108377 -8.585287)",
+            "industry": null,
+            "website": null,
+            "description": null,
+            "created_by": "9",
+            "total_count": "1708"
+          },
+          {
+            "id": "11706",
+            "company_name": "The Patra Bali Resort & Villas",
+            "name": "The Patra Bali Resort & Villas",
+            "address": "The Patra Bali Resort & Villas, Tuban, Badung Regency, Bali, Indonesia",
+            "city": "Badung Regency",
+            "province": "Bali",
+            "phone": "-",
+            "email": "",
+            "jenis_id": null,
+            "jenis_rs": "-",
+            "jenis_rs_name": "-",
+            "type": "Swasta",
+            "tipe_id": null,
+            "tipe_rs": "-",
+            "tipe_rs_name": "-",
+            "financial_grade": "A",
+            "penyelenggara_id": null,
+            "ownership": "Andhi Rochmansyah",
+            "company_owner": "Andhi Rochmansyah",
+            "tipemarket": null,
+            "marketing_tier": null,
+            "marketing_tier_name": null,
+            "tipemarket_name": null,
+            "kode_cabang": "16",
+            "kodecabang": "16",
+            "nama_cabang": "BALI",
+            "cabang": "BALI",
+            "branch_name": "BALI",
+            "sirs_code": "-",
+            "total_sales_volume": "0",
+            "total_contacts": "0",
+            "last_visit_at": null,
+            "last_visit_by": null,
+            "count_active_projects": "0",
+            "count_installed_bases": "0",
+            "lokasi": "POINT (115.16165 -8.739621)",
+            "industry": null,
+            "website": null,
+            "description": null,
+            "created_by": "9",
+            "total_count": "1708"
+          },
+          {
+            "id": "11705",
+            "company_name": "Klinik Utama Mata JEC JAVA Kediri",
+            "name": "Klinik Utama Mata JEC JAVA Kediri",
+            "address": "Klinik Utama Mata JEC JAVA @ Kediri, Jalan Diponegoro, Balowerti, Kota Kediri, East Java, Indonesia",
+            "city": "Kota Kediri",
+            "province": "Jawa Timur",
+            "phone": "08041221000",
+            "email": "",
+            "jenis_id": null,
+            "jenis_rs": "-",
+            "jenis_rs_name": "-",
+            "type": "Swasta",
+            "tipe_id": null,
+            "tipe_rs": "-",
+            "tipe_rs_name": "-",
+            "financial_grade": "A",
+            "penyelenggara_id": "7",
+            "ownership": "Swasta",
+            "company_owner": "Swasta",
+            "tipemarket": "004",
+            "marketing_tier": "004",
+            "marketing_tier_name": "PRIVATE",
+            "tipemarket_name": "PRIVATE",
+            "kode_cabang": "01",
+            "kodecabang": "01",
+            "nama_cabang": "SURABAYA",
+            "cabang": "SURABAYA",
+            "branch_name": "SURABAYA",
+            "sirs_code": "-",
+            "total_sales_volume": "0",
+            "total_contacts": "0",
+            "last_visit_at": "2026-11-26 10:50:21.663",
+            "last_visit_by": "Hana Magang 2026",
+            "count_active_projects": "0",
+            "count_installed_bases": "0",
+            "lokasi": "POINT (112.014746 -7.811603)",
+            "industry": null,
+            "website": null,
+            "description": null,
+            "created_by": "9",
+            "total_count": "1708"
+          },
+          {
+            "id": "11704",
+            "company_name": "RS Ibu dan Anak Mifta",
+            "name": "RS Ibu dan Anak Mifta",
+            "address": "RSIA MIFTA, Jalan A. Yani, Polewali, Polewali Mandar Regency, West Sulawesi, Indonesia",
+            "city": "Kabupaten Polewali Mandar",
+            "province": "Sulawesi Barat",
+            "phone": "042822345",
+            "email": "",
+            "jenis_id": "3",
+            "jenis_rs": "RSIA",
+            "jenis_rs_name": "RSIA",
+            "type": "RSIA",
+            "tipe_id": "3",
+            "tipe_rs": "C",
+            "tipe_rs_name": "C",
+            "financial_grade": "C",
+            "penyelenggara_id": "7",
+            "ownership": "Swasta",
+            "company_owner": "Swasta",
+            "tipemarket": "004",
+            "marketing_tier": "004",
+            "marketing_tier_name": "PRIVATE",
+            "tipemarket_name": "PRIVATE",
+            "kode_cabang": "05",
+            "kodecabang": "05",
+            "nama_cabang": "MAKASSAR",
+            "cabang": "MAKASSAR",
+            "branch_name": "MAKASSAR",
+            "sirs_code": "RS Ibu dan Anak Mifta",
+            "total_sales_volume": "0",
+            "total_contacts": "0",
+            "last_visit_at": null,
+            "last_visit_by": null,
+            "count_active_projects": "0",
+            "count_installed_bases": "0",
+            "lokasi": "POINT (119.34833 -3.43379)",
+            "industry": null,
+            "website": null,
+            "description": null,
+            "created_by": "9",
+            "total_count": "1708"
+          },
+          {
+            "id": "11703",
+            "company_name": "Nice PIK 2",
+            "name": "Nice PIK 2",
+            "address": "NICE PIK 2 - Nusantara International Convention Exhibition, Salembaran, Tangerang Regency, Banten, Indonesia",
+            "city": "Kabupaten Pandeglang",
+            "province": "Banten",
+            "phone": "0834554879",
+            "email": "info@nicepik2.com",
+            "jenis_id": null,
+            "jenis_rs": "-",
+            "jenis_rs_name": "-",
+            "type": "Swasta",
+            "tipe_id": "3",
+            "tipe_rs": "C",
+            "tipe_rs_name": "C",
+            "financial_grade": "C",
+            "penyelenggara_id": null,
+            "ownership": "Andhi Rochmansyah",
+            "company_owner": "Andhi Rochmansyah",
+            "tipemarket": null,
+            "marketing_tier": null,
+            "marketing_tier_name": null,
+            "tipemarket_name": null,
+            "kode_cabang": "03",
+            "kodecabang": "03",
+            "nama_cabang": "JAKARTA",
+            "cabang": "JAKARTA",
+            "branch_name": "JAKARTA",
+            "sirs_code": "60281",
+            "total_sales_volume": "0",
+            "total_contacts": "0",
+            "last_visit_at": null,
+            "last_visit_by": null,
+            "count_active_projects": "0",
+            "count_installed_bases": "0",
+            "lokasi": "POINT (106.692104 -6.055359)",
+            "industry": null,
+            "website": "__META__[jenis:Swasta][tipe:A][sirs:60281][web:-]",
+            "description": null,
+            "created_by": "9",
+            "total_count": "1708"
+          }
+        ],
+        "total": 1708,
+        "per_page": 10,
+        "current_page": 1,
+        "last_page": 171
+      },
+      "filter": {
+        "kode_cabang": null,
+        "default_cabang": [
+          "00",
+          "01",
+          "02",
+          "03",
+          "06",
+          "08",
+          "12",
+          "15",
+          "16"
+        ],
+        "is_all_cabang": true,
+        "search": null,
+        "status_peluang": null,
+        "sort": null,
+        "visit_urgency": null,
+        "installed_base": null
+      },
+      "sqlquery": "EXEC sp_view_listhospital @search = NULL, @limit = 10, @user_id = 3, @kode_cabang = NULL, @provinsi = NULL, @kota = NULL, @tipe_rs = NULL, @penyelenggara = NULL, @grading = NULL, @status_peluang = NULL, @sort = NULL, @visit_urgency = NULL, @installed_base = NULL, @page = 1",
+      "msg": "Data list hospital berhasil diambil"
+    }
+  }
+]
