@@ -31,7 +31,14 @@ export interface ActivityLogRow {
   details: string | null
   frmdvc: string | null
   created_at: string
+  /** Kolom tampilan seragam dari backend (ActivityLogController@index). */
+  Title?: string | null
+  BadgeColor?: BadgeColor | string | null
+  Tanggal?: string | null
 }
+
+/** Warna badge dari backend. */
+export type BadgeColor = 'success' | 'warning' | 'danger' | 'info' | 'primary' | 'secondary'
 
 interface ActivityLogResponse {
   data: ActivityLogRow[]
@@ -102,6 +109,10 @@ export interface TimelineItem {
   authorName: string
   createdAt: string
   source: 'APK' | 'WEB' | null
+  /** Kolom backend: tanggal (Y-m-d), warna badge, perangkat asal (frmdvc). */
+  tanggal: string
+  badgeColor: BadgeColor
+  frmdvc: string | null
 }
 
 /** Judul manusiawi berdasarkan entity + action untuk entri activity_logs. */
@@ -180,7 +191,51 @@ function normalizeSource(frmdvc: string | null | undefined): 'APK' | 'WEB' | nul
   return null
 }
 
+const BADGE_COLORS: BadgeColor[] = ['success', 'warning', 'danger', 'info', 'primary', 'secondary']
+
+/** Fallback warna badge (bila backend lama belum mengirim BadgeColor). */
+function badgeFromType(type: NormalizedAction): BadgeColor {
+  switch (type) {
+    case 'i':
+    case 'kontak':
+    case 'peluang':
+      return 'success'
+    case 'u':
+    case 'faskes':
+      return 'warning'
+    case 'd':
+      return 'danger'
+    case 'pic':
+      return 'info'
+    case 'kunjungan':
+    case 'tugas':
+      return 'primary'
+    default:
+      return 'secondary'
+  }
+}
+
+/**
+ * Baris activity_logs → item timeline. Title, BadgeColor, Tanggal, user_name
+ * dan frmdvc diambil langsung dari backend; logika lokal hanya fallback.
+ */
 export function activityToTimelineItem(entity: ActivityLogEntity, row: ActivityLogRow): TimelineItem {
+  const base = buildTimelineItem(entity, row)
+  const title = (row.Title || '').toString().trim()
+  const badge = (row.BadgeColor || '').toString().trim().toLowerCase() as BadgeColor
+  return {
+    ...base,
+    title: title || base.title,
+    authorName: row.user_name || base.authorName,
+    tanggal: (row.Tanggal || '').toString() || (row.created_at || '').toString().slice(0, 10),
+    badgeColor: BADGE_COLORS.includes(badge) ? badge : badgeFromType(base.type),
+    frmdvc: row.frmdvc ? row.frmdvc.toString().trim() : null,
+  }
+}
+
+type BaseTimelineItem = Omit<TimelineItem, 'tanggal' | 'badgeColor' | 'frmdvc'>
+
+function buildTimelineItem(entity: ActivityLogEntity, row: ActivityLogRow): BaseTimelineItem {
   // Aktivitas sintetik "Didaftarkan sebagai PIC Peluang": action 'pic_peluang'
   // dengan details { project_id, project_name } (bukan struktur before/after).
   // Dibedakan di sini supaya judulnya memakai nama peluang, bukan "Aktivitas

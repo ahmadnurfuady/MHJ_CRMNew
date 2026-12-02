@@ -35,25 +35,26 @@
         v-for="item in items"
         :key="item.key"
         class="timeline-item"
-        :class="`timeline-item--${timelineTone(item.type)}`"
+        :class="`timeline-item--${item.badgeColor}`"
       >
         <span class="timeline-item__marker" aria-hidden="true">
           <vue-feather :type="timelineIcon(item.type)" size="16" />
         </span>
         <div class="timeline-item__body">
+          <!-- Kolom backend: Title · Tanggal · BadgeColor · user_name · frmdvc -->
           <h6 class="timeline-item__title">{{ item.title }}</h6>
           <div class="timeline-item__meta">
             <span class="timeline-item__date">
-              {{ formatTimelineDate(item.createdAt) }}
+              {{ formatTimelineDate(item.tanggal || item.createdAt) }}
               <span class="timeline-item__ago">· {{ timeAgo(item.createdAt) }}</span>
             </span>
             <span class="timeline-item__author">{{ item.authorName }}</span>
             <span
-              v-if="item.source"
+              v-if="item.frmdvc"
               class="timeline-item__source"
-              :class="`timeline-item__source--${item.source.toLowerCase()}`"
+              :class="item.source ? `timeline-item__source--${item.source.toLowerCase()}` : ''"
             >
-              {{ item.source }}
+              {{ item.frmdvc.toUpperCase() }}
             </span>
           </div>
         </div>
@@ -67,7 +68,6 @@ import { computed, ref, watch } from 'vue'
 import {
   fetchUnifiedTimeline,
   timelineIcon,
-  timelineTone,
   timeAgo,
   formatTimelineDate,
   type ActivityLogEntity,
@@ -263,6 +263,12 @@ defineExpose({ reload: load })
   color: #a16207;
 }
 
+.timeline-item--primary .timeline-item__marker {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.timeline-item--secondary .timeline-item__marker,
 .timeline-item--muted .timeline-item__marker {
   background: #f1f5f9;
   color: #64748b;
@@ -304,6 +310,8 @@ defineExpose({ reload: load })
 }
 
 .timeline-item__source {
+  background: #f1f5f9;
+  color: #475569;
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 10px;

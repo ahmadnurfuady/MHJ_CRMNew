@@ -18,7 +18,7 @@ import { normalizeProject } from '@/store/project'
 import { normalizeApiContact } from '@/store/contact'
 import { runApiAction } from '@/store/apiAction'
 import { canHospital } from '@/module/rumahSakit/hospitalPermission'
-import { activityToTimelineItem, type ActivityLogRow, type TimelineItem } from '@/services/activityLogService'
+import { fetchUnifiedTimeline, type TimelineItem } from '@/services/activityLogService'
 
 // Rumah Sakit memakai endpoint Company di backend (nama endpoint tidak diganti).
 const ENDPOINT = 'company'
@@ -76,46 +76,6 @@ function findCompanyRecord(payload: unknown, depth = 0): Dict | null {
 }
 
 /** Mengambil array bernama tertentu tanpa fallback ke array company utama. */
-function findNamedList(payload: unknown, keys: string[], depth = 0): unknown[] {
-  if (!isRecord(payload) || depth > 4) return []
-
-  const normalizedKeys = new Set(keys.map((key) => key.toLowerCase()))
-  for (const [key, value] of Object.entries(payload)) {
-    if (!normalizedKeys.has(key.toLowerCase())) continue
-    if (Array.isArray(value)) return value
-    if (isRecord(value) && Array.isArray(value.data)) return value.data
-  }
-
-  for (const key of ['data', 'company', 'companies', 'item']) {
-    const nested = payload[key]
-    if (isRecord(nested)) {
-      const found = findNamedList(nested, keys, depth + 1)
-      if (found.length) return found
-    }
-  }
-  return []
-}
-
-function normalizeActivityDetails(value: unknown): string | null {
-  if (value === undefined || value === null || value === '') return null
-  return typeof value === 'string' ? value : JSON.stringify(value)
-}
-
-function normalizeHospitalActivity(raw: Dict, companyId: number): ActivityLogRow {
-  const userId = pickOptionalNumber(raw, 'user_id', 'userId', 'created_by', 'created_by_id')
-  return {
-    id: pickNumber(raw, 'id', 'ID', 'activity_id', 'log_id'),
-    user_id: userId ?? null,
-    user_name: pickString(raw, 'user_name', 'userName', 'created_by_name', 'author_name', 'author') || null,
-    action: pickString(raw, 'action', 'activity', 'activity_type', 'type'),
-    entity_name: pickString(raw, 'entity_name', 'entityName') || 'companies',
-    entity_id: pickOptionalNumber(raw, 'entity_id', 'entityId', 'company_id') ?? companyId,
-    details: normalizeActivityDetails(pick(raw, 'details', 'detail', 'activity_details')),
-    frmdvc: pickString(raw, 'frmdvc', 'source', 'device') || null,
-    created_at: pickString(raw, 'created_at', 'createdAt', 'activity_date', 'date', 'timestamp'),
-  }
-}
-
 /**
  * Mengubah satu baris company menjadi Hospital.
  * Response API memakai judul dengan spasi ("Company Name"), sedangkan kolom DB memakai snake_case.
@@ -385,23 +345,13 @@ export const useHospitalStore = defineStore('hospital', () => {
         const { items: rawApiContacts } = extractList(response.data, ['contacts'])
         detailContacts.value = rawApiContacts.filter(isRecord).map(normalizeApiContact)
 
-        const rawActivities = findNamedList(response.data, [
-          'activities',
-          'activity_logs',
-          'activitylogs',
-          'activityassoc',
-          'activitiesassoc',
-          'aktifitas',
-          'aktivitas',
-        ])
-        detailActivities.value = rawActivities
-          .filter(isRecord)
-          .map((activity) => activityToTimelineItem('companies', normalizeHospitalActivity(activity, id)))
-          .sort((left, right) => {
-            const leftTime = new Date(left.createdAt).getTime() || 0
-            const rightTime = new Date(right.createdAt).getTime() || 0
-            return rightTime - leftTime
-          })
+        // Timeline aktivitas faskes diambil dari GET /api/activity-logs
+        // (entity companies) — sama dengan Kontak & Peluang, dan APK.
+        try {
+          detailActivities.value = await fetchUnifiedTimeline('companies', id, 100)
+        } catch {
+          detailActivities.value = []
+        }
 
         // Sebagian response detail menyimpan koordinat hanya pada contactassoc.
         // Gunakan koordinat asosiasi sebagai fallback yang sama seperti halaman detail RS.

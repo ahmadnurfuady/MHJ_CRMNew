@@ -1140,7 +1140,7 @@ const tabs = computed(() => [
   {
     value: "activities" as const,
     label: "Aktivitas",
-    // Pakai panjang data dari fetchcompanybyid langsung supaya badge sudah benar
+    // Pakai panjang data /activity-logs (dimuat bersama detail) supaya badge sudah benar
     // tanpa harus membuka tab dulu. activityTimelineCount (dari event @loaded
     // ActivityTimeline) hanya terisi setelah komponen timeline ter-mount.
     count: Math.max(activityTimelineCount.value, hospitalActivities.value.length),
