@@ -888,9 +888,9 @@ async function loadTargetLookups() {
   lookupError.value = ''
   try {
     const [branches, positions, divisions] = await Promise.all([
-      masterDataService.getCabang(),
+      masterDataService.getCabang(true),
       masterDataService.getJabatan(),
-      masterDataService.getDevisi(),
+      masterDataService.getDevisi(true),
     ])
     branchOptions.value = branches
       .map((branch) => ({

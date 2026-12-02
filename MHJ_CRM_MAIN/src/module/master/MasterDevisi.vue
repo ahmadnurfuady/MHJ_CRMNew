@@ -77,7 +77,7 @@ const filtered = computed(() => {
 onMounted(async () => {
   loading.value = true
   try {
-    items.value = await masterDataService.getDevisi()
+    items.value = await masterDataService.getDevisi(true)
   } catch (error) {
     console.error('Gagal memuat data devisi:', error)
     errorMessage.value = 'Gagal memuat data devisi. Periksa koneksi ke server.'

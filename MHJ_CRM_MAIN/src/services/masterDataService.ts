@@ -17,15 +17,21 @@ function asArray<T>(payload: unknown): T[] {
 }
 
 export const masterDataService = {
-  /** GET /api/master-data/cabang — seluruh kantor cabang. */
-  async getCabang(): Promise<MasterCabangItem[]> {
-    const res = await api.get('/master-data/cabang')
+  /**
+   * GET /api/master-data/cabang — cabang sesuai hak akses user login
+   * (superadmin = semua). `semua = true` untuk halaman kelola master.
+   */
+  async getCabang(semua = false): Promise<MasterCabangItem[]> {
+    const res = await api.get('/master-data/cabang', semua ? { params: { semua: 1 } } : undefined)
     return asArray<MasterCabangItem>(res.data)
   },
 
-  /** GET /api/master-data/devisi — seluruh divisi. */
-  async getDevisi(): Promise<MasterDevisiItem[]> {
-    const res = await api.get('/master-data/devisi')
+  /**
+   * GET /api/master-data/devisi — divisi sesuai hak akses user login
+   * (superadmin = semua). `semua = true` untuk halaman kelola master.
+   */
+  async getDevisi(semua = false): Promise<MasterDevisiItem[]> {
+    const res = await api.get('/master-data/devisi', semua ? { params: { semua: 1 } } : undefined)
     return asArray<MasterDevisiItem>(res.data)
   },
 

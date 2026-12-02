@@ -74,7 +74,7 @@ const filtered = computed(() => {
 onMounted(async () => {
   loading.value = true
   try {
-    items.value = await masterDataService.getCabang()
+    items.value = await masterDataService.getCabang(true)
   } catch (error) {
     console.error('Gagal memuat data cabang:', error)
     errorMessage.value = 'Gagal memuat data cabang. Periksa koneksi ke server.'

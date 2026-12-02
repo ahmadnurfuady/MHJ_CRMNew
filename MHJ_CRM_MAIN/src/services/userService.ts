@@ -91,12 +91,12 @@ export const userService = {
   },
 
   async getMasterCabang(): Promise<MasterOption[]> {
-    const response = await api.get('/master-data/cabang')
+    const response = await api.get('/master-data/cabang', { params: { semua: 1 } })
     return toOptions(response.data, CABANG_VALUE_KEYS, CABANG_LABEL_KEYS)
   },
 
   async getMasterDevisi(): Promise<MasterOption[]> {
-    const response = await api.get('/master-data/devisi')
+    const response = await api.get('/master-data/devisi', { params: { semua: 1 } })
     return toOptions(response.data, DEVISI_VALUE_KEYS, DEVISI_LABEL_KEYS)
   },
 
