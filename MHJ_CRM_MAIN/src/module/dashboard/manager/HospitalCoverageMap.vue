@@ -11,6 +11,7 @@
     :class="{ 'hospital-map--expanded': isExpanded }"
     aria-label="Peta cakupan faskes"
   >
+    <div class="hospital-map__left-panels">
     <div class="hospital-map__legend">
       <button
         type="button"
@@ -31,6 +32,48 @@
           </b>
         </span>
       </div>
+    </div>
+
+    <aside class="hospital-map__insights" aria-label="Ringkasan wilayah peta">
+      <button
+        type="button"
+        class="hospital-map__insights-toggle"
+        :aria-expanded="insightsOpen"
+        aria-controls="hospital-map-insights-content"
+        @click="insightsOpen = !insightsOpen"
+      >
+        <strong>Ringkasan Wilayah</strong>
+        <SolarIcon :name="insightsOpen ? 'alt-arrow-up' : 'alt-arrow-down'" :size="14" color="currentColor" secondary-color="currentColor" />
+      </button>
+      <div v-if="insightsOpen" id="hospital-map-insights-content" class="hospital-map__insights-content">
+        <label>
+          Provinsi
+          <select v-model="insightProvince">
+            <option value="">Semua provinsi</option>
+            <option v-for="province in insightProvinces" :key="province" :value="province">{{ province }}</option>
+          </select>
+        </label>
+        <label>
+          Kota
+          <select v-model="insightCity">
+            <option value="">Semua kota</option>
+            <option v-for="city in insightCities" :key="city" :value="city">{{ city }}</option>
+          </select>
+        </label>
+        <div class="hospital-map__insight-metric">
+          <span>Area coverage</span>
+          <strong>{{ insightPoints.length ? `${insightCoverage}%` : 'Belum ada data' }}</strong>
+          <small v-if="insightPoints.length">{{ insightVisited }} dari {{ insightPoints.length }} faskes pernah dikunjungi</small>
+          <small v-else>Faskes di wilayah ini belum tersedia.</small>
+        </div>
+        <div class="hospital-map__insight-metric">
+          <span>Average sales cycle <em v-if="showDemoCycle">Demo</em></span>
+          <strong>{{ showDemoCycle ? '2 tahun' : 'Belum ada data' }}</strong>
+          <small v-if="showDemoCycle">Contoh 1 faskes di {{ demoRegion?.city }}, {{ demoRegion?.province }}: 2022 dan 2024. Bukan data transaksi aktual.</small>
+          <small v-else>Riwayat penjualan belum tersedia.</small>
+        </div>
+      </div>
+    </aside>
     </div>
 
     <div class="hospital-map__top-actions">
@@ -434,6 +477,9 @@ const mapViewRef = ref<InstanceType<typeof GoogleMapView> | null>(null)
 const mapLoading = ref(false)
 const isExpanded = ref(false)
 const legendOpen = ref(true)
+const insightsOpen = ref(true)
+const insightProvince = ref('')
+const insightCity = ref('')
 const showLayers = ref(false)
 const showFilter = ref(false)
 const showSearch = ref(false)
@@ -596,6 +642,31 @@ const hospitalPoints = computed(() => mapPoints.value
     lng: number
     urgency: UrgencyOption
   } => entry !== null))
+
+const insightProvinces = computed(() => [...new Set(mapPoints.value
+  .map((point) => point.province?.trim() || '')
+  .filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id-ID')))
+const insightCities = computed(() => [...new Set(mapPoints.value
+  .filter((point) => !insightProvince.value || point.province?.trim() === insightProvince.value)
+  .map((point) => point.city?.trim() || '')
+  .filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id-ID')))
+const insightPoints = computed(() => mapPoints.value.filter((point) =>
+  (!insightProvince.value || point.province?.trim() === insightProvince.value)
+  && (!insightCity.value || point.city?.trim() === insightCity.value)))
+const insightVisited = computed(() => insightPoints.value.filter((point) => {
+  const visit = pointLastVisit(point)
+  return visit && !Number.isNaN(new Date(visit.replace(' ', 'T')).getTime())
+}).length)
+const insightCoverage = computed(() => insightPoints.value.length
+  ? Math.round(insightVisited.value / insightPoints.value.length * 100)
+  : 0)
+// Satu contoh wilayah dengan dua tanggal fiktif; bukan estimasi dari last_purchase_at.
+const demoRegion = computed(() => mapPoints.value.find((point) => point.province?.trim() && point.city?.trim()))
+const showDemoCycle = computed(() => !!demoRegion.value
+  && (!insightProvince.value || insightProvince.value === demoRegion.value.province?.trim())
+  && (!insightCity.value || insightCity.value === demoRegion.value.city?.trim()))
+
+watch(insightProvince, () => { insightCity.value = '' })
 
 const filteredPoints = computed(() => hospitalPoints.value.filter((entry) => {
   const { point, hospital } = entry
@@ -1065,6 +1136,7 @@ onBeforeUnmount(() => {
 }
 
 .hospital-map__legend,
+.hospital-map__insights,
 .hospital-map__layer-menu,
 .hospital-map__filter,
 .hospital-map__detail {
@@ -1073,13 +1145,24 @@ onBeforeUnmount(() => {
   box-shadow: 0 8px 24px rgba(31, 41, 55, 0.16);
 }
 
-.hospital-map__legend {
+.hospital-map__left-panels {
   position: absolute;
   top: 12px;
   left: 12px;
   z-index: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: min(244px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+}
+
+.hospital-map__legend {
   display: grid;
   gap: 6px;
+  flex: 0 0 auto;
+  width: 100%;
   border-radius: 12px;
   padding: 11px 13px;
   font-size: 11px;
@@ -1107,6 +1190,26 @@ onBeforeUnmount(() => {
   font-style: normal;
   line-height: 1;
 }
+
+.hospital-map__insights {
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  border-radius: 12px;
+  padding: 11px 13px;
+}
+.hospital-map__insights-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border: 0; padding: 0; color: #263442; background: transparent; text-align: left; cursor: pointer; }
+.hospital-map__insights-toggle strong { font-size: 11.5px; }
+.hospital-map__insights-toggle:focus-visible { outline: 2px solid var(--app-primary, #18a6e4); outline-offset: 3px; }
+.hospital-map__insights-content { display: grid; gap: 9px; margin-top: 12px; }
+.hospital-map__insights-content label { display: grid; gap: 4px; color: #52606d; font-size: 10px; font-weight: 600; }
+.hospital-map__insights-content select { width: 100%; min-width: 0; border: 1px solid #dfe7ec; border-radius: 7px; padding: 5px 7px; color: #263442; background: #fff; font-size: 11px; }
+.hospital-map__insights-content select:focus-visible { outline: 2px solid var(--app-primary, #18a6e4); }
+.hospital-map__insight-metric { display: grid; gap: 3px; border-top: 1px solid #edf1f4; padding-top: 8px; }
+.hospital-map__insight-metric > span { color: #52606d; font-size: 10px; font-weight: 600; }
+.hospital-map__insight-metric strong { color: #1c2a36; font-size: 17px; line-height: 1.2; }
+.hospital-map__insight-metric small { color: #71808c; font-size: 9px; line-height: 1.35; }
+.hospital-map__insight-metric em { margin-left: 4px; border-radius: 4px; padding: 2px 4px; color: #0e7490; background: #e5f6fb; font-size: 9px; font-style: normal; }
 
 .hospital-map__top-actions {
   position: absolute;
@@ -1277,7 +1380,8 @@ onBeforeUnmount(() => {
 
 @media (max-width: 640px) {
   .hospital-map--expanded { width: calc(100vw - 24px); height: min(680px, calc(100vh - 48px)); }
-  .hospital-map__legend { top: 10px; left: 10px; padding: 9px 10px; }
+  .hospital-map__left-panels { top: 10px; left: 10px; max-height: calc(100% - 20px); }
+  .hospital-map__legend { padding: 9px 10px; }
   .hospital-map__top-actions { top: 10px; right: 10px; }
   .hospital-map__layer-menu { top: 56px; right: 58px; width: min(250px, calc(100% - 68px)); }
   .hospital-map__search { top: 56px; right: 10px; width: calc(100% - 20px); }
