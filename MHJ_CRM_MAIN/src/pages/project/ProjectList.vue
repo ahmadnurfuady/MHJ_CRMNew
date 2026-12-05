@@ -1206,13 +1206,13 @@ function selectStage(value: string) {
 }
 
 :deep(.opp-card--board) {
-  grid-template-columns: minmax(0, 1fr) minmax(112px, 44%);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-areas:
     "stage stage"
     "main main"
     "contact contact"
-    "timing timing"
-    "owner value"
+    "value value"
+    "owner timing"
     "audit audit";
   grid-template-rows: auto minmax(76px, auto) auto auto auto auto;
   padding: 21px 20px 18px;
@@ -1520,6 +1520,7 @@ function selectStage(value: string) {
 }
 
 :deep(.opp-card--board .opp-card__timing) {
+  display: block;
   border-top: 1px solid #edf1f5;
   padding: 13px 0;
 }
@@ -1530,6 +1531,11 @@ function selectStage(value: string) {
   border-radius: 10px;
   padding: 9px 10px;
   background: #f7f9fb;
+}
+
+:deep(.opp-card--board .opp-card__timing > div) {
+  padding: 0;
+  background: transparent;
 }
 
 :deep(.opp-card__timing strong) {
@@ -1661,6 +1667,13 @@ function selectStage(value: string) {
 :deep(.opp-card--board .opp-card__value) {
   border-top: 1px solid #edf1f5;
   padding-top: 14px;
+  text-align: left;
+}
+
+:deep(.opp-card--board .opp-card__value strong) {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 :deep(.opp-card__value strong) {
@@ -1777,7 +1790,7 @@ function selectStage(value: string) {
   text-transform: uppercase;
 }
 
-:deep(.opp-list-project-header > strong),
+:deep(.opp-list-project-header .opp-product-heading__copy > strong),
 :deep(.opp-list-cell > strong),
 :deep(.opp-list-footer strong) {
   display: block;
@@ -1790,7 +1803,7 @@ function selectStage(value: string) {
   white-space: nowrap;
 }
 
-:deep(.opp-list-project-header > strong) {
+:deep(.opp-list-project-header .opp-product-heading__copy > strong) {
   display: -webkit-box;
   color: #172033;
   font-size: 18px;
@@ -1975,7 +1988,7 @@ function selectStage(value: string) {
   border-color: var(--mhj-dark-divider, rgba(255, 255, 255, 0.12));
 }
 
-:global(body.dark-only) :deep(.opp-list-project-header > strong),
+:global(body.dark-only) :deep(.opp-list-project-header .opp-product-heading__copy > strong),
 :global(body.dark-only) :deep(.opp-list-cell > strong),
 :global(body.dark-only) :deep(.opp-list-contact__items strong),
 :global(body.dark-only) :deep(.opp-list-footer strong) {
@@ -2484,13 +2497,13 @@ function selectStage(value: string) {
 @container (max-width: 650px) {
   :deep(.opp-card--list),
   :deep(.opp-card--board) {
-    grid-template-columns: minmax(0, 1fr) minmax(110px, 42%);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
       "stage stage"
       "main main"
       "contact contact"
-      "timing timing"
-      "owner value"
+      "value value"
+      "owner timing"
       "audit audit";
     grid-template-rows: auto;
     gap: 0;
@@ -2583,6 +2596,17 @@ function selectStage(value: string) {
       "owner"
       "value"
       "audit";
+  }
+
+  :deep(.opp-card--board) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "stage stage"
+      "main main"
+      "contact contact"
+      "value value"
+      "owner timing"
+      "audit audit";
   }
 
   :deep(.opp-card__stage) {
@@ -2716,7 +2740,7 @@ function selectStage(value: string) {
     padding-right: 0;
   }
 
-  :deep(.opp-list-project-header > strong) {
+  :deep(.opp-list-project-header .opp-product-heading__copy > strong) {
     font-size: 16px;
   }
 

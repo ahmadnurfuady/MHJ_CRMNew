@@ -160,6 +160,7 @@ export interface ProjectProductDetail {
   name: string
   quantity: number
   unitPrice: number
+  imageUrl?: string
 }
 
 export interface Finance {

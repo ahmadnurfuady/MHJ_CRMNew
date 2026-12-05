@@ -255,7 +255,7 @@
                 <tr v-for="(barang, index) in barangs" :key="`${barang.idbarang}-${index}`">
                   <td>{{ index + 1 }}</td>
                   <td><span class="product-code">{{ text(barang.idbarang) }}</span></td>
-                  <td class="product-name">{{ text(barang.nama_barang) }}</td>
+                  <td class="product-name"><div class="product-identity"><ProjectProductImage :name="barang.nama_barang" :image-url="barang.imageUrl" /><span>{{ text(barang.nama_barang) }}</span></div></td>
                   <td>{{ text(barang.satuan) }}</td>
                   <td class="numeric-cell">{{ formatNumber(barang.qty) }}</td>
                   <td class="numeric-cell">{{ formatMoney(barang.unitPrice) }}</td>
@@ -271,9 +271,12 @@
 
           <div v-if="barangs.length" class="mobile-products">
             <article v-for="(barang, index) in barangs" :key="`mobile-${barang.idbarang}-${index}`" class="product-card">
-              <div>
-                <strong>{{ text(barang.nama_barang) }}</strong>
-                <span>{{ text(barang.idbarang) }} · {{ text(barang.satuan) }}</span>
+              <div class="product-identity">
+                <ProjectProductImage :name="barang.nama_barang" :image-url="barang.imageUrl" />
+                <div>
+                  <strong>{{ text(barang.nama_barang) }}</strong>
+                  <span>{{ text(barang.idbarang) }} · {{ text(barang.satuan) }}</span>
+                </div>
               </div>
               <p>
                 {{ formatNumber(barang.qty) }} × {{ formatMoney(barang.unitPrice) }}
@@ -420,11 +423,13 @@ import { routes } from '@/router/routes'
 import { useProjectPermissions } from '@/module/project/projectPermission'
 import type { StoredProjectDocument } from '@/services/projectDocumentStorage'
 import { useProjectStore } from '@/store/project'
+import ProjectProductImage from '@/module/project/ProjectProductImage.vue'
 import { genderAvatarColorStyle } from '@/utils/avatar'
 
 interface BarangView {
   idbarang: string
   nama_barang: string
+  imageUrl: string
   satuan: string
   qty: number
   unitPrice: number
@@ -676,6 +681,7 @@ const barangs = computed<BarangView[]>(() => {
     return {
       idbarang: text(barang.idbarang),
       nama_barang: text(barang.nama_barang),
+      imageUrl: firstText(barang, ['image_url', 'imageUrl']).replace(/^\-$/, ''),
       satuan: firstText(barang, ['satuan', 'unit']),
       qty,
       unitPrice,
@@ -960,6 +966,8 @@ watch(() => [activeTab.value, detailId.value], () => {
 .products-table td { padding: 13px 12px; border-bottom: 1px solid #edf2f5; color: #334e68; vertical-align: middle; }
 .products-table .numeric-cell { text-align: right; white-space: nowrap; }
 .products-table .product-name, .products-table .subtotal-cell { color: #102a43; font-weight: 600; }
+.product-identity { display: flex; align-items: center; gap: 10px; min-width: 180px; }
+.product-identity > div { min-width: 0; }
 .product-code { padding: 4px 7px; border-radius: 6px; color: var(--app-primary-dark, #087cae); background: var(--app-primary-wash, #eef9fd); font-family: monospace; }
 .products-table tfoot td { border: 0; padding-top: 16px; color: #243b53; font-size: 14px; font-weight: 700; }
 .products-table tfoot td:first-child { text-align: right; }

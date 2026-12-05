@@ -272,7 +272,8 @@ function normalizeProjectProducts(raw: Dict): ProjectProductDetail[] {
       code: pickString(value, 'product_code', 'code', 'value', 'KodeBrg', 'idbarang', 'idBarang', 'id', 'ID') || undefined,
       name,
       quantity: optionalNumber(value, 'quantity', 'qty') ?? 1,
-      unitPrice: optionalNumber(value, 'unit_price', 'price', 'harga', 'harga_satuan') ?? 0
+      unitPrice: optionalNumber(value, 'unit_price', 'price', 'harga', 'harga_satuan') ?? 0,
+      imageUrl: pickString(value, 'image_url', 'imageUrl') || undefined
     }]
   })
 }

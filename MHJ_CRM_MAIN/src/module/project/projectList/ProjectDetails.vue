@@ -14,14 +14,25 @@
     <template v-if="viewMode === 'list'">
       <div class="opp-list-layout">
         <div class="opp-list-project-header">
-          <small>Nama peluang</small>
-          <strong>{{ project.dealName }}</strong>
+          <div class="opp-product-heading">
+            <ProjectProductImage
+              :name="displayProducts[0]?.name || project.dealName || project.projectName"
+              :image-url="displayProducts[0]?.imageUrl"
+            />
+            <div class="opp-product-heading__copy">
+              <small>Nama peluang</small>
+              <strong :title="project.dealName">{{ project.dealName }}</strong>
+              <span class="opp-product-heading__types" :title="productNames">
+                {{ productNames }}
+              </span>
+            </div>
+          </div>
         </div>
 
         <div class="opp-list-cell opp-list-cell--status">
           <small>Status</small>
           <div class="opp-stage-status">
-            <span class="opp-stage-pill">
+            <span class="opp-stage-pill" :title="stageTitle">
               {{ stageTitle }}
             </span>
             <span
@@ -36,7 +47,7 @@
 
         <div class="opp-list-cell opp-list-cell--hospital">
           <small>Nama RS</small>
-          <strong>{{ project.companyName || 'Faskes belum ditentukan' }}</strong>
+          <strong :title="project.companyName || 'Faskes belum ditentukan'">{{ project.companyName || 'Faskes belum ditentukan' }}</strong>
         </div>
 
         <div class="opp-list-cell opp-list-cell--stage-time">
@@ -54,7 +65,7 @@
 
         <div class="opp-list-cell opp-list-cell--address">
           <small>Alamat</small>
-          <strong>{{ project.address || 'Alamat belum tersedia' }}</strong>
+          <strong :title="project.address || 'Alamat belum tersedia'">{{ project.address || 'Alamat belum tersedia' }}</strong>
         </div>
 
         <div class="opp-list-cell opp-list-cell--value" :title="formatFullMoney(projectValue)">
@@ -71,7 +82,7 @@
                 :key="`${contact.id}-${contact.name}`"
               >
                 <span>{{ index + 1 }}</span>
-                <strong>{{ contact.name }}</strong>
+                <strong :title="contact.name">{{ contact.name }}</strong>
               </div>
             </div>
             <span v-if="hiddenListContactCount" class="opp-list-contact__more">
@@ -89,18 +100,18 @@
           <span class="opp-avatar opp-avatar--owner" aria-hidden="true">{{ initials(project.ownerName) }}</span>
           <span>
             <small>Owner</small>
-            <strong>{{ project.ownerName || 'Belum ditentukan' }}</strong>
+            <strong :title="project.ownerName || 'Belum ditentukan'">{{ project.ownerName || 'Belum ditentukan' }}</strong>
           </span>
         </div>
         <div>
           <small>Dibuat oleh</small>
-          <strong>{{ createdByName }}</strong>
-          <span class="opp-list-footer__date">{{ formatAuditDate(project.createdAt) }}</span>
+          <strong :title="createdByName">{{ createdByName }}</strong>
+          <span class="opp-list-footer__date" :title="formatAuditDate(project.createdAt)">{{ formatAuditDate(project.createdAt) }}</span>
         </div>
         <div>
           <small>Diperbarui oleh</small>
-          <strong>{{ updatedByName }}</strong>
-          <span class="opp-list-footer__date">{{ formatAuditDate(project.updatedAt) }}</span>
+          <strong :title="updatedByName">{{ updatedByName }}</strong>
+          <span class="opp-list-footer__date" :title="formatAuditDate(project.updatedAt)">{{ formatAuditDate(project.updatedAt) }}</span>
         </div>
       </div>
     </template>
@@ -108,7 +119,7 @@
     <template v-else>
     <div class="opp-card__stage">
       <div class="opp-stage-status">
-        <span class="opp-stage-pill">
+        <span class="opp-stage-pill" :title="stageTitle">
           {{ stageTitle }}
         </span>
         <span
@@ -134,10 +145,21 @@
 
     <div class="opp-card__main">
       <div class="opp-card__copy">
-        <small>Peluang</small>
-        <h5>{{ project.dealName }}</h5>
+        <div class="opp-product-heading">
+          <ProjectProductImage
+            :name="displayProducts[0]?.name || project.dealName || project.projectName"
+            :image-url="displayProducts[0]?.imageUrl"
+          />
+          <div class="opp-product-heading__copy">
+            <small>Nama peluang</small>
+            <h5 :title="project.dealName">{{ project.dealName }}</h5>
+            <span class="opp-product-heading__types" :title="productNames">
+              {{ productNames }}
+            </span>
+          </div>
+        </div>
         <p>
-          <span>{{ project.companyName || 'Faskes belum ditentukan' }}</span>
+          <span :title="project.companyName || 'Faskes belum ditentukan'">{{ project.companyName || 'Faskes belum ditentukan' }}</span>
         </p>
         <p
           v-if="project.address"
@@ -154,7 +176,7 @@
       <span class="opp-avatar opp-avatar--owner" aria-hidden="true">{{ initials(project.ownerName) }}</span>
       <div class="opp-owner-copy">
         <small>Owner</small>
-        <strong>{{ project.ownerName || 'Belum ditentukan' }}</strong>
+        <strong :title="project.ownerName || 'Belum ditentukan'">{{ project.ownerName || 'Belum ditentukan' }}</strong>
       </div>
     </div>
 
@@ -162,18 +184,15 @@
       <div>
         <span><small>Di stage ini</small><strong class="opp-stage-duration" :class="stalledInfo && `opp-stalled-badge--${stalledInfo.variant}`" :style="stalledInfo?.style" :title="stalledInfo ? stalledTooltip : undefined">{{ stageDuration }}</strong></span>
       </div>
-      <div>
-        <span><small>Update terakhir</small><strong>{{ lastUpdated }}</strong></span>
-      </div>
     </div>
 
     <!-- Pada list blok ini disembunyikan di desktop dan dipakai saat layout mobile. -->
     <div class="opp-card__audit">
       <div>
-        <span><small>Dibuat oleh</small><strong>{{ createdByName }}</strong></span>
+        <span><small>Dibuat oleh</small><strong :title="`${createdByName} · ${formatAuditDate(project.createdAt)}`">{{ createdByName }}</strong></span>
       </div>
       <div>
-        <span><small>Diperbarui oleh</small><strong>{{ updatedByName }}</strong></span>
+        <span><small>Diperbarui oleh</small><strong :title="`${updatedByName} · ${formatAuditDate(project.updatedAt)}`">{{ updatedByName }}</strong></span>
       </div>
     </div>
 
@@ -182,7 +201,7 @@
         <span class="opp-avatar" aria-hidden="true">{{ initials(projectContacts[0].name) }}</span>
         <div class="opp-contact-name">
           <small>Kontak utama</small>
-          <strong>{{ projectContacts[0].name }}</strong>
+          <strong :title="projectContacts[0].name">{{ projectContacts[0].name }}</strong>
         </div>
         <div v-if="remainingContacts.length" class="opp-more-contacts" @click.stop>
           <button type="button" :aria-label="`${remainingContacts.length} kontak lainnya`">
@@ -193,8 +212,8 @@
             <div v-for="contact in remainingContacts" :key="`${contact.id}-${contact.name}`">
               <i class="opp-avatar opp-avatar--small">{{ initials(contact.name) }}</i>
               <span>
-                <strong>{{ contact.name }}</strong>
-                <small>{{ contact.jobTitle || contact.phone || 'Kontak tambahan' }}</small>
+                <strong :title="contact.name">{{ contact.name }}</strong>
+                <small :title="contact.jobTitle || contact.phone || 'Kontak tambahan'">{{ contact.jobTitle || contact.phone || 'Kontak tambahan' }}</small>
               </span>
             </div>
           </div>
@@ -228,6 +247,7 @@
 import { computed, type CSSProperties } from 'vue'
 import { useRouter } from 'vue-router'
 import { PROJECT_STAGE_COLORS, projectTab } from '@/core/data/project'
+import ProjectProductImage from '@/module/project/ProjectProductImage.vue'
 import type { ProjectContact, Projects } from '@/types/project'
 
 const props = withDefaults(
@@ -247,6 +267,22 @@ const stageCssVariables = computed<CSSProperties>(() => ({
   '--opp-stage': PROJECT_STAGE_COLORS[props.project.status] || '#64748b'
 } as CSSProperties))
 const projectValue = computed(() => props.project.amountValue ?? props.project.projectValue ?? 0)
+const displayProducts = computed<{ name: string; code?: string; imageUrl?: string }[]>(() => {
+  if (props.project.productDetails?.length) return props.project.productDetails
+  const names = props.project.productNames?.trim()
+  if (!names || names === props.project.dealName) return []
+  try {
+    const parsed: unknown = JSON.parse(names)
+    if (Array.isArray(parsed)) return parsed.filter((name): name is string => typeof name === 'string' && !!name.trim()).map((name) => ({ name }))
+  } catch {
+    // Nama produk dari API lama dapat berupa teks biasa.
+  }
+  return [{ name: names }]
+})
+const productNames = computed(() => displayProducts.value.length
+  ? displayProducts.value.map((product) => product.name).join(', ')
+  : 'Jenis produk belum tersedia'
+)
 const projectContacts = computed<ProjectContact[]>(() => {
   if (props.project.contacts?.length) return props.project.contacts
   return props.project.contactName
@@ -256,7 +292,6 @@ const projectContacts = computed<ProjectContact[]>(() => {
 const remainingContacts = computed(() => projectContacts.value.slice(1))
 const visibleListContacts = computed(() => projectContacts.value.slice(0, 3))
 const hiddenListContactCount = computed(() => Math.max(projectContacts.value.length - 3, 0))
-const lastUpdated = computed(() => formatRelativeTime(props.project.updatedAt || props.project.createdAt))
 const stageDuration = computed(() => formatDuration(props.project.stageEnteredAt || props.project.updatedAt || props.project.createdAt))
 const createdByName = computed(() => props.project.createdBy || 'Belum tersedia')
 const updatedByName = computed(() => props.project.updatedBy || 'Belum tersedia')
@@ -342,20 +377,6 @@ function elapsed(value?: string) {
   return date ? Math.max(0, Date.now() - date.getTime()) : null
 }
 
-function formatRelativeTime(value?: string) {
-  const milliseconds = elapsed(value)
-  if (milliseconds === null) return 'Belum tersedia'
-  const minutes = Math.floor(milliseconds / 60_000)
-  if (minutes < 1) return 'Baru saja'
-  if (minutes < 60) return `${minutes} menit lalu`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours} jam lalu`
-  const days = Math.floor(hours / 24)
-  if (days < 30) return `${days} hari lalu`
-  const months = Math.floor(days / 30)
-  return months < 12 ? `${months} bulan lalu` : `${Math.floor(months / 12)} tahun lalu`
-}
-
 function formatDuration(value?: string) {
   const milliseconds = elapsed(value)
   if (milliseconds === null) return 'Belum tersedia'
@@ -407,6 +428,18 @@ function openProjectDetail() {
 </script>
 
 <style scoped>
+.opp-product-heading { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.opp-product-heading :deep(.product-image) { width: 76px; height: 76px; flex-basis: 76px; }
+.opp-product-heading :deep(.product-image svg) { width: 46px; height: 46px; }
+.opp-product-heading__copy { min-width: 0; }
+.opp-product-heading__copy > small { display: block; margin-bottom: 4px; color: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: 0.035em; line-height: 1.2; text-transform: uppercase; }
+.opp-product-heading__types { display: block; margin-top: 4px; color: #64748b; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.opp-card--board .opp-card__copy > p { margin-top: 12px; }
+@media (max-width: 640px) {
+  .opp-product-heading { gap: 12px; }
+  .opp-product-heading :deep(.product-image) { width: 64px; height: 64px; flex-basis: 64px; }
+  .opp-product-heading :deep(.product-image svg) { width: 38px; height: 38px; }
+}
 .opp-stage-duration {
   display: inline-flex;
   align-items: center;
