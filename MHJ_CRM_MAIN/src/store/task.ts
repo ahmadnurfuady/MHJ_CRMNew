@@ -541,12 +541,13 @@ export const useTask = defineStore('task', () => {
    * Status "sedang mencari" per dropdown remoteSearch. Dipakai prop `searching`
    * komponen Select supaya user tahu hasil masih dimuat dari server.
    */
-  const lookupSearching = reactive({ peluang: false, produk: false })
+  const lookupSearching = reactive({ peluang: false, produk: false, faskes: false })
 
   // Guard urutan: hanya respons permintaan TERAKHIR yang dipakai, supaya ketikan
   // cepat tidak tertimpa hasil request lama yang datang belakangan.
   let peluangSearchSeq = 0
   let produkSearchSeq = 0
+  let faskesSearchSeq = 0
 
   /**
    * Cari peluang di server (GET /api/tasks/project?search=). Pencarian TIDAK
@@ -608,6 +609,49 @@ export const useTask = defineStore('task', () => {
     }
   }
 
+  /** Normalisasi response GET /api/tasks/faskes jadi opsi dropdown. */
+  function mapFaskesOptions(payload: unknown): TaskFaskesOption[] {
+    return extractList(payload, ['faskes', 'list']).items
+      .filter(isRecord)
+      .map((raw) => ({
+        value: pickNumber(raw, 'value', 'id', 'company_id'),
+        label: pickString(raw, 'label', 'company_name', 'name'),
+        address: pickString(raw, 'address'),
+      }))
+      .filter((option) => option.value > 0 && option.label)
+  }
+
+  /**
+   * Cari faskes di server (GET /api/tasks/faskes?search=). Pencarian TIDAK
+   * dilakukan di FE karena endpoint hanya mengembalikan TOP-N baris, jadi
+   * faskes di luar halaman pertama tidak akan pernah ketemu kalau difilter
+   * lokal. `ids` memaksa id tertentu (mis. faskes yang sedang terpilih pada
+   * form edit) selalu ikut terambil walau di luar batas limit.
+   */
+  async function searchTaskFaskes(
+    params: { search?: string; ids?: number[] } = {},
+  ) {
+    const term = (params.search ?? '').trim()
+    const ids = (params.ids ?? []).filter((id) => Number.isFinite(id) && id > 0)
+    const seq = ++faskesSearchSeq
+    lookupSearching.faskes = true
+    try {
+      const response = await api.get('tasks/faskes', {
+        params: {
+          ...(term ? { search: term } : {}),
+          ...(ids.length ? { ids: ids.join(',') } : {}),
+        },
+      })
+      if (seq !== faskesSearchSeq) return lookups.faskes
+      lookups.faskes = mapFaskesOptions(response.data)
+      return lookups.faskes
+    } catch {
+      return lookups.faskes
+    } finally {
+      if (seq === faskesSearchSeq) lookupSearching.faskes = false
+    }
+  }
+
   /** Normalisasi response GET /api/tasks/contacts jadi opsi dropdown. */
   function mapContactOptions(payload: unknown): TaskContactOption[] {
     return extractList(payload, ['contacts', 'list']).items
@@ -660,14 +704,7 @@ export const useTask = defineStore('task', () => {
           api.get('tasks/project', { params: { limit: 100 } }),
         ])
 
-        lookups.faskes = extractList(faskes.data, ['faskes', 'list']).items
-          .filter(isRecord)
-          .map((raw) => ({
-            value: pickNumber(raw, 'value', 'id', 'company_id'),
-            label: pickString(raw, 'label', 'company_name', 'name'),
-            address: pickString(raw, 'address'),
-          }))
-          .filter((option) => option.value > 0 && option.label)
+        lookups.faskes = mapFaskesOptions(faskes.data)
 
         lookups.contact = mapContactOptions(contact.data)
 
@@ -1270,6 +1307,7 @@ export const useTask = defineStore('task', () => {
     lookupSearching,
     searchTaskPeluang,
     searchTaskProduk,
+    searchTaskFaskes,
     createTask,
     updateTask,
     deleteTask,

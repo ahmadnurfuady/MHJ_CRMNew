@@ -235,6 +235,9 @@
                       :form-submitted="formSubmitted"
                       :disabled="form.hasProject"
                       :disable-clear-button="form.hasProject"
+                      :remote-search="true"
+                      :searching="taskStore.lookupSearching.faskes"
+                      @search="onFaskesSearch"
                     />
                     <small v-if="form.hasProject" class="text-muted"
                       >Faskes mengikuti peluang yang dipilih.</small
@@ -1231,6 +1234,28 @@ function onProdukSearch(term: string) {
   void debouncedProdukSearch(term);
 }
 
+// Pencarian faskes dijalankan di SERVER. Endpoint tasks/faskes hanya
+// mengembalikan TOP-N baris (default 500 urut nama), jadi memfilter di FE
+// akan melewatkan faskes yang memang tidak ikut terambil. Kirim pula id
+// faskes yang sedang terpilih supaya tag pilihan tetap ada di daftar
+// walau di luar batas limit.
+function loadFaskes(term = "") {
+  const selectedId = Number(
+    (form.hospital.selected as DealOption | null)?.value ?? NaN,
+  );
+  return taskStore.searchTaskFaskes({
+    search: term,
+    ids: Number.isFinite(selectedId) && selectedId > 0 ? [selectedId] : [],
+  });
+}
+const debouncedFaskesSearch = useDebounceFn(
+  (term: string) => void loadFaskes(term),
+  400,
+);
+function onFaskesSearch(term: string) {
+  void debouncedFaskesSearch(term);
+}
+
 const hasLocation = computed(() => Boolean(form.latitude && form.longitude));
 const isCustomCategory = computed(
   () => form.category.selected?.value === "lainnya",
@@ -1362,10 +1387,30 @@ async function hydrateForm(task: TaskDetails) {
   form.owner = task.owner || loggedInOwner();
   form.hasProject = Boolean(task.projectId || task.projectName);
 
-  const hospital = optionForLabel(
-    hospitalOptions.value,
-    task.hospital || task.subtitle || "",
-  );
+  // Pastikan faskes milik tugas (bila ada id-nya) ikut dalam lookup — endpoint
+  // tasks/faskes dibatasi TOP-N urut nama, jadi faskes di luar halaman
+  // pertama bisa tidak termuat pada initial lookups.
+  const hospitalIdFromTask = Number(task.hospitalId ?? NaN);
+  if (
+    Number.isFinite(hospitalIdFromTask) &&
+    hospitalIdFromTask > 0 &&
+    !hospitalOptions.value.some(
+      (option) => Number(option.value) === hospitalIdFromTask,
+    )
+  ) {
+    await taskStore.searchTaskFaskes({ ids: [hospitalIdFromTask] });
+  }
+
+  const hospital =
+    (Number.isFinite(hospitalIdFromTask) && hospitalIdFromTask > 0
+      ? hospitalOptions.value.find(
+          (option) => Number(option.value) === hospitalIdFromTask,
+        )
+      : null) ??
+    optionForLabel(
+      hospitalOptions.value,
+      task.hospital || task.subtitle || "",
+    );
   const contacts = optionsForLabels(
     contactOptions.value,
     contactLabels(task.contact),
