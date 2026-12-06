@@ -455,6 +455,10 @@ export const useProjectStore = defineStore('project', () => {
     faskes: [],
     contactsByFaskes: []
   })
+
+  // Status & guard urutan untuk pencarian faskes server-side (dropdown form peluang).
+  const faskesSearching = ref(false)
+  let faskesSearchSeq = 0
   /**
    * Ambil `ringkasan` + `stages` dari body respons GET /api/project (bila ada)
    * dan simpan dalam bentuk camelCase. Dipakai kartu Ringkasan Peluang & tab
@@ -759,7 +763,18 @@ export const useProjectStore = defineStore('project', () => {
    * dropdown Faskes di form tambah peluang.
    */
   async function fetchFaskes(params: { search?: string } = {}) {
-    const response = await api.getbydata(`${ENDPOINT}/faskes`, params as Dict)
+    // Guard urutan: hanya respons permintaan TERAKHIR yang dipakai, supaya
+    // ketikan cepat tidak tertimpa hasil request lama yang datang belakangan.
+    const seq = ++faskesSearchSeq
+    faskesSearching.value = true
+    let response
+    try {
+      response = await api.getbydata(`${ENDPOINT}/faskes`, params as Dict)
+    } catch {
+      if (seq === faskesSearchSeq) faskesSearching.value = false
+      return lookups.faskes
+    }
+    if (seq !== faskesSearchSeq) return lookups.faskes
     const raw = response.data as unknown
     const list = Array.isArray(raw)
       ? raw
@@ -783,6 +798,7 @@ export const useProjectStore = defineStore('project', () => {
       })
       .filter((option) => option.value && option.label)
     lookups.faskes = options
+    faskesSearching.value = false
     return lookups.faskes
   }
 
@@ -967,6 +983,7 @@ export const useProjectStore = defineStore('project', () => {
     fetchProjectLookups,
     fetchProjectCatalog,
     fetchFaskes,
+    faskesSearching,
     fetchContactsByFaskes
   }
 })

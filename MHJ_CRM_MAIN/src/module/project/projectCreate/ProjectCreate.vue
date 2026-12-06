@@ -48,6 +48,9 @@
                     v-model="projectForm.company"
                     :options="companyOptions"
                     :formSubmitted="formSubmitted"
+                    :remote-search="true"
+                    :searching="projectStore.faskesSearching"
+                    @search="onFaskesSearch"
                   />
                 </InputWrapper>
               </div>
@@ -369,6 +372,7 @@ import {
   watch,
 } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
+import { useDebounceFn } from '@vueuse/core'
 import Swal from 'sweetalert2'
 import { initInputField, initSelectField } from '@/core/data/common'
 import { lostReasons, type DealOption } from '@/core/data/projectDeal'
@@ -556,6 +560,17 @@ const companyOptions = computed<CompanyOption[]>(() =>
     kdKelurahan: faskes.kdKelurahan,
   }))
 )
+
+// Pencarian faskes dijalankan di SERVER. Endpoint project/faskes hanya
+// mengembalikan TOP-N baris (default 500 urut nama), jadi memfilter di FE
+// akan melewatkan faskes yang memang tidak ikut terambil.
+const debouncedFaskesSearch = useDebounceFn(
+  (term: string) => void projectStore.fetchFaskes({ search: term }),
+  400,
+)
+function onFaskesSearch(term: string) {
+  void debouncedFaskesSearch(term)
+}
 
 function toContactOption(contact: Contact): DealOption {
   return {
