@@ -67,17 +67,37 @@ export const targetService = {
     await api.delete(`/target/${id}`)
   },
 
-  /** GET /api/target/master/cabang — opsi dropdown cabang. */
+  /** GET /api/target/master/cabang — opsi dropdown cabang.
+   *  Backend return array langsung dgn kolom {value,label,kode_cabang,nama_cabang,...}. */
   async getCabang(): Promise<TargetMasterOption[]> {
     const res = await api.get('/target/master/cabang')
-    const payload = res.data as { data?: TargetMasterOption[] }
-    return Array.isArray(payload?.data) ? payload.data : []
+    const raw = Array.isArray(res.data)
+      ? res.data
+      : Array.isArray((res.data as { data?: unknown })?.data)
+        ? ((res.data as { data: unknown[] }).data)
+        : []
+    return raw.map((row) => {
+      const r = row as Record<string, unknown>
+      const value = String(r.value ?? r.kode_cabang ?? r.kode ?? '')
+      const label = String(r.label ?? r.nama_cabang ?? r.nama ?? value)
+      return { value, label }
+    })
   },
 
-  /** GET /api/target/master/devisi — opsi dropdown divisi. */
+  /** GET /api/target/master/devisi — opsi dropdown divisi.
+   *  Backend return {success,data:[{kode,nama}]}. Normalisasi ke {value,label}. */
   async getDevisi(): Promise<TargetMasterOption[]> {
     const res = await api.get('/target/master/devisi')
-    const payload = res.data as { data?: TargetMasterOption[] }
-    return Array.isArray(payload?.data) ? payload.data : []
+    const raw = Array.isArray(res.data)
+      ? res.data
+      : Array.isArray((res.data as { data?: unknown })?.data)
+        ? ((res.data as { data: unknown[] }).data)
+        : []
+    return raw.map((row) => {
+      const r = row as Record<string, unknown>
+      const value = String(r.value ?? r.kode_devisi ?? r.KodeDevisi ?? r.kode ?? '')
+      const label = String(r.label ?? r.nama_devisi ?? r.NamaDevisi ?? r.nama ?? value)
+      return { value, label }
+    })
   },
 }

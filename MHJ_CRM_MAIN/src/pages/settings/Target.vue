@@ -70,18 +70,22 @@
             />
           </div>
           <div class="target-toolbar__right">
-            <select v-model="filterCabang" class="form-select target-filter-select" @change="fetchList">
-              <option value="">Semua Cabang</option>
-              <option v-for="cabang in cabangOptions" :key="cabang.kode" :value="cabang.kode">
-                {{ cabang.nama }}
-              </option>
-            </select>
-            <select v-model="filterDevisi" class="form-select target-filter-select" @change="fetchList">
-              <option value="">Semua Divisi</option>
-              <option v-for="devisi in devisiOptions" :key="devisi.kode" :value="devisi.kode">
-                {{ devisi.nama }}
-              </option>
-            </select>
+            <div class="target-filter-select">
+              <SelectInput
+                v-model="filterCabang"
+                :options="cabangOptions"
+                placeholder="Semua Cabang"
+                @update:model-value="fetchList"
+              />
+            </div>
+            <div class="target-filter-select">
+              <SelectInput
+                v-model="filterDevisi"
+                :options="devisiOptions"
+                placeholder="Semua Divisi"
+                @update:model-value="fetchList"
+              />
+            </div>
           </div>
         </div>
 
@@ -200,36 +204,32 @@
             <label for="target-cabang" class="form-label">
               Cabang <span class="txt-danger">*</span>
             </label>
-            <select
+            <SelectInput
               id="target-cabang"
               v-model="form.kode_cabang"
-              class="form-select"
+              :options="cabangOptions"
+              placeholder="Pilih Cabang"
               :class="{ 'is-invalid': submitted && !form.kode_cabang }"
-            >
-              <option value="">Pilih Cabang</option>
-              <option v-for="cabang in cabangOptions" :key="cabang.kode" :value="cabang.kode">
-                {{ cabang.nama }}
-              </option>
-            </select>
-            <div class="invalid-feedback">Cabang wajib dipilih.</div>
+            />
+            <div v-if="submitted && !form.kode_cabang" class="invalid-feedback d-block">
+              Cabang wajib dipilih.
+            </div>
           </div>
 
           <div class="col-md-6">
             <label for="target-devisi" class="form-label">
               Divisi <span class="txt-danger">*</span>
             </label>
-            <select
+            <SelectInput
               id="target-devisi"
               v-model="form.kode_devisi"
-              class="form-select"
+              :options="devisiOptions"
+              placeholder="Pilih Divisi"
               :class="{ 'is-invalid': submitted && !form.kode_devisi }"
-            >
-              <option value="">Pilih Divisi</option>
-              <option v-for="devisi in devisiOptions" :key="devisi.kode" :value="devisi.kode">
-                {{ devisi.nama }}
-              </option>
-            </select>
-            <div class="invalid-feedback">Divisi wajib dipilih.</div>
+            />
+            <div v-if="submitted && !form.kode_devisi" class="invalid-feedback d-block">
+              Divisi wajib dipilih.
+            </div>
           </div>
 
           <div class="col-md-6">
@@ -325,6 +325,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import Swal from 'sweetalert2'
 
 import Modal from '@/components/shared/Modal.vue'
+import SelectInput from '@/components/ui/SelectInput.vue'
 import { targetService } from '@/services/targetService'
 import type {
   TargetFormPayload,

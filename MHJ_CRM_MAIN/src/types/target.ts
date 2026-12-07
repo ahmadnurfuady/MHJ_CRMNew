@@ -28,10 +28,10 @@ export interface TargetKpi {
   total_baris: number
 }
 
-/** Opsi dropdown master cabang / divisi. */
+/** Opsi dropdown master cabang / divisi (kompatibel dgn SelectInput/MasterOption). */
 export interface TargetMasterOption {
-  kode: string
-  nama: string
+  value: string
+  label: string
 }
 
 /** Payload simpan/ubah target. */
