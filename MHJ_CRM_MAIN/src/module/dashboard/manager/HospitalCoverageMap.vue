@@ -489,6 +489,7 @@ const selectedPoint = ref<HospitalMapPoint | null>(null)
 const selectedHospital = ref<Hospital | null>(null)
 const selectedDetailLoading = ref(false)
 const userLocation = ref<{ lat: number; lng: number } | null>(null)
+const autoLocationFocused = ref(false)
 const locating = ref(false)
 const distanceLoading = ref(false)
 const mapMessage = ref('')
@@ -753,7 +754,9 @@ function refreshMapSize(): void {
 }
 
 function handleMapReady(): void {
-  if (hospitalPoints.value.length) fitHospitals()
+  if (autoLocationFocused.value && userLocation.value) {
+    mapViewRef.value?.panTo(userLocation.value, 16)
+  } else if (hospitalPoints.value.length) fitHospitals()
 }
 
 function fitHospitals(): void {
@@ -946,9 +949,26 @@ async function requestDistanceLocation(): Promise<void> {
   }
 }
 
+async function locateAutomatically(): Promise<void> {
+  if (!navigator.geolocation || !window.isSecureContext) return
+  try {
+    if (navigator.permissions?.query) {
+      const permission = await navigator.permissions.query({ name: 'geolocation' })
+      if (permission.state === 'denied') return
+    }
+    const position = await requestCurrentPosition({ enableHighAccuracy: false, timeout: 15_000, maximumAge: 300_000 })
+    userLocation.value = { lat: position.coords.latitude, lng: position.coords.longitude }
+    autoLocationFocused.value = true
+    mapViewRef.value?.panTo(userLocation.value, 16)
+  } catch {
+    // Izin atau lokasi bisa berubah; tombol lokasi tetap dapat dicoba manual.
+  }
+}
+
 function focusUserLocation(position: GeolocationPosition): void {
   const { latitude, longitude } = position.coords
   userLocation.value = { lat: latitude, lng: longitude }
+  autoLocationFocused.value = true
   mapViewRef.value?.panTo(userLocation.value, 16)
   showMapMessage('Lokasi kamu berhasil ditemukan.')
 }
@@ -1028,7 +1048,7 @@ async function loadHospitals(): Promise<void> {
     if (sequence !== loadSequence) return
     mapPoints.value = points
     await nextTick()
-    fitHospitals()
+    if (!autoLocationFocused.value) fitHospitals()
   } catch (error) {
     console.error('Gagal memuat peta cakupan faskes.', error)
     showMapMessage('Data faskes gagal dimuat.')
@@ -1075,6 +1095,7 @@ function handleKeydown(event: KeyboardEvent): void {
 
 onMounted(() => {
   document.addEventListener('keydown', handleKeydown)
+  void locateAutomatically()
   void loadDivisions()
   void loadTeamUsers()
   void loadHospitals()

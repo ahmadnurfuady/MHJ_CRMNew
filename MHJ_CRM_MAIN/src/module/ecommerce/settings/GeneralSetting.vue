@@ -56,6 +56,7 @@
             :inputId="'min-order-amount'"
             :placeholder="'Enter min order amount'"
             v-model:modelValue="generalSettingForm.orderAmount"
+            thousand-separator
             :required="false"
           />
         </div>
@@ -80,6 +81,7 @@
             :placeholder="'Enter min order free shipping'"
             :inputType="'number'"
             v-model:modelValue="generalSettingForm.minOrderShipping"
+            thousand-separator
             :required="false"
           />
         </div>

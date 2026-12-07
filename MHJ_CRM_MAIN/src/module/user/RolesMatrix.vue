@@ -431,8 +431,9 @@ function applyRolePreset(preset: RolePermissionPreset): void {
   rows.value.forEach((row) => {
     const id = String(row.id ?? row.L1 ?? '').trim()
     const enabled = enabledIds.has(id)
+    const isHospital = normalizedMenuName(row) === 'faskes'
     PERMISSION_COLUMNS.forEach((column) => {
-      row[column] = enabled ? 1 : 0
+      row[column] = enabled && !(isHospital && (column === 'tambah' || column === 'koreksi' || column === 'hapus')) ? 1 : 0
     })
     // Terapkan cakupan standar modul (gambar spesifikasi) untuk menu yang
     // diaktifkan preset. Menu non-modul / yang tidak aktif tidak disentuh.

@@ -18,6 +18,7 @@
           <InputField
             :inputId="'min-withdraw-amount'"
             :placeholder="'Enter min withdraw amount'"
+            thousand-separator
             :inputType="'number'"
             :required="false"
           />

@@ -5,7 +5,7 @@
         <template v-if="activeTab === 'fixed_price_discount'">
           <div class="col-12">
             <InputWrapper title="Discount Price">
-              <InputField inputId="discount-price" placeholder="Discount" inputType="number" />
+              <InputField inputId="discount-price" placeholder="Discount" inputType="number" thousand-separator />
             </InputWrapper>
           </div>
         </template>

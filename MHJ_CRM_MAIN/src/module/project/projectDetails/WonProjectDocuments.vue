@@ -120,7 +120,7 @@
               </label>
               <label>
                 <span>Harga jual</span>
-                <input v-model.trim="form.salePrice" class="form-control" type="text" />
+                <input v-model.trim="form.salePrice" class="form-control" type="text" inputmode="numeric" @input="formatNominalInput('salePrice', $event)" />
               </label>
               <label class="full-column">
                 <span>Komposisi barang</span>
@@ -128,15 +128,15 @@
               </label>
               <label>
                 <span>Harga jual total</span>
-                <input v-model.trim="form.totalSalePrice" class="form-control" type="text" />
+                <input v-model.trim="form.totalSalePrice" class="form-control" type="text" inputmode="numeric" @input="formatNominalInput('totalSalePrice', $event)" />
               </label>
               <label>
                 <span>Diskon</span>
-                <input v-model.trim="form.discount" class="form-control" type="text" />
+                <input v-model.trim="form.discount" class="form-control" type="text" @input="formatNominalInput('discount', $event)" />
               </label>
               <label>
                 <span>Harga netto belum termasuk PPN</span>
-                <input v-model.trim="form.netBeforeTax" class="form-control" type="text" />
+                <input v-model.trim="form.netBeforeTax" class="form-control" type="text" inputmode="numeric" @input="formatNominalInput('netBeforeTax', $event)" />
               </label>
               <label>
                 <span>PPN</span>
@@ -197,11 +197,11 @@
               </label>
               <label>
                 <span>DP</span>
-                <input v-model.trim="form.downPayment" class="form-control" type="text" />
+                <input v-model.trim="form.downPayment" class="form-control" type="text" @input="formatNominalInput('downPayment', $event)" />
               </label>
               <label>
                 <span>Sisa</span>
-                <input v-model.trim="form.remainingPayment" class="form-control" type="text" />
+                <input v-model.trim="form.remainingPayment" class="form-control" type="text" @input="formatNominalInput('remainingPayment', $event)" />
               </label>
 
               <h6 class="form-section-title full-column">Persetujuan Internal</h6>
@@ -262,7 +262,7 @@
               </label>
               <label>
                 <span>Nilai pesanan</span>
-                <input v-model.trim="form.totalValue" class="form-control" type="text" />
+                <input v-model.trim="form.totalValue" class="form-control" type="text" inputmode="numeric" @input="formatNominalInput('totalValue', $event)" />
               </label>
               <label class="full-column">
                 <span>Ketentuan pembayaran</span>
@@ -334,6 +334,7 @@ import {
 import type { Projects } from '@/types/project'
 import { getUserErrorMessage } from '@/utils/errorParser'
 import { indonesianMobilePhoneError } from '@/utils/indonesianPhone'
+import { formatThousandsInput } from '@/utils/numberFormat'
 import { useProjectPermissions } from '@/module/project/projectPermission'
 
 const props = defineProps<{ project: Projects }>()
@@ -427,6 +428,12 @@ const form = reactive({
   productSpecialistName: '',
   marketingName: '',
 })
+function formatNominalInput(field: 'salePrice' | 'totalSalePrice' | 'discount' | 'netBeforeTax' | 'downPayment' | 'remainingPayment' | 'totalValue', event: Event) {
+  const input = event.target as HTMLInputElement
+  if (!/^\d[\d.]*$/.test(input.value)) return
+  input.value = formatThousandsInput(input.value)
+  form[field] = input.value
+}
 const phoneError = computed(() => indonesianMobilePhoneError(form.phone))
 const mobileError = computed(() => indonesianMobilePhoneError(form.mobile))
 

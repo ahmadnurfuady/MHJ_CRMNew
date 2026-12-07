@@ -30,6 +30,7 @@
             :inputId="'min-order-amount'"
             :placeholder="'Enter min per order amount'"
             v-model:modelValue="walletPointForm.minOrderAmount"
+            thousand-separator
             :required="false"
           />
         </div>

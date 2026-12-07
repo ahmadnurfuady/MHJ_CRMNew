@@ -469,13 +469,23 @@ function formatCurrencyInput(value: number): string {
 
 function onCurrencyInput(field: 'nominal' | 'realisasi', event: Event) {
   const target = event.target as HTMLInputElement
+  const digitsBeforeCursor = target.value.slice(0, target.selectionStart ?? target.value.length).replace(/\D/g, '').length
   const parsed = parseCurrencyInput(target.value)
+  const display = parsed ? formatCurrencyInput(parsed) : ''
+  target.value = display
+  let cursor = 0
+  let digits = 0
+  while (cursor < display.length && digits < digitsBeforeCursor) {
+    if (/\d/.test(display[cursor])) digits++
+    cursor++
+  }
+  target.setSelectionRange(cursor, cursor)
   if (field === 'nominal') {
     form.nominal = parsed
-    form.nominal_display = target.value
+    form.nominal_display = display
   } else {
     form.realisasi = parsed
-    form.realisasi_display = target.value
+    form.realisasi_display = display
   }
 }
 

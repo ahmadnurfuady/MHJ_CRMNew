@@ -172,6 +172,7 @@ export interface UserBrowseResponse {
 export interface MasterOption {
   value: string
   label: string
+  searchText?: string
 }
 
 export interface UserMasterOptions {

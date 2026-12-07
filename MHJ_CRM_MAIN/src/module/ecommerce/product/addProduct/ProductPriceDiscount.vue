@@ -3,13 +3,13 @@
     <form class="price-wrapper common-form row g-3">
       <div class="col-sm-6">
         <InputWrapper title="Initial Price">
-          <InputField inputId="initial-price" placeholder="Initial price" />
+          <InputField inputId="initial-price" placeholder="Initial price" thousand-separator />
         </InputWrapper>
       </div>
 
       <div class="col-sm-6">
         <InputWrapper title="Selling Price">
-          <InputField inputId="selling-price" placeholder="Selling price" />
+          <InputField inputId="selling-price" placeholder="Selling price" thousand-separator />
         </InputWrapper>
       </div>
 

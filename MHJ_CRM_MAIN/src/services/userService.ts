@@ -55,7 +55,7 @@ const CABANG_VALUE_KEYS = ['KodeCabang', 'kode', 'id']
 const CABANG_LABEL_KEYS = ['NamaCabang', 'nama', 'name', 'Cabang', 'keterangan']
 
 const DEVISI_VALUE_KEYS = ['KodeDevisi', 'kode', 'id']
-const DEVISI_LABEL_KEYS = ['NamaDevisi', 'nama', 'name', 'Devisi', 'keterangan']
+const DEVISI_LABEL_KEYS = ['NamaAlias', 'NamaDevisi', 'nama', 'name', 'Devisi', 'keterangan']
 
 const TIPE_VALUE_KEYS = ['KodeTipeMarketing', 'kode', 'id']
 const TIPE_LABEL_KEYS = ['NamaTipeMarketing', 'nama', 'name', 'TipeMarketing', 'keterangan']
@@ -97,7 +97,14 @@ export const userService = {
 
   async getMasterDevisi(): Promise<MasterOption[]> {
     const response = await api.get('/master-data/devisi', { params: { semua: 1 } })
-    return toOptions(response.data, DEVISI_VALUE_KEYS, DEVISI_LABEL_KEYS)
+    return unwrapArray(response.data)
+      .map((row) => {
+        const value = pick(row, DEVISI_VALUE_KEYS)
+        const label = pick(row, DEVISI_LABEL_KEYS) || value
+        const name = pick(row, ['NamaDevisi', 'nama', 'name', 'Devisi', 'keterangan'])
+        return { value, label, searchText: [value, label, name].join(' ') }
+      })
+      .filter((option) => option.value !== '')
   },
 
   async getMasterTipeMarketing(): Promise<MasterOption[]> {

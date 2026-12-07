@@ -114,7 +114,9 @@ const selectedOptions = computed<MasterOption[]>(() =>
 const filteredOptions = computed(() => {
   const keyword = searchQuery.value.trim().toLocaleLowerCase('id-ID')
   if (!keyword) return props.options
-  return props.options.filter((opt) => opt.label.toLocaleLowerCase('id-ID').includes(keyword))
+  return props.options.filter((opt) =>
+    (opt.searchText ?? opt.label).toLocaleLowerCase('id-ID').includes(keyword),
+  )
 })
 
 function isSelected(value: string): boolean {
