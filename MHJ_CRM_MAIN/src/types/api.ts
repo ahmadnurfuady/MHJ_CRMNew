@@ -12,6 +12,10 @@ export interface ListParams {
   penyelenggara?: string
   provinsi?: string
   kota?: string
+  /** has | none | many */
+  status_peluang?: string
+  /** name_asc | name_desc | opportunity_desc | ... (lihat /company/filters) */
+  sort?: string
 }
 
 /** Status pagination yang dipakai store. */

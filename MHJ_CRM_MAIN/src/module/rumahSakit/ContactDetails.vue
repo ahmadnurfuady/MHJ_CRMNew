@@ -404,6 +404,8 @@ const searchQuery = ref("");
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
 type FilterKey =
+  | "status_peluang"
+  | "sort"
   | "installed_base"
   | "visit_urgency"
   | "grading"
@@ -418,6 +420,8 @@ type FilterSelection = Record<FilterKey, string[]>;
 type FilterOptions = Record<FilterKey, FilterOption[]>;
 
 const filterGroups: Array<{ key: FilterKey; label: string }> = [
+  { key: "status_peluang", label: "Status Peluang" },
+  { key: "sort", label: "Urutkan" },
   { key: "installed_base", label: "Status Kepemilikan Alat" },
   { key: "visit_urgency", label: "Urgensi Kunjungan" },
   { key: "grading", label: "Grading / Kelayakan Finansial" },
@@ -428,10 +432,10 @@ const filterGroups: Array<{ key: FilterKey; label: string }> = [
   { key: "kota", label: "Kota / Kabupaten" },
 ];
 function createDefaultFilters(): FilterSelection {
-  return { installed_base: [], visit_urgency: [], grading: [], tipe_rs: [], penyelenggara: [], cabang: [], provinsi: [], kota: [] };
+  return { status_peluang: [], sort: [], installed_base: [], visit_urgency: [], grading: [], tipe_rs: [], penyelenggara: [], cabang: [], provinsi: [], kota: [] };
 }
 function createEmptyFilterOptions(): FilterOptions {
-  return { installed_base: [], visit_urgency: [], grading: [], tipe_rs: [], penyelenggara: [], cabang: [], provinsi: [], kota: [] };
+  return { status_peluang: [], sort: [], installed_base: [], visit_urgency: [], grading: [], tipe_rs: [], penyelenggara: [], cabang: [], provinsi: [], kota: [] };
 }
 function cloneFilters(source: FilterSelection): FilterSelection {
   return Object.fromEntries(
@@ -464,9 +468,11 @@ function searchableOptions(key: FilterKey): MasterOption[] {
 /**
  * Grup yang hanya boleh satu pilihan. "Status Kepemilikan Alat" masuk sini
  * karena statusnya saling eksklusif, jadi memilih dua sekaligus tidak ada
- * artinya. Nilainya tetap disimpan sebagai array agar seragam dengan grup lain.
+ * artinya. "Urgensi Kunjungan" juga satu pilihan karena backend
+ * (enumfilter visit_urgency) hanya menerima satu kode; CSV diabaikan.
+ * Nilainya tetap disimpan sebagai array agar seragam dengan grup lain.
  */
-const SINGLE_SELECT_FILTER_GROUPS: FilterKey[] = ["installed_base"];
+const SINGLE_SELECT_FILTER_GROUPS: FilterKey[] = ["status_peluang", "sort", "installed_base", "visit_urgency"];
 
 function isSingleSelectGroup(key: FilterKey): boolean {
   return SINGLE_SELECT_FILTER_GROUPS.includes(key);
@@ -510,6 +516,8 @@ function restoreFiltersFromStore() {
       ? []
       : String(value).split(",").map((item) => item.trim()).filter(Boolean);
   const restored: FilterSelection = {
+    status_peluang: split(stored.status_peluang),
+    sort: split(stored.sort),
     installed_base: split(stored.installed_base),
     visit_urgency: split(stored.visit_urgency),
     grading: split(stored.grading),
@@ -594,6 +602,8 @@ function applyFilters() {
   const filters = appliedFilters.value;
   // Multi-pilih dikirim sebagai CSV (mis. "Bali,Jawa Timur"); array kosong = tanpa filter.
   void filterHospitals({
+    ...(filters.status_peluang.length ? { status_peluang: filters.status_peluang[0] } : {}),
+    ...(filters.sort.length ? { sort: filters.sort[0] } : {}),
     ...(filters.installed_base.length ? { installed_base: filters.installed_base.join(",") } : {}),
     ...(filters.visit_urgency.length ? { visit_urgency: filters.visit_urgency.join(",") } : {}),
     ...(filters.grading.length ? { grading: filters.grading.join(",") } : {}),

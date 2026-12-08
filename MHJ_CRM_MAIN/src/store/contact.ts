@@ -766,6 +766,8 @@ export const useContact = defineStore("contact", () => {
     | "penyelenggara"
     | "provinsi"
     | "kota"
+    | "status_peluang"
+    | "sort"
   >;
   const hospitalListFilters = ref<HospitalListFilters>({});
 
