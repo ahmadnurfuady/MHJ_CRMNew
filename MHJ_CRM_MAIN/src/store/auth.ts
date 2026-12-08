@@ -12,6 +12,9 @@ export interface AuthUser {
   name: string
   email: string
   role?: string
+  role_code?: string
+  type_account?: string
+  tipeakun?: string
   /** Comma-separated KodeCabang semua cabang user (urut assign). Contoh: "12,01,00". */
   branch_id?: string
   /** Array KodeCabang semua cabang user, urut assign di form user list. */
