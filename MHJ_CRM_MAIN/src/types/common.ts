@@ -273,6 +273,7 @@ export interface ModalProps {
   contentClass?: string
   modalCentered?: boolean
   staticBackdrop?: boolean
+  closeOnBackdrop?: boolean
   dialogClass?: string
 }
 

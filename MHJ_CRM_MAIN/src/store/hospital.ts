@@ -150,11 +150,11 @@ export function normalizeHospital(raw: Dict): Hospital {
     ),
     tipeMarketingGo500: pickString(
       raw,
+      'tipemarket_name',
       'Tipe Marketing G0500',
       'tipe_marketing_go500',
       'tipeMarketingGo500',
       'marketing_tier_name',
-      'tipemarket_name',
       'tipemarket',
       'marketing_tier',
     ),

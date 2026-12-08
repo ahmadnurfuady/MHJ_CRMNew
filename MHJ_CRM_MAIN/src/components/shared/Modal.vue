@@ -1,6 +1,6 @@
 <template>
   <Transition name="modals">
-    <div v-if="props.modalOpen" class="modal fade show d-block">
+    <div v-if="props.modalOpen" class="modal fade show d-block" @click.self="onBackdropClick">
       <div
         class="modal-dialog"
         :class="[
@@ -9,8 +9,6 @@
           { 'modal-dialog-centered': props.modalCentered },
         ]"
       >
-        <!-- Klik di luar form sengaja tidak menutup modal agar isian tidak hilang;
-             tutup hanya lewat tombol X / Batal. -->
         <div class="modal-content" :class="contentClass">
           <div class="modal-header" v-if="props.title">
             <h5 class="modal-title">{{ props.title }}</h5>
@@ -33,11 +31,16 @@ const props = withDefaults(defineProps<ModalProps>(), {
   modalOpen: false,
   modalCentered: false,
   staticBackdrop: false,
+  closeOnBackdrop: false,
 })
 
 const emit = defineEmits(['closeModal'])
 
 function closeModal() {
   emit('closeModal')
+}
+
+function onBackdropClick() {
+  if (props.closeOnBackdrop && !props.staticBackdrop) closeModal()
 }
 </script>

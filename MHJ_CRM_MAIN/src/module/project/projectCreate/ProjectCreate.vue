@@ -20,7 +20,7 @@
                     <InputField
                       :modelValue="projectNameField"
                       :inputId="'project-name'"
-                      :placeholder="'EKAT/PRVT_Nama Faskes_Nama Produk'"
+                      :placeholder="'EKAT/PRVT_Nama Produk_Nama Faskes'"
                       :disabled="!isProjectNameEditing"
                       @update:modelValue="updateProjectName"
                     />
@@ -661,7 +661,7 @@ const automaticProjectName = computed(() => {
   if (!company) return ''
   const prefix = company.type === 'Government' ? 'EKAT' : 'PRVT'
   const productNames = selectedProducts.value.map((product) => product.label).join(', ')
-  return [prefix, company.label, productNames].filter(Boolean).join('_')
+  return [prefix, productNames, company.label].filter(Boolean).join('_')
 })
 const projectName = computed(() =>
   usesCustomProjectName.value ? customProjectName.value.trim() : automaticProjectName.value

@@ -100,6 +100,7 @@
       dialog-class="modal-dialog-scrollable won-document-dialog"
       content-class="won-document-modal"
       :modal-centered="true"
+      :close-on-backdrop="true"
       @close-modal="closeForm"
     >
       <form class="document-form mhj-form needs-validation" @submit.prevent="generateDocument">
@@ -302,11 +303,11 @@
         <div class="modal-footer">
           <button class="btn btn-light" type="button" :disabled="saving" @click="closeForm">Batal</button>
           <div class="footer-actions">
-            <button v-if="canExportProject" class="btn btn-outline-danger" type="button" :disabled="saving" @click="downloadDraft('pdf')">
-              <SolarIcon name="fa-file-pdf" /> PDF
+            <button class="btn btn-outline-danger" type="button" :disabled="saving" @click="downloadDraft('pdf')">
+              <span class="file-format-icon file-format-icon--pdf" aria-hidden="true">PDF</span> PDF
             </button>
-            <button v-if="canExportProject" class="btn btn-outline-primary" type="button" :disabled="saving" @click="downloadDraft('docx')">
-              <SolarIcon name="fa-file-word" /> Word
+            <button class="btn btn-outline-primary" type="button" :disabled="saving" @click="downloadDraft('docx')">
+              <span class="file-format-icon file-format-icon--word" aria-hidden="true">W</span> Word
             </button>
             <button class="btn btn-primary" type="submit" :disabled="saving">
               {{ saving ? 'Menyimpan...' : 'Simpan' }}
@@ -529,8 +530,21 @@ function openForm(kind: ProjectDocumentKind, event: Event): void {
   formMode.value = kind
 }
 
-function closeForm(): void {
-  if (!saving.value) formMode.value = null
+async function closeForm(): Promise<void> {
+  if (saving.value || !formMode.value) return
+  const result = await Swal.fire({
+    icon: 'warning',
+    title: 'Batalkan isi form?',
+    text: 'Data yang sudah diisi dan belum disimpan akan hilang.',
+    showCancelButton: true,
+    confirmButtonText: 'Ya, batalkan',
+    cancelButtonText: 'Tetap di sini',
+    confirmButtonColor: '#dc3545',
+    cancelButtonColor: 'var(--theme-default)',
+    reverseButtons: true,
+    focusCancel: true,
+  })
+  if (result.isConfirmed) formMode.value = null
 }
 
 async function handleUpload(kind: ProjectDocumentKind, event: Event): Promise<void> {
@@ -1050,7 +1064,7 @@ function triggerDownload(blob: Blob, fileName: string): void {
 
 /** Unduh draft langsung dari isi form tanpa menyimpan dulu. */
 function downloadDraft(format: 'pdf' | 'docx'): void {
-  if (!canExportProject.value || !formMode.value) return
+  if (!canEditProject.value || !formMode.value) return
   const kind = formMode.value
   const label = kind === 'customer-po' ? 'Data-Pelanggan' : 'Surat-Pesanan'
   const baseName = `${label}-${safeFileName(form.customer)}-${form.documentDate || today()}`
@@ -1132,6 +1146,8 @@ onMounted(loadDocuments)
 .document-form .modal-footer { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 24px; background: #fff; }
 .document-form .footer-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .document-form .footer-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+.file-format-icon { display: inline-grid; place-items: center; width: 24px; height: 26px; border: 2px solid currentColor; border-radius: 3px; font-size: 8px; font-weight: 800; line-height: 1; }
+.file-format-icon--word { font-size: 15px; }
 .document-form .btn { min-width: 100px; font-size: 14px; font-weight: 500; }
 
 @media (max-width: 767.98px) {
