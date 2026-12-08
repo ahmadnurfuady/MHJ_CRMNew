@@ -407,11 +407,16 @@
             v-for="contact in hospitalContacts"
             :key="contact.id"
             class="contact-card"
-            role="link"
-            tabindex="0"
-            :aria-label="`Buka detail kontak ${fullName(contact)}`"
-            @click="openContactDetail(contact)"
-            @keydown.enter.self="openContactDetail(contact)"
+            :class="{ 'contact-card--external': !isOwnContactCard(contact) }"
+            :role="isOwnContactCard(contact) ? 'link' : undefined"
+            :tabindex="isOwnContactCard(contact) ? 0 : undefined"
+            :aria-label="
+              isOwnContactCard(contact)
+                ? `Buka detail kontak ${fullName(contact)}`
+                : `Kontak ${fullName(contact)} milik ${contact.owner || 'user lain'} — detail tidak dapat dibuka`
+            "
+            @click="isOwnContactCard(contact) && openContactDetail(contact)"
+            @keydown.enter.self="isOwnContactCard(contact) && openContactDetail(contact)"
           >
             <div class="contact-top">
               <div
@@ -427,7 +432,7 @@
                 }}</span>
               </div>
               <a
-                v-if="contact.contactNumber"
+                v-if="isOwnContactCard(contact) && contact.contactNumber"
                 :href="`tel:${contact.contactNumber}`"
                 class="phone-action"
                 :aria-label="`Telepon ${fullName(contact)}`"
@@ -436,7 +441,11 @@
                 <MhjIcon name="action_phone" />
               </a>
             </div>
-            <div class="contact-activity">
+            <div v-if="!isOwnContactCard(contact)" class="contact-owner-note">
+              <SolarIcon name="user" :size="13" aria-hidden="true" />
+              <span>Milik {{ contact.owner || "user lain" }}</span>
+            </div>
+            <div v-else class="contact-activity">
               <div
                 :class="[
                   'mini-activity-icon',
@@ -1172,12 +1181,24 @@ function openProject(id: number) {
 }
 
 function openContactDetail(contact: Contact) {
+  if (!isOwnContactCard(contact)) return;
   const id = contact.remoteId ?? contact.id;
   if (!Number.isFinite(id) || id <= 0) return;
   void router.push({
     path: routes.App.Contacts,
     query: { detail: String(id) },
   });
+}
+
+/**
+ * Kontak milik user login sendiri: boleh klik kartu untuk buka detail +
+ * tampilkan nomor telp. Kontak bawahan / user lain: nama tetap muncul tapi
+ * no telp & tombol telp disembunyikan, kartu tidak dapat diklik. Konsisten
+ * dengan perilaku kartu kontak di detail Peluang & detail Tugas.
+ * Fail-open bila BE belum kirim flag (data legacy): dianggap milik sendiri.
+ */
+function isOwnContactCard(contact: Contact): boolean {
+  return contact.isOwnContact !== false;
 }
 
 function createOpportunity() {
@@ -2535,6 +2556,49 @@ watch(() => props.hospitalId, loadDetail, { immediate: true });
   box-shadow: 0 8px 22px rgba(var(--app-primary-rgb, 24, 166, 228), 0.1);
   transform: translateY(-1px);
   outline: none;
+}
+/* Kontak milik user lain: tidak dapat diklik, no telp disembunyikan,
+   nama tetap muncul dengan badge "Milik X". Pola sama dgn kartu kontak
+   di detail Peluang & detail Tugas, tapi visualnya dibedakan tegas:
+   background abu lebih gelap + border dashed supaya langsung kebaca
+   "ini bukan punya kamu, tidak bisa dibuka". */
+.contact-card--external {
+  cursor: default;
+  background: #eef2f6;
+  border: 1px dashed #b7c2cc;
+  box-shadow: none;
+}
+.contact-card--external:hover,
+.contact-card--external:focus-visible {
+  background: #eef2f6;
+  border-color: #b7c2cc;
+  box-shadow: none;
+  transform: none;
+}
+.contact-card--external .contact-avatar {
+  background: linear-gradient(145deg, #94a3b8, #cbd5e1);
+}
+.contact-card--external .contact-identity strong {
+  color: #475569;
+}
+.contact-card--external .contact-identity span {
+  color: #94a3b8;
+}
+.contact-owner-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 13px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+}
+.contact-owner-note :deep(svg) {
+  color: #64748b;
 }
 .contact-top {
   display: grid;
