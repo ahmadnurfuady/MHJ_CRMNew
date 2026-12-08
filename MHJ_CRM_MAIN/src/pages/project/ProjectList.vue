@@ -139,7 +139,7 @@
                   autocomplete="off"
                 />
                 <span
-                  v-if="projectLoading || remoteSearching"
+                  v-if="projectLoading || remoteSearching || ownerLoading"
                   class="spinner-border spinner-border-sm project-search__loading"
                   aria-hidden="true"
                 ></span>
@@ -162,10 +162,10 @@
                 <option value="all">Semua pemilik</option>
                 <option
                   v-for="owner in ownerOptions"
-                  :key="owner"
-                  :value="owner"
+                  :key="owner.value"
+                  :value="owner.value"
                 >
-                  {{ owner }}
+                  {{ owner.label }}
                 </option>
               </select>
 
@@ -257,7 +257,7 @@
                     />
                   </div>
                   <div
-                    v-if="!projectLoading && !remoteSearching && !filteredProjects.length"
+                    v-if="!projectLoading && !remoteSearching && !ownerLoading && !filteredProjects.length"
                     class="col-12 project-empty-state"
                   >
                     <MhjIcon name="action_folder" />
@@ -321,6 +321,10 @@ onMounted(async () => {
   // win yang kurang data — terlihat seperti "pop up berkedip". Reminder hanya
   // ditampilkan bila benar ada data (lihat loadOpportunityReminder).
   await projectStore.fetchProjectSummary();
+  // Kandidat pemilik = user login + bawahan (dropdown filter pemilik).
+  projectStore.fetchOwnerCandidates().catch((error) =>
+    console.warn("Gagal memuat daftar anggota tim:", error),
+  );
   await loadOpportunityReminder(showAutomaticPopup);
 });
 
@@ -538,15 +542,71 @@ const dominantStage = computed(() => {
       }
     : { title: "Belum ada data", totalValue: 0, quantity: 0 };
 });
-const ownerOptions = computed(() =>
-  [
-    ...new Set(
-      summaryProjects.value
-        .map((project) => project.ownerName?.trim())
-        .filter((owner): owner is string => Boolean(owner)),
-    ),
-  ].sort((left, right) => left.localeCompare(right)),
-);
+// Opsi pemilik: kandidat dari BE (user login + bawahan), value = id user.
+// Pemilik yang muncul di data tapi tidak ada di kandidat tetap ditambahkan
+// (value = "name:<nama>") supaya opsi lama tidak hilang.
+const ownerOptions = computed(() => {
+  const options: Array<{ value: string; label: string }> = [];
+  const seenIds = new Set<string>();
+  const seenNames = new Set<string>();
+  for (const candidate of projectStore.lookups.ownerCandidates ?? []) {
+    const value = String(candidate.value ?? "").trim();
+    if (!value || seenIds.has(value)) continue;
+    seenIds.add(value);
+    options.push({ value, label: String(candidate.label ?? value) });
+  }
+  const candidateIds = new Set(seenIds);
+  for (const project of summaryProjects.value) {
+    const id = project.ownerId != null ? String(project.ownerId) : "";
+    const name = project.ownerName?.trim();
+    if (!name || (id && candidateIds.has(id))) continue;
+    const key = name.toLowerCase();
+    if (seenNames.has(key)) continue;
+    seenNames.add(key);
+    options.push(id ? { value: id, label: name } : { value: `name:${name}`, label: name });
+    if (id) candidateIds.add(id);
+  }
+  return options;
+});
+
+// ── Filter pemilik via BE ─────────────────────────────────────────────────
+// List awal hanya memuat 100 peluang terbaru, jadi peluang bawahan bisa tidak
+// ikut. Saat pemilik dipilih, peluangnya diambil langsung dari BE.
+const ownerResults = ref<Projects[]>([]);
+const ownerLoading = ref(false);
+let ownerSeq = 0;
+
+const selectedOwnerId = computed(() => {
+  const value = ownerFilter.value;
+  if (value === "all" || value.startsWith("name:")) return null;
+  const id = Number(value);
+  return Number.isFinite(id) && id > 0 ? id : null;
+});
+
+watch(selectedOwnerId, async (ownerId) => {
+  const seq = ++ownerSeq;
+  ownerResults.value = [];
+  if (ownerId === null) {
+    ownerLoading.value = false;
+    return;
+  }
+  ownerLoading.value = true;
+  try {
+    const results = await projectStore.fetchProjectsByOwner(ownerId);
+    if (seq === ownerSeq) ownerResults.value = results;
+  } catch (error) {
+    console.warn("Gagal memuat peluang anggota tim:", error);
+  } finally {
+    if (seq === ownerSeq) ownerLoading.value = false;
+  }
+});
+
+function matchesOwner(project: Projects): boolean {
+  const value = ownerFilter.value;
+  if (value === "all") return true;
+  if (value.startsWith("name:")) return project.ownerName?.trim() === value.slice(5);
+  return String(project.ownerId ?? "") === value;
+}
 const activeStageLabel = computed(() =>
   activeTab.value === "all"
     ? "Semua tahap peluang"
@@ -560,9 +620,7 @@ function applyFilters(source: Projects[]): Projects[] {
   return source.filter((project) => {
     const matchesStage =
       activeTab.value === "all" || project.status === activeTab.value;
-    const matchesOwner =
-      ownerFilter.value === "all" || project.ownerName === ownerFilter.value;
-    return matchesStage && matchesOwner;
+    return matchesStage && matchesOwner(project);
   });
 }
 
@@ -601,9 +659,11 @@ watch(activeKeyword, (keyword) => {
   }, SEARCH_DEBOUNCE_MS);
 });
 
-const filteredProjects = computed(() =>
-  applyFilters(activeKeyword.value ? searchResults.value : summaryProjects.value),
-);
+const filteredProjects = computed(() => {
+  if (activeKeyword.value) return applyFilters(searchResults.value);
+  if (selectedOwnerId.value !== null) return applyFilters(ownerResults.value);
+  return applyFilters(summaryProjects.value);
+});
 
 
 function formatTotal(total: number) {

@@ -560,6 +560,21 @@ export const useProjectStore = defineStore('project', () => {
     return rawItems.filter(isRecord).map(normalizeProject)
   }
 
+  /**
+   * Peluang milik satu anggota tim (filter pemilik di list peluang).
+   * GET /api/project?userid=<id> mengembalikan peluang anggota tsb + bawahannya
+   * (tanpa batas 100 baris list awal), lalu disaring ke owner_id persis.
+   * Tidak mengubah state store (items/summary/ringkasan/pagination).
+   */
+  async function fetchProjectsByOwner(ownerId: number, perPage = 1000): Promise<Projects[]> {
+    const response = await api.getbydata(ENDPOINT, { page: 1, per_page: perPage, userid: ownerId })
+    const { items: rawItems } = extractList(response.data, ['deals', 'projects', 'companies'])
+    return rawItems
+      .filter(isRecord)
+      .map(normalizeProject)
+      .filter((project) => Number(project.ownerId) === ownerId)
+  }
+
   /** GET /api/project/fetchprojectbyid. */
   function fetchProjectById(id: number) {
     return runApiAction({
@@ -974,6 +989,7 @@ export const useProjectStore = defineStore('project', () => {
     fetchProjects,
     fetchProjectSummary,
     searchProjects,
+    fetchProjectsByOwner,
     fetchProjectLeaders,
     fetchOwnerCandidates,
     fetchProjectById,
