@@ -310,6 +310,13 @@
                     {{ taskContactPrimary(item) }}
                   </span>
                   <small
+                    v-if="taskContactPrimaryPhone(item)"
+                    class="task-contacts__phone"
+                    :title="taskContactPrimaryPhone(item)"
+                  >
+                    {{ taskContactPrimaryPhone(item) }}
+                  </small>
+                  <small
                     v-if="taskContactExtra(item) > 0"
                     class="task-contacts__extra"
                     :title="taskContactNames(item)"
@@ -979,15 +986,34 @@ function relatedProject(item: TaskDetails) {
   return projectStore.items.find((project) => project.id === item.projectId)
 }
 
-function taskContactList(item: TaskDetails): string[] {
+interface TaskContactPair { name: string; phone: string }
+
+function taskContactPairs(item: TaskDetails): TaskContactPair[] {
   const fromContacts = (item.contacts ?? [])
-    .map((contact) => contact.name?.trim() ?? '')
-    .filter(Boolean)
+    .map((contact) => ({
+      name: contact.name?.trim() ?? '',
+      phone: (contact.phone ?? '').trim(),
+    }))
+    .filter((pair) => pair.name)
   if (fromContacts.length) return fromContacts
-  return (item.contact ?? '')
+
+  const names = (item.contact ?? '')
     .split(/[,;|]/)
     .map((name) => name.trim())
     .filter((name) => Boolean(name) && name !== '-')
+  const phones = (item.contactPhone ?? '')
+    .split(/[\s,;|]+/)
+    .map((phone) => phone.trim())
+    .filter(Boolean)
+
+  return names.map((name, index) => ({
+    name,
+    phone: phones[index] ?? (names.length === 1 ? phones[0] ?? '' : ''),
+  }))
+}
+
+function taskContactList(item: TaskDetails): string[] {
+  return taskContactPairs(item).map((pair) => pair.name)
 }
 
 function taskContactNames(item: TaskDetails): string {
@@ -996,6 +1022,10 @@ function taskContactNames(item: TaskDetails): string {
 
 function taskContactPrimary(item: TaskDetails): string {
   return taskContactList(item)[0] ?? ''
+}
+
+function taskContactPrimaryPhone(item: TaskDetails): string {
+  return taskContactPairs(item)[0]?.phone ?? ''
 }
 
 function taskContactExtra(item: TaskDetails): number {
@@ -1712,6 +1742,14 @@ onBeforeUnmount(() => {
   color: #64748b;
   font-size: 11px;
   font-weight: 600;
+}
+
+.task-contacts__phone {
+  color: #64748b;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .task-row-actions {
