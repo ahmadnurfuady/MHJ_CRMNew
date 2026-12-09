@@ -906,7 +906,7 @@ async function loadTargetLookups() {
     divisionOptions.value = divisions
       .map((division) => ({
         value: String(division.KodeDevisi ?? '').trim(),
-        label: String(division.NamaDevisi ?? '').trim() || String(division.KodeDevisi ?? '').trim(),
+        label: String(division.NamaAlias ?? '').trim() || String(division.NamaDevisi ?? '').trim() || String(division.KodeDevisi ?? '').trim(),
       }))
       .filter((division) => division.value !== '')
   } catch (error) {

@@ -67,6 +67,8 @@ const ENDPOINT = 'project'
 /** Payload form Project; sebelum dikirim dipetakan ke kontrak legacy DealsController. */
 export interface ProjectPayload {
   projects_name: string
+  /** true = nama disusun backend (format tunggal WEB & APK); projects_name hanya cadangan. */
+  auto_name?: boolean
   company_id: number | null
   contact_id: number | null
   contact_ids: number[]
@@ -152,7 +154,7 @@ function sameDate(actual: string | undefined, expected: string | null | undefine
 }
 
 function projectMatchesPayload(project: Projects, payload: Partial<ProjectPayload>): boolean {
-  return (payload.projects_name === undefined || normalizedText(project.projectName) === normalizedText(payload.projects_name))
+  return (payload.projects_name === undefined || payload.auto_name || normalizedText(project.projectName) === normalizedText(payload.projects_name))
     && sameNumber(project.companyId, payload.company_id)
     && sameNumber(project.contactId, payload.contact_id)
     && sameNumber(project.ownerId, payload.owner_id)
@@ -602,6 +604,14 @@ export const useProjectStore = defineStore('project', () => {
     })
   }
 
+  /** GET /api/project/namapreview — nama peluang otomatis versi backend. */
+  async function previewProjectName(companyId: number, productCodes: string[]): Promise<string> {
+    const response = await api.get(`${ENDPOINT}/namapreview`, {
+      params: { company_id: companyId, produk: productCodes.join(',') },
+    })
+    return String((response.data as { name?: unknown })?.name ?? '').trim()
+  }
+
   /** POST /api/project/input dengan choice "i", lalu ambil ulang baris lengkapnya. */
   function createProject(payload: ProjectPayload) {
     if (!canProject('tambah')) return Promise.reject(new Error('Akses tambah peluang ditolak.'))
@@ -994,6 +1004,7 @@ export const useProjectStore = defineStore('project', () => {
     fetchOwnerCandidates,
     fetchProjectById,
     createProject,
+    previewProjectName,
     updateProject,
     deleteProject,
     fetchProjectLookups,

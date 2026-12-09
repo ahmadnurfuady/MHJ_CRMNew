@@ -35,6 +35,15 @@ export const masterDataService = {
     return asArray<MasterDevisiItem>(res.data)
   },
 
+  /** PUT /api/master-data/devisi/{kode} — ubah nama & alias devisi (KodeDevisi tetap). */
+  async updateDevisi(kode: string, NamaDevisi: string, NamaAlias?: string | null): Promise<{ msg?: string }> {
+    const res = await api.put<{ msg?: string }>(`/master-data/devisi/${encodeURIComponent(kode)}`, {
+      NamaDevisi,
+      NamaAlias: NamaAlias ?? null,
+    })
+    return res.data
+  },
+
   /** GET /api/tasks/produk — barang aktif milik divisi terpilih. */
   async getProduk(divisi: string): Promise<{ value: string; label: string }[]> {
     const res = await api.get<{ produk: { value: string; label: string }[] }>('/tasks/produk', {

@@ -656,13 +656,43 @@ const productPlaceholder = computed(() => {
 const selectedCompany = computed(
   () => selectedOf(projectForm.value.company) as CompanyOption | null
 )
-const automaticProjectName = computed(() => {
+/**
+ * Nama otomatis berasal dari backend (GET /project/namapreview) agar format
+ * WEB & APK sama. Susunan lokal hanya cadangan tampilan saat request gagal;
+ * saat simpan, backend tetap menyusun ulang nama (auto_name=true).
+ */
+const localProjectName = computed(() => {
   const company = selectedCompany.value
   if (!company) return ''
   const prefix = company.type === 'Government' ? 'EKAT' : 'PRVT'
-  const productNames = selectedProducts.value.map((product) => product.label).join(', ')
+  const productNames = selectedProducts.value.map((product) => product.label).join(' + ')
   return [prefix, productNames, company.label].filter(Boolean).join('_')
 })
+const serverProjectName = ref('')
+const automaticProjectName = computed(() => serverProjectName.value || localProjectName.value)
+
+const refreshServerProjectName = useDebounceFn(async () => {
+  const companyId = Number(selectedCompany.value?.value)
+  if (!companyId) {
+    serverProjectName.value = ''
+    return
+  }
+  const codes = selectedProducts.value.map((product) => product.code || String(product.value))
+  try {
+    serverProjectName.value = await projectStore.previewProjectName(companyId, codes)
+  } catch (previewError) {
+    console.warn('Pratinjau nama peluang gagal, pakai susunan lokal.', previewError)
+    serverProjectName.value = ''
+  }
+}, 300)
+
+watch(
+  () => [selectedCompany.value?.value, selectedProducts.value.map((product) => product.value).join(',')],
+  () => {
+    serverProjectName.value = ''
+    if (!usesCustomProjectName.value) refreshServerProjectName()
+  }
+)
 const projectName = computed(() =>
   usesCustomProjectName.value ? customProjectName.value.trim() : automaticProjectName.value
 )
@@ -860,7 +890,7 @@ function parseNameList(raw?: string): string[] {
 
 /**
  * product_names bisa berupa JSON array, atau jatuh balik ke deal_name
- * berformat "PREFIX_Perusahaan_Produk" (lihat computed projectName) bila kolom kosong.
+ * berformat "PREFIX_Produk_Perusahaan" (lihat computed projectName) bila kolom kosong.
  */
 function parseProductNames(raw?: string): string[] {
   if (!raw) return []
@@ -1210,6 +1240,8 @@ async function handleSubmit() {
 
   const payload: ProjectPayload = {
     projects_name: projectName.value,
+    // Nama otomatis disusun ulang backend supaya formatnya seragam dengan APK.
+    auto_name: !usesCustomProjectName.value,
     company_id: companyId,
     contact_id: contactIds[0],
     contact_ids: contactIds,
