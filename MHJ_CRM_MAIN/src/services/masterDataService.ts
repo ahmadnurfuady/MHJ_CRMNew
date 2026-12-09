@@ -3,6 +3,7 @@ import type {
   JabatanCrudPayload,
   MasterCabangItem,
   MasterDevisiItem,
+  MasterErpJenis,
   MasterJabatanItem,
   MasterTipeMarketingItem,
 } from '@/types/master'
@@ -21,8 +22,10 @@ export const masterDataService = {
    * GET /api/master-data/cabang — cabang sesuai hak akses user login
    * (superadmin = semua). `semua = true` untuk halaman kelola master.
    */
-  async getCabang(semua = false): Promise<MasterCabangItem[]> {
-    const res = await api.get('/master-data/cabang', semua ? { params: { semua: 1 } } : undefined)
+  async getCabang(semua = false, termasukNonaktif = false): Promise<MasterCabangItem[]> {
+    const res = await api.get('/master-data/cabang', {
+      params: { ...(semua ? { semua: 1 } : {}), ...(termasukNonaktif ? { termasuk_nonaktif: 1 } : {}) },
+    })
     return asArray<MasterCabangItem>(res.data)
   },
 
@@ -30,17 +33,32 @@ export const masterDataService = {
    * GET /api/master-data/devisi — divisi sesuai hak akses user login
    * (superadmin = semua). `semua = true` untuk halaman kelola master.
    */
-  async getDevisi(semua = false): Promise<MasterDevisiItem[]> {
-    const res = await api.get('/master-data/devisi', semua ? { params: { semua: 1 } } : undefined)
+  async getDevisi(semua = false, termasukNonaktif = false): Promise<MasterDevisiItem[]> {
+    const res = await api.get('/master-data/devisi', {
+      params: { ...(semua ? { semua: 1 } : {}), ...(termasukNonaktif ? { termasuk_nonaktif: 1 } : {}) },
+    })
     return asArray<MasterDevisiItem>(res.data)
   },
 
-  /** PUT /api/master-data/devisi/{kode} — ubah nama & alias devisi (KodeDevisi tetap). */
-  async updateDevisi(kode: string, NamaDevisi: string, NamaAlias?: string | null): Promise<{ msg?: string }> {
-    const res = await api.put<{ msg?: string }>(`/master-data/devisi/${encodeURIComponent(kode)}`, {
-      NamaDevisi,
-      NamaAlias: NamaAlias ?? null,
-    })
+  /** POST /api/master-data/{jenis} — tambah master ERP (izin tambah dbFlMenuWebcrm). */
+  async createMaster(jenis: MasterErpJenis, payload: Record<string, unknown>): Promise<{ msg?: string }> {
+    const res = await api.post<{ msg?: string }>(`/master-data/${jenis}`, payload)
+    return res.data
+  },
+
+  /** PUT /api/master-data/{jenis}/{kode} — ubah data / aktifkan kembali (aktif: true). */
+  async updateMaster(
+    jenis: MasterErpJenis,
+    kode: string,
+    payload: Record<string, unknown>
+  ): Promise<{ msg?: string }> {
+    const res = await api.put<{ msg?: string }>(`/master-data/${jenis}/${encodeURIComponent(kode)}`, payload)
+    return res.data
+  },
+
+  /** DELETE /api/master-data/{jenis}/{kode} — nonaktifkan (bukan hapus permanen). */
+  async deactivateMaster(jenis: MasterErpJenis, kode: string): Promise<{ msg?: string }> {
+    const res = await api.delete<{ msg?: string }>(`/master-data/${jenis}/${encodeURIComponent(kode)}`)
     return res.data
   },
 
@@ -53,8 +71,8 @@ export const masterDataService = {
   },
 
   /** GET /api/master-data/tipe — seluruh tipe marketing. */
-  async getTipeMarketing(): Promise<MasterTipeMarketingItem[]> {
-    const res = await api.get('/master-data/tipe')
+  async getTipeMarketing(termasukNonaktif = false): Promise<MasterTipeMarketingItem[]> {
+    const res = await api.get('/master-data/tipe', termasukNonaktif ? { params: { termasuk_nonaktif: 1 } } : undefined)
     return asArray<MasterTipeMarketingItem>(res.data)
   },
 

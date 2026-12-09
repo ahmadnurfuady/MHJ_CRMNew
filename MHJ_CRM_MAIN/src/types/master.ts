@@ -32,6 +32,8 @@ export interface JabatanCrudPayload {
 export interface MasterCabangItem {
   KodeCabang: string
   NamaCabang: string
+  NamaAlias?: string | null
+  Nonaktif?: string | number | boolean | null
   Alamat?: string
   Kota?: string
 }
@@ -40,12 +42,16 @@ export interface MasterDevisiItem {
   KodeDevisi: string
   NamaDevisi: string
   NamaAlias?: string | null
+  NonAktif?: string | number | boolean | null
 }
+
+/** Jenis master ERP yang bisa di-CRUD lewat /api/master-data/{jenis}. */
+export type MasterErpJenis = 'devisi' | 'cabang' | 'tipe'
 
 export interface MasterTipeMarketingItem {
   KodeTipeMarketing: string
   namaTipeMarketing: string
   Keterangan?: string
-  nonaktif?: string
+  nonaktif?: string | number | boolean | null
   CreateDate?: string
 }

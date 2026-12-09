@@ -1,75 +1,28 @@
 <template>
-  <div class="card">
-    <div class="card-header card-no-border d-flex justify-content-between align-items-center">
-      <h4 class="mb-0">Master Tipe Marketing</h4>
-    </div>
-
-    <div class="card-body pt-0">
-      <div class="table-responsive custom-scrollbar">
-        <table class="table table-hover mhj-data-table align-middle">
-          <thead>
-            <tr>
-              <th scope="col" style="width: 60px">No</th>
-              <th scope="col" style="width: 140px">Kode Tipe</th>
-              <th scope="col">Nama Tipe Marketing</th>
-              <th scope="col">Keterangan</th>
-              <th scope="col" style="width: 130px" class="text-center">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="loading">
-              <td colspan="5" class="text-center py-5">
-                <LoadingSpinner text="Memuat data tipe marketing..." />
-              </td>
-            </tr>
-            <tr v-else-if="errorMessage">
-              <td colspan="5" class="text-center text-danger py-4">{{ errorMessage }}</td>
-            </tr>
-            <tr v-else-if="items.length === 0">
-              <td colspan="5" class="text-center py-4">Belum ada data tipe marketing.</td>
-            </tr>
-            <tr v-for="(item, index) in items" :key="item.KodeTipeMarketing">
-              <td>{{ index + 1 }}</td>
-              <td>{{ item.KodeTipeMarketing }}</td>
-              <td class="fw-semibold">{{ item.namaTipeMarketing }}</td>
-              <td>{{ item.Keterangan || '-' }}</td>
-              <td class="text-center">
-                <span v-if="isActive(item)" class="badge badge-light-success">Aktif</span>
-                <span v-else class="badge badge-light-danger">Nonaktif</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+  <MasterErpCrud
+    title="Master Tipe Marketing"
+    entity-label="Tipe Marketing"
+    jenis="tipe"
+    key-field="KodeTipeMarketing"
+    key-label="Kode Tipe"
+    :key-max="20"
+    flag-field="nonaktif"
+    :fields="fields"
+    :load="load"
+    :can="canMasterTipeMarketing"
+  />
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-
+import MasterErpCrud, { type MasterErpField } from '@/module/master/MasterErpCrud.vue'
+import { canMasterTipeMarketing } from '@/module/master/masterPermission'
 import { masterDataService } from '@/services/masterDataService'
-import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
-import type { MasterTipeMarketingItem } from '@/types/master'
 
-const items = ref<MasterTipeMarketingItem[]>([])
-const loading = ref(false)
-const errorMessage = ref('')
+// Panjang maksimum mengikuti kolom dbo.dbtipemarketing.
+const fields: MasterErpField[] = [
+  { key: 'namaTipeMarketing', label: 'Nama Tipe Marketing', required: true, max: 200 },
+  { key: 'Keterangan', label: 'Keterangan', max: 500, textarea: true },
+]
 
-/** Aktif bila kolom `nonaktif` bernilai '0'; nilai lain (termasuk kosong) dianggap nonaktif. */
-function isActive(item: MasterTipeMarketingItem): boolean {
-  return String(item.nonaktif ?? '').trim() === '0'
-}
-
-onMounted(async () => {
-  loading.value = true
-  try {
-    items.value = await masterDataService.getTipeMarketing()
-  } catch (error) {
-    console.error('Gagal memuat data tipe marketing:', error)
-    errorMessage.value = 'Gagal memuat data tipe marketing. Periksa koneksi ke server.'
-  } finally {
-    loading.value = false
-  }
-})
+const load = async () => (await masterDataService.getTipeMarketing(true)) as unknown as Record<string, unknown>[]
 </script>
