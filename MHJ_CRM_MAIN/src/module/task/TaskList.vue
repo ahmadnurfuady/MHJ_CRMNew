@@ -583,10 +583,14 @@ function normalizeDivisionText(value: string) {
   return value.trim().toLocaleLowerCase('id-ID')
 }
 
-const selectedDivisiLabel = computed(() => {
-  if (!divisiFilter.value) return ''
+// Label filter menampilkan alias, tetapi tugas bisa menyimpan NamaDevisi (data
+// lama) maupun alias (data baru), jadi cocokkan ke semua nama divisi itu.
+const selectedDivisiNames = computed<string[]>(() => {
+  if (!divisiFilter.value) return []
   const match = filterOptions.value.divisi.find((opt) => opt.value === divisiFilter.value)
-  return match ? normalizeDivisionText(match.label) : ''
+  if (!match) return []
+  const names = match.matchNames?.length ? match.matchNames : [match.label]
+  return [...new Set(names.map(normalizeDivisionText).filter(Boolean))]
 })
 
 // Jika cabang berubah, batalkan pilihan faskes bila tidak lagi masuk cabang itu.
@@ -709,7 +713,7 @@ function resetTaskColumnWidth(index: number) {
 const filteredTasks = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
   const range = activePeriodRange(periodFilter.value)
-  const divisiLabel = selectedDivisiLabel.value
+  const divisiNames = selectedDivisiNames.value
   const cabang = cabangFilter.value
   const faskesId = faskesFilter.value
   const ownerId = ownerFilter.value
@@ -721,11 +725,12 @@ const filteredTasks = computed(() => {
       if (!taskDate || taskDate < range.start || taskDate >= range.end) return false
     }
 
-    if (divisiLabel) {
+    if (divisiNames.length) {
       const divisions = (item.divisions ?? []).map(normalizeDivisionText)
-      if (!divisions.some((name) => name === divisiLabel || name.includes(divisiLabel))) {
-        return false
-      }
+      const cocok = divisions.some((name) =>
+        divisiNames.some((target) => name === target || name.includes(target)),
+      )
+      if (!cocok) return false
     }
 
     if (faskesId && item.hospitalId !== faskesId) return false

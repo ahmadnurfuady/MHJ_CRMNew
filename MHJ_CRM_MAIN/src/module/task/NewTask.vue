@@ -334,17 +334,16 @@
                     <label class="form-label"
                       >Divisi <span class="txt-danger">*</span></label
                     >
+                    <!-- Disamakan dengan form tambah peluang: satu divisi saja. -->
                     <Select
                       v-model="form.divisions"
                       :options="taskStore.lookups.divisi"
-                      placeholder="Pilih Divisi"
+                      placeholder="Pilih Divisi Produk"
                       display-key="label"
                       get-value-key="value"
-                      :multi-select="!form.hasProject"
                       :form-submitted="formSubmitted"
                       :disabled="form.hasProject"
                       :disable-clear-button="form.hasProject"
-                      :removable-tags="!form.hasProject"
                     />
                     <small v-if="form.hasProject" class="text-muted"
                       >Divisi mengikuti peluang dan tidak dapat diubah dari
@@ -1142,12 +1141,11 @@ const availableContacts = computed(() => {
     return true;
   });
 });
+// Divisi tugas = satu divisi (sama dengan form peluang); tetap array agar
+// payload `divisions` & filter produk per divisi tidak berubah.
 const selectedDivisions = computed<DealOption[]>(() => {
-  if (form.hasProject) {
-    const division = form.divisions.selected as DealOption | null;
-    return division ? [division] : [];
-  }
-  return form.divisions.selectedItems as DealOption[];
+  const division = form.divisions.selected as DealOption | null;
+  return division ? [division] : [];
 });
 const selectedContacts = computed<DealOption[]>(() => {
   return form.contact.selectedItems as DealOption[];
@@ -1452,9 +1450,8 @@ async function hydrateForm(task: TaskDetails) {
   form.contact = multiSelectField(contacts);
   form.contactPhone = task.contactPhone || "";
   form.scheduledAt = toDateTimeLocal(task.scheduledAt || task.dueDate);
-  form.divisions = form.hasProject
-    ? selectField(divisions[0] ?? null)
-    : multiSelectField(divisions);
+  // Tugas lama bisa punya beberapa divisi; form kini satu divisi -> ambil yang pertama.
+  form.divisions = selectField(divisions[0] ?? null);
   // Tugas terkait peluang: field produk dinonaktifkan (mengikuti peluang), jadi
   // kalau tugas belum menyimpan produknya sendiri, isi dari produk peluang
   // supaya form tidak terjebak "wajib diisi" tanpa bisa diubah.

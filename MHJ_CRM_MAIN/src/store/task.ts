@@ -85,6 +85,8 @@ export interface TaskFilterOption<V = string | number> {
   label: string
   kodeCabang?: string
   hospitalCount?: number | null
+  /** Divisi: nama-nama yang dicocokkan ke task.divisions (NamaDevisi & NamaAlias). */
+  matchNames?: string[]
 }
 
 export interface TaskFilterLookups {
@@ -708,7 +710,10 @@ export const useTask = defineStore('task', () => {
 
         lookups.contact = mapContactOptions(contact.data)
 
-        lookups.divisi = normalizeOptions(divisi.data, ['divisi', 'list'])
+        // Sama dengan form peluang: entri "none" bukan divisi sungguhan.
+        lookups.divisi = normalizeOptions(divisi.data, ['divisi', 'list']).filter(
+          (option) => option.value && option.value !== '-' && String(option.label).toLowerCase() !== 'none'
+        )
         lookups.peluang = mapPeluangOptions(peluang.data)
       },
     })
@@ -971,6 +976,9 @@ export const useTask = defineStore('task', () => {
               label: pickString(raw, 'label', 'name'),
               kodeCabang: pickString(raw, 'kode_cabang', 'kodeCabang') || undefined,
               hospitalCount: pickNumber(raw, 'hospital_count') || null,
+              matchNames: [pickString(raw, 'nama'), pickString(raw, 'alias'), pickString(raw, 'label', 'name')]
+                .map((name) => name.trim())
+                .filter(Boolean),
             }))
             .filter((opt) => opt.label)
 
