@@ -27,6 +27,7 @@
     "@fullcalendar/list": "^6.1.18",
     "@fullcalendar/timegrid": "^6.1.18",
     "@fullcalendar/vue3": "^6.1.18",
+    "@googlemaps/markerclusterer": "^2.6.2",
     "@solar-icons/vue": "^2.3.3",
     "@vue-leaflet/vue-leaflet": "^0.10.1",
     "@vueuse/components": "^14.0.0",

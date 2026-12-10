@@ -7,6 +7,7 @@
   ></div>
 
   <section
+    ref="rootRef"
     class="hospital-map"
     :class="{ 'hospital-map--expanded': isExpanded }"
     aria-label="Peta cakupan faskes"
@@ -244,6 +245,7 @@
       :map-type-id="googleMapTypeId"
       :zoom-control="false"
       :markers="markerPoints"
+      cluster
       :user-location="userLocation"
       @marker-click="handleMarkerClick"
       @ready="handleMapReady"
@@ -1093,12 +1095,43 @@ function handleKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape' && isExpanded.value) closeExpandedMap()
 }
 
+// Peta dimuat setelah dashboard selesai tampil (browser idle) DAN bagian peta
+// terlihat di layar, agar login/dashboard tidak freeze oleh ribuan titik faskes.
+const rootRef = ref<HTMLElement | null>(null)
+let visibilityObserver: IntersectionObserver | null = null
+let idleHandle: number | null = null
+let deferredStarted = false
+
+function startDeferredLoad(): void {
+  if (deferredStarted) return
+  deferredStarted = true
+  visibilityObserver?.disconnect()
+  visibilityObserver = null
+  const run = () => {
+    idleHandle = null
+    void locateAutomatically()
+    void loadDivisions()
+    void loadTeamUsers()
+    void loadHospitals()
+  }
+  if (typeof window.requestIdleCallback === 'function') {
+    idleHandle = window.requestIdleCallback(run, { timeout: 1500 })
+  } else {
+    idleHandle = globalThis.setTimeout(run, 300) as unknown as number
+  }
+}
+
 onMounted(() => {
   document.addEventListener('keydown', handleKeydown)
-  void locateAutomatically()
-  void loadDivisions()
-  void loadTeamUsers()
-  void loadHospitals()
+  mapLoading.value = true
+  if (rootRef.value && 'IntersectionObserver' in window) {
+    visibilityObserver = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) startDeferredLoad()
+    }, { rootMargin: '200px' })
+    visibilityObserver.observe(rootRef.value)
+  } else {
+    startDeferredLoad()
+  }
 })
 
 watch(divisionFilter, () => {
@@ -1117,6 +1150,11 @@ watch(() => props.mode, () => {
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', handleKeydown)
   if (messageTimer) window.clearTimeout(messageTimer)
+  visibilityObserver?.disconnect()
+  if (idleHandle !== null) {
+    if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleHandle)
+    globalThis.clearTimeout(idleHandle)
+  }
 })
 </script>
 

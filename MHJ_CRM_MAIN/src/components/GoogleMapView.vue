@@ -28,7 +28,7 @@
       @click="handleMapClick"
     >
       <AdvancedMarker
-        v-for="(marker, index) in markers"
+        v-for="(marker, index) in (cluster ? [] : markers)"
         :key="`marker-${index}`"
         :options="advancedMarkerOptions(marker)"
         :pin-options="pinOptionsFor(marker)"
@@ -58,8 +58,9 @@
 
 <script setup lang="ts">
 /// <reference types="google.maps" />
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import { GoogleMap, AdvancedMarker, Circle, Polygon } from 'vue3-google-map'
+import { MarkerClusterer } from '@googlemaps/markerclusterer'
 
 export interface GoogleMapMarker {
   lat: number
@@ -103,6 +104,11 @@ const props = withDefaults(
     mapId?: string
     /** CSS cursor opsional pada area peta, mis. "crosshair" saat mode pilih lokasi. */
     cursor?: string
+    /**
+     * Mode data besar: marker dibuat langsung via Google Maps API (bukan komponen Vue)
+     * dan dikelompokkan dengan MarkerClusterer. Pakai untuk ratusan/ribuan titik.
+     */
+    cluster?: boolean
   }>(),
   {
     zoom: 14,
@@ -116,6 +122,7 @@ const props = withDefaults(
     zoomControl: true,
     mapId: 'MHJ_CRM_MAP',
     cursor: undefined,
+    cluster: false,
   },
 )
 
@@ -138,9 +145,75 @@ watch(
   (isReady) => {
     if (!isReady) return
     const map = mapRef.value?.map as google.maps.Map | undefined
-    if (map) emit('ready', map)
+    if (!map) return
+    emit('ready', map)
+    if (props.cluster) syncClusterMarkers()
   },
 )
+
+// ---------------------------------------------------------------------------
+// Mode cluster
+// ---------------------------------------------------------------------------
+let clusterer: MarkerClusterer | null = null
+let clusterMarkers: google.maps.marker.AdvancedMarkerElement[] = []
+let clusterSyncToken = 0
+
+function clearClusterMarkers() {
+  clusterer?.clearMarkers()
+  clusterMarkers.forEach((marker) => {
+    google.maps.event.clearInstanceListeners(marker)
+    marker.map = null
+  })
+  clusterMarkers = []
+}
+
+async function syncClusterMarkers() {
+  const map = getMap()
+  if (!props.cluster || !map || typeof google === 'undefined') return
+  const token = ++clusterSyncToken
+
+  const { AdvancedMarkerElement, PinElement } = (await google.maps.importLibrary('marker')) as google.maps.MarkerLibrary
+  if (token !== clusterSyncToken) return
+
+  clearClusterMarkers()
+  // Satu PinElement per warna, dipakai ulang lewat cloneNode agar pembuatan ribuan marker murah.
+  const pinTemplates = new Map<string, HTMLElement>()
+  const pinFor = (marker: GoogleMapMarker): HTMLElement | undefined => {
+    if (!marker.color) return undefined
+    const key = `${marker.color}|${marker.glyphText ?? ''}`
+    let template = pinTemplates.get(key)
+    if (!template) {
+      template = new PinElement(pinOptionsFor(marker)).element
+      pinTemplates.set(key, template)
+    }
+    return template.cloneNode(true) as HTMLElement
+  }
+
+  clusterMarkers = props.markers.map((item, index) => {
+    const marker = new AdvancedMarkerElement({
+      position: { lat: item.lat, lng: item.lng },
+      title: item.title,
+      content: pinFor(item),
+      gmpClickable: true,
+    })
+    marker.addListener('click', () => emit('marker-click', index))
+    return marker
+  })
+
+  if (!clusterer) clusterer = new MarkerClusterer({ map })
+  clusterer.addMarkers(clusterMarkers)
+}
+
+watch(() => props.markers, () => {
+  if (props.cluster) void syncClusterMarkers()
+})
+
+onBeforeUnmount(() => {
+  clusterSyncToken++
+  if (typeof google !== 'undefined') clearClusterMarkers()
+  clusterer?.setMap(null)
+  clusterer = null
+})
 
 function toLatLngLiteral(
   position:
