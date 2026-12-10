@@ -312,7 +312,7 @@
           <strong>Peta Cakupan Faskes</strong>
         </div>
         <button type="button" class="filter-reset" @click="resetFilters">Reset</button>
-        <button type="button" class="filter-close" aria-label="Tutup filter" @click="showFilter = false">
+        <button type="button" class="filter-close" aria-label="Tutup filter" @click="closeFilter">
           <SolarIcon name="close" :size="20" color="currentColor" secondary-color="currentColor" />
         </button>
       </header>
@@ -320,41 +320,41 @@
       <div class="filter-body">
         <fieldset>
           <legend>{{ mode === 'sales' ? 'Usia Pembelian' : 'Urgensi Kunjungan' }}</legend>
-          <MultiSelectInput v-model="urgencyFilter" :options="urgencySelectOptions" placeholder="Semua" checkbox-options />
+          <MultiSelectInput v-model="draftUrgencyFilter" :options="urgencySelectOptions" placeholder="Semua" checkbox-options />
         </fieldset>
 
         <fieldset>
           <legend>Divisi</legend>
-          <MultiSelectInput v-model="divisionFilter" :options="divisionSelectOptions" placeholder="Semua" checkbox-options />
+          <MultiSelectInput v-model="draftDivisionFilter" :options="divisionSelectOptions" placeholder="Semua" checkbox-options />
           <small v-if="divisionLoading">Memuat divisi...</small>
           <small v-else-if="divisionError">{{ divisionError }}</small>
         </fieldset>
 
         <fieldset v-if="teamUsers.length || teamLoading || teamError">
           <legend>Nama User Tim</legend>
-          <MultiSelectInput v-model="userFilter" :options="teamSelectOptions" placeholder="Semua anggota tim" checkbox-options />
+          <MultiSelectInput v-model="draftUserFilter" :options="teamSelectOptions" placeholder="Semua anggota tim" checkbox-options />
           <small v-if="teamLoading">Memuat anggota tim...</small>
           <small v-else-if="teamError">{{ teamError }}</small>
         </fieldset>
 
         <fieldset>
           <legend>Status Kepemilikan Alat</legend>
-          <MultiSelectInput v-model="equipmentFilter" :options="equipmentSelectOptions" placeholder="Semua" checkbox-options />
+          <MultiSelectInput v-model="draftEquipmentFilter" :options="equipmentSelectOptions" placeholder="Semua" checkbox-options />
         </fieldset>
 
         <fieldset v-if="cityOptions.length">
           <legend>Kota / Wilayah</legend>
-          <MultiSelectInput v-model="cityFilter" :options="citySelectOptions" placeholder="Semua" checkbox-options />
+          <MultiSelectInput v-model="draftCityFilter" :options="citySelectOptions" placeholder="Semua" checkbox-options />
         </fieldset>
 
         <fieldset v-if="typeOptions.length">
           <legend>Tipe Faskes</legend>
-          <MultiSelectInput v-model="typeFilter" :options="typeSelectOptions" placeholder="Semua" checkbox-options />
+          <MultiSelectInput v-model="draftTypeFilter" :options="typeSelectOptions" placeholder="Semua" checkbox-options />
         </fieldset>
       </div>
 
       <footer>
-        <button type="button" :disabled="mapLoading" @click="applyFilters">{{ mapLoading ? 'Memuat faskes...' : `Terapkan Filter (${filteredPoints.length} faskes)` }}</button>
+        <button type="button" :disabled="mapLoading" @click="applyFilters">{{ mapLoading ? 'Memuat faskes...' : 'Terapkan Filter' }}</button>
       </footer>
     </aside>
 
@@ -501,7 +501,12 @@ const cityFilter = ref<string[]>([])
 const typeFilter = ref<string[]>([])
 const divisionFilter = ref<string[]>([])
 const userFilter = ref<string[]>([])
-const appliedUserFilter = ref<string[]>([])
+const draftUrgencyFilter = ref<string[]>([])
+const draftEquipmentFilter = ref<string[]>([])
+const draftCityFilter = ref<string[]>([])
+const draftTypeFilter = ref<string[]>([])
+const draftDivisionFilter = ref<string[]>([])
+const draftUserFilter = ref<string[]>([])
 const teamUsers = ref<HierarchyUser[]>([])
 const teamLoading = ref(false)
 const teamError = ref('')
@@ -723,7 +728,7 @@ const activeFilterCount = computed(() => [
   cityFilter.value.length > 0,
   typeFilter.value.length > 0,
   divisionFilter.value.length > 0,
-  appliedUserFilter.value.length > 0,
+  userFilter.value.length > 0,
 ].filter(Boolean).length)
 const selectedCoordinates = computed(() => {
   const point = selectedPoint.value
@@ -783,7 +788,7 @@ function toggleExpandedMap(): void {
 
 function closeExpandedMap(): void {
   isExpanded.value = false
-  showFilter.value = false
+  closeFilter()
   showLayers.value = false
   showSearch.value = false
   selectedPoint.value = null
@@ -793,7 +798,7 @@ function closeExpandedMap(): void {
 
 function toggleLayerMenu(): void {
   showLayers.value = !showLayers.value
-  showFilter.value = false
+  closeFilter()
   showSearch.value = false
 }
 
@@ -811,29 +816,41 @@ function openFilter(): void {
   showSearch.value = false
   selectedPoint.value = null
   selectedHospital.value = null
+  draftUrgencyFilter.value = [...urgencyFilter.value]
+  draftEquipmentFilter.value = [...equipmentFilter.value]
+  draftCityFilter.value = [...cityFilter.value]
+  draftTypeFilter.value = [...typeFilter.value]
+  draftDivisionFilter.value = [...divisionFilter.value]
+  draftUserFilter.value = [...userFilter.value]
   showFilter.value = true
 }
 
+function closeFilter(): void {
+  showFilter.value = false
+}
+
 function resetFilters(): void {
-  urgencyFilter.value = []
-  equipmentFilter.value = []
-  cityFilter.value = []
-  typeFilter.value = []
-  divisionFilter.value = []
-  userFilter.value = []
-  if (appliedUserFilter.value.length) {
-    appliedUserFilter.value = []
-    void loadHospitals()
-  }
+  draftUrgencyFilter.value = []
+  draftEquipmentFilter.value = []
+  draftCityFilter.value = []
+  draftTypeFilter.value = []
+  draftDivisionFilter.value = []
+  draftUserFilter.value = []
 }
 
 async function applyFilters(): Promise<void> {
-  if (userFilter.value.join(',') !== appliedUserFilter.value.join(',')) {
-    appliedUserFilter.value = [...userFilter.value]
+  const usersChanged = userFilter.value.join(',') !== draftUserFilter.value.join(',')
+  urgencyFilter.value = [...draftUrgencyFilter.value]
+  equipmentFilter.value = [...draftEquipmentFilter.value]
+  cityFilter.value = [...draftCityFilter.value]
+  typeFilter.value = [...draftTypeFilter.value]
+  divisionFilter.value = [...draftDivisionFilter.value]
+  userFilter.value = [...draftUserFilter.value]
+  if (usersChanged) {
     mapPoints.value = []
     await loadHospitals()
   }
-  showFilter.value = false
+  closeFilter()
   selectedPoint.value = null
   selectedHospital.value = null
   void nextTick(fitHospitals)
@@ -1046,7 +1063,7 @@ async function loadHospitals(): Promise<void> {
   mapLoading.value = true
   try {
     const mode = props.mode
-    const points = await fetchHospitalMap(mode, appliedUserFilter.value.map(Number))
+    const points = await fetchHospitalMap(mode, userFilter.value.map(Number))
     if (sequence !== loadSequence) return
     mapPoints.value = points
     await nextTick()
@@ -1134,14 +1151,10 @@ onMounted(() => {
   }
 })
 
-watch(divisionFilter, () => {
-  clearSelection()
-  void nextTick(fitHospitals)
-})
-
 watch(() => props.mode, () => {
   mapPoints.value = []
   urgencyFilter.value = []
+  draftUrgencyFilter.value = []
   clearSelection()
   showFilter.value = false
   void loadHospitals()

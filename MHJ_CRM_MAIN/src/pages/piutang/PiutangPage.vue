@@ -435,9 +435,6 @@ function applyFilters() {
 
 function resetFilters() {
   draftFilters.value = createDefaultFilters()
-  appliedFilters.value = createDefaultFilters()
-  currentPage.value = 1
-  void loadPiutang()
   void loadFilterOptions({ background: true })
 }
 

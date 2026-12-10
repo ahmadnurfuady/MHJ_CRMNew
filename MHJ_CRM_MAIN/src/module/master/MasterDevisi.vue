@@ -1,10 +1,10 @@
 <template>
   <MasterErpCrud
-    title="Master Devisi"
-    entity-label="Devisi"
+    title="Master Divisi"
+    entity-label="Divisi"
     jenis="devisi"
     key-field="KodeDevisi"
-    key-label="Kode Devisi"
+    key-label="Kode Divisi"
     :key-max="5"
     flag-field="NonAktif"
     :fields="fields"
@@ -20,7 +20,7 @@ import { masterDataService } from '@/services/masterDataService'
 
 // Panjang maksimum mengikuti kolom dbo.dbdevisi.
 const fields: MasterErpField[] = [
-  { key: 'NamaDevisi', label: 'Nama Devisi', required: true, max: 50 },
+  { key: 'NamaDevisi', label: 'Nama Divisi', required: true, max: 50 },
   { key: 'NamaAlias', label: 'Nama Alias', max: 200 },
 ]
 

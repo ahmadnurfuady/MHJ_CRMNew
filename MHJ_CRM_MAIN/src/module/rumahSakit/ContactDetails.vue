@@ -235,9 +235,9 @@
                   v-if="normalizeGrade(hospital.financialGrade)"
                   class="financial-grade-badge"
                   :class="`financial-grade-badge--${normalizeGrade(hospital.financialGrade).charAt(0).toLowerCase()}`"
-                  :title="`Grade ${normalizeGrade(hospital.financialGrade)}`"
-                >
-                  Grade {{ hospital.financialGrade }}
+                   :title="`Tipe ${normalizeGrade(hospital.financialGrade)}`"
+                 >
+                   Tipe {{ normalizeGrade(hospital.financialGrade) }}
                 </span>
                 <span v-else class="empty-value">-</span>
               </td>
@@ -590,8 +590,6 @@ function toggleFilter() {
 }
 function resetFilters() {
   draftFilters.value = createDefaultFilters();
-  appliedFilters.value = createDefaultFilters();
-  void filterHospitals({});
   // Kembalikan daftar provinsi/kota ke penuh (tanpa scope cabang/provinsi).
   void loadFilterOptions({ background: true });
 }

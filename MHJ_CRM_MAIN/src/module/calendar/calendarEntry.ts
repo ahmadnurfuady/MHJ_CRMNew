@@ -2,12 +2,12 @@ import type { TaskDetails } from '@/types/tasks'
 import type { Projects } from '@/types/project'
 
 /**
- * Entry generik untuk tampilan kalender yang menggabungkan Tugas dan Peluang.
+ * Entry generik untuk tampilan kalender Tugas, Peluang, dan Event.
  * `kind` membedakan sumber data agar UI bisa memakai warna/ikon berbeda.
  */
 export interface CalendarEntry {
   id: string
-  kind: 'task' | 'project'
+  kind: 'task' | 'project' | 'event'
   title: string
   subtitle: string
   statusLabel: string
@@ -16,6 +16,15 @@ export interface CalendarEntry {
   dateKey: string
   rawTask?: TaskDetails
   rawProject?: Projects
+}
+
+/** Kontrak sementara untuk data Event dari backend yang akan diintegrasikan. */
+export interface CalendarEvent {
+  id: string | number
+  title: string
+  date: string
+  status?: string
+  subtitle?: string
 }
 
 function normalizeText(value: unknown, fallback = ''): string {
@@ -77,10 +86,7 @@ export function mapTaskToCalendarEntry(task: TaskDetails): CalendarEntry | null 
 export function mapProjectToCalendarEntry(
   project: Projects,
 ): CalendarEntry | null {
-  const date =
-    parseLocalDate(project.expectedCloseDate) ||
-    parseLocalDate(project.createdAt) ||
-    parseLocalDate(project.date)
+  const date = parseLocalDate(project.expectedCloseDate)
   if (!date) return null
 
   const stage = normalizeText(project.stageName, 'Tanpa tahap')
@@ -97,27 +103,27 @@ export function mapProjectToCalendarEntry(
   }
 }
 
+export function mapEventToCalendarEntry(event: CalendarEvent): CalendarEntry | null {
+  const date = parseLocalDate(event.date)
+  if (!date) return null
+  const status = normalizeText(event.status, 'Event')
+  return {
+    id: `event-${event.id}`,
+    kind: 'event',
+    title: normalizeText(event.title, 'Event tanpa judul'),
+    subtitle: normalizeText(event.subtitle),
+    statusLabel: status,
+    statusKey: toResourceKey(status),
+    date,
+    dateKey: dateKey(date),
+  }
+}
+
 /** Warna aksen per kind + status, dipakai sebagai border/dot kartu entry. */
 export function entryAccent(entry: CalendarEntry): string {
+  if (entry.kind === 'event') return '#a855f7'
   if (entry.kind === 'project') {
-    const key = entry.statusKey
-    if (key.includes('won') || key.includes('menang') || key.includes('closed_won'))
-      return 'var(--success, #10b981)'
-    if (key.includes('lost') || key.includes('kalah') || key.includes('closed_lost'))
-      return 'var(--danger, #ef4444)'
-    if (key.includes('negotiat') || key.includes('nego'))
-      return 'var(--warning, #f59e0b)'
-    return 'var(--app-primary-dark, #116e96)'
+    return '#10b981'
   }
-
-  const key = entry.statusKey
-  if (key.includes('cancel') || key.includes('batal'))
-    return 'var(--danger, #ef4444)'
-  if (key.includes('progress') || key.includes('proses'))
-    return 'var(--app-primary-dark, #116e96)'
-  if (key.includes('complete') || key.includes('selesai'))
-    return 'var(--app-primary-strong, #1488bb)'
-  if (key.includes('pending') || key.includes('menunggu'))
-    return 'var(--app-primary, #18a6e4)'
-  return 'var(--text-muted, #64748b)'
+  return '#18a6e4'
 }

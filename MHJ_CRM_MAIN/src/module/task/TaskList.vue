@@ -74,7 +74,7 @@
               <header class="task-filter-panel__head">
                 <strong>Filter Tugas</strong>
                 <button
-                  v-if="hasActiveFilter"
+                  v-if="hasDraftFilter"
                   type="button"
                   class="task-filter-panel__reset"
                   @click="resetFilters"
@@ -85,7 +85,7 @@
                   type="button"
                   class="task-filter-panel__close"
                   aria-label="Tutup filter"
-                  @click="showFilterPanel = false"
+                  @click="closeFilterPanel"
                 >
                   <vue-feather type="x" size="16" />
                 </button>
@@ -93,7 +93,7 @@
 
               <div class="task-filter-panel__grid">
                 <TaskSearchableSelect
-                  v-model="divisiFilter"
+                  v-model="draftDivisiFilter"
                   :options="filterOptions.divisi"
                   label="Divisi"
                   placeholder="Semua Divisi"
@@ -101,7 +101,7 @@
                   control-id="task-filter-divisi"
                 />
                 <TaskSearchableSelect
-                  v-model="cabangFilter"
+                  v-model="draftCabangFilter"
                   :options="filterOptions.cabang"
                   label="Cabang"
                   placeholder="Semua Cabang"
@@ -109,7 +109,7 @@
                   control-id="task-filter-cabang"
                 />
                 <TaskSearchableSelect
-                  v-model="faskesFilter"
+                  v-model="draftFaskesFilter"
                   :options="visibleFaskesOptions"
                   label="Faskes"
                   placeholder="Semua Faskes"
@@ -117,7 +117,7 @@
                   control-id="task-filter-faskes"
                 />
                 <TaskSearchableSelect
-                  v-model="ownerFilter"
+                  v-model="draftOwnerFilter"
                   :options="filterOptions.owner"
                   label="Owner"
                   placeholder="Semua Owner"
@@ -127,7 +127,7 @@
               </div>
 
               <footer class="task-filter-panel__foot">
-                <button type="button" class="task-filter-panel__apply" @click="showFilterPanel = false">
+                <button type="button" class="task-filter-panel__apply" @click="applyFilters">
                   Terapkan
                 </button>
               </footer>
@@ -520,6 +520,10 @@ const divisiFilter = ref<string | null>(null)
 const cabangFilter = ref<string | null>(null)
 const faskesFilter = ref<number | null>(null)
 const ownerFilter = ref<number | null>(null)
+const draftDivisiFilter = ref<string | null>(null)
+const draftCabangFilter = ref<string | null>(null)
+const draftFaskesFilter = ref<number | null>(null)
+const draftOwnerFilter = ref<number | null>(null)
 const filterOptions = computed(() => store.lookups.filters)
 
 // Popover filter: button di samping search membuka panel 4 dropdown pencarian.
@@ -527,25 +531,42 @@ const showFilterPanel = ref(false)
 const filterPanelRoot = ref<HTMLElement | null>(null)
 
 function toggleFilterPanel() {
-  showFilterPanel.value = !showFilterPanel.value
+  if (showFilterPanel.value) return closeFilterPanel()
+  draftDivisiFilter.value = divisiFilter.value
+  draftCabangFilter.value = cabangFilter.value
+  draftFaskesFilter.value = faskesFilter.value
+  draftOwnerFilter.value = ownerFilter.value
+  showFilterPanel.value = true
+}
+
+function closeFilterPanel() {
+  showFilterPanel.value = false
+}
+
+function applyFilters() {
+  divisiFilter.value = draftDivisiFilter.value
+  cabangFilter.value = draftCabangFilter.value
+  faskesFilter.value = draftFaskesFilter.value
+  ownerFilter.value = draftOwnerFilter.value
+  showFilterPanel.value = false
 }
 
 function handleFilterOutsideClick(event: MouseEvent) {
   if (!showFilterPanel.value) return
   const target = event.target as Node | null
   if (target && filterPanelRoot.value && !filterPanelRoot.value.contains(target)) {
-    showFilterPanel.value = false
+    closeFilterPanel()
   }
 }
 
 function handleFilterEscape(event: KeyboardEvent) {
-  if (event.key === 'Escape' && showFilterPanel.value) showFilterPanel.value = false
+  if (event.key === 'Escape' && showFilterPanel.value) closeFilterPanel()
 }
 
 // Faskes dipersempit sesuai cabang terpilih (cascade di FE pakai field
 // kode_cabang yang sudah dibawa /api/tasks/filters per baris faskes).
 const visibleFaskesOptions = computed(() => {
-  const kode = cabangFilter.value
+  const kode = draftCabangFilter.value
   if (!kode) return filterOptions.value.faskes
   return filterOptions.value.faskes.filter((opt) => opt.kodeCabang === kode)
 })
@@ -568,12 +589,13 @@ const hospitalCabangMap = computed(() => {
 })
 
 const hasActiveFilter = computed(() => activeFilterCount.value > 0)
+const hasDraftFilter = computed(() => Boolean(draftDivisiFilter.value || draftCabangFilter.value || draftFaskesFilter.value || draftOwnerFilter.value))
 
 function resetFilters() {
-  divisiFilter.value = null
-  cabangFilter.value = null
-  faskesFilter.value = null
-  ownerFilter.value = null
+  draftDivisiFilter.value = null
+  draftCabangFilter.value = null
+  draftFaskesFilter.value = null
+  draftOwnerFilter.value = null
 }
 
 // Divisi di baris tugas disimpan sebagai array nama (`task.divisions`),
@@ -594,13 +616,13 @@ const selectedDivisiNames = computed<string[]>(() => {
 })
 
 // Jika cabang berubah, batalkan pilihan faskes bila tidak lagi masuk cabang itu.
-watch(cabangFilter, (kode) => {
-  if (!kode || !faskesFilter.value) return
+watch(draftCabangFilter, (kode) => {
+  if (!kode || !draftFaskesFilter.value) return
   const selectedFaskes = filterOptions.value.faskes.find(
-    (opt) => opt.value === faskesFilter.value,
+    (opt) => opt.value === draftFaskesFilter.value,
   )
   if (selectedFaskes && selectedFaskes.kodeCabang !== kode) {
-    faskesFilter.value = null
+    draftFaskesFilter.value = null
   }
 })
 const TASKS_PER_PAGE = 10

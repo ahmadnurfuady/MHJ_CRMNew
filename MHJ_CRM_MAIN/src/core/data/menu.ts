@@ -94,7 +94,7 @@ export const menu: MenuItem[] = [
     children: [
       { path: routes.Master.Jabatan, title: 'Jabatan', type: 'link' },
       { path: routes.Master.Cabang, title: 'Cabang', type: 'link' },
-      { path: routes.Master.Devisi, title: 'Devisi', type: 'link' },
+      { path: routes.Master.Devisi, title: 'Divisi', type: 'link' },
       { path: routes.Master.TipeMarketing, title: 'Tipe Marketing', type: 'link' },
     ],
   },

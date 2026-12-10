@@ -115,7 +115,7 @@
             <small class="f-m-light">Bisa dipilih lebih dari satu.</small>
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="kode-devisi">Devisi</label>
+            <label class="form-label" for="kode-devisi">Divisi</label>
             <MultiSelectInput
               id="kode-devisi"
               v-model="form.KodeDevisi"

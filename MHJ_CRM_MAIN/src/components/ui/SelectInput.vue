@@ -14,7 +14,7 @@
     <!-- Menu di-teleport ke body + posisi fixed mengikuti tombol, supaya tidak
          terpotong / tertindih header saat berada di dalam tabel yang di-scroll. -->
     <Teleport to="body">
-      <ul v-if="isOpen" ref="menuRef" class="select-menu" :style="menuStyle" role="listbox">
+      <ul v-if="isOpen" ref="menuRef" class="select-menu" :style="menuStyle" role="listbox" @click.stop>
         <li v-if="searchable" class="select-search">
           <input
             ref="searchInputRef"

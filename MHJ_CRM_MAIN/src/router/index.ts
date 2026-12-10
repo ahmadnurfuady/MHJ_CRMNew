@@ -555,9 +555,9 @@ const router = createRouter({
           name: 'master-devisi',
           component: () => import('@/pages/master/MasterDevisi.vue'),
           meta: {
-            mainTitle: 'Master Devisi',
-            title: 'Master Devisi | MHJ CRM',
-            breadcrumb: [{ text: 'Master Data', subText: 'Devisi' }],
+            mainTitle: 'Master Divisi',
+            title: 'Master Divisi | MHJ CRM',
+            breadcrumb: [{ text: 'Master Data', subText: 'Divisi' }],
           },
         },
         {

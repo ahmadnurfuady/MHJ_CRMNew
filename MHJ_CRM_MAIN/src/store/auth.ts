@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { api } from '@/services/api'
 import { useMenu } from '@/store/menu'
+import { useLayout } from '@/store/layout'
 import { stopPermissionWatcher } from '@/services/permissionWatcher'
 import { useNotificationStore } from '@/store/notification'
 import { isAxiosError } from 'axios'
@@ -180,6 +181,8 @@ export const useAuthStore = defineStore('auth', {
         const token = resolveAccessToken(data)
 
         if (token) {
+          // Preferensi tampilan dari sesi sebelumnya tidak dibawa ke akun yang baru login.
+          useLayout().resetAppearance()
           this.token = token
           this.user = data.user || null
           this.menuuser = []

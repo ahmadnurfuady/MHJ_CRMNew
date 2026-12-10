@@ -225,7 +225,20 @@ function ensurePromoSettingsMenu(items: MenuItem[], addFallback: boolean): void 
 export function transformFlMenuToTree(rawItems: FlMenuRawItem[]): MenuItem[] {
   if (!Array.isArray(rawItems)) return []
 
-  const accessibleItems = rawItems.filter(
+  const taskAccessible = rawItems.some(
+    (item) => /^\/crmadmin\/task\/?$/i.test(item.pathfile || '') && hasMenuAccess(item)
+  )
+  const calendarDefined = rawItems.some((item) => /^\/crmadmin\/calendar\/?$/i.test(item.pathfile || ''))
+  const menuItems = rawItems.map((item) =>
+    taskAccessible && /^\/crmadmin\/calendar\/?$/i.test(item.pathfile || '')
+      ? { ...item, HASACCESS: 1, akses: 1 }
+      : item
+  )
+  if (taskAccessible && !calendarDefined) {
+    menuItems.push({ id: '08', L1: '08', CAPTION: 'Kalender', pathfile: '/crmAdmin/calendar', ICON: 'Calendar', HASACCESS: 1, akses: 1, tambah: 0, koreksi: 0, hapus: 0, export: 0 })
+  }
+
+  const accessibleItems = menuItems.filter(
     (item) => hasMenuAccess(item) && !isHiddenNavigationItem(item)
   )
 

@@ -18,6 +18,10 @@
           <span class="unified-calendar-legend__dot unified-calendar-legend__dot--project" />
           Peluang ({{ projectCount }})
         </span>
+        <span class="unified-calendar-legend__item">
+          <span class="unified-calendar-legend__dot unified-calendar-legend__dot--event" />
+          Event ({{ eventCount }})
+        </span>
       </div>
 
       <section class="calendar-card" aria-label="Kalender gabungan">
@@ -44,7 +48,7 @@
           </div>
 
           <div class="calendar-toolbar__title">
-            <span>Kalender Tugas &amp; Peluang</span>
+            <span>Kalender Tugas, Peluang &amp; Event</span>
             <strong>{{ focusRange ? focusRangeLabel : monthLabel }}</strong>
           </div>
 
@@ -96,11 +100,11 @@
                 class="calendar-entry"
                 :class="`calendar-entry--${entry.kind}`"
                 :style="entryStyle(entry)"
-                :title="`${entry.kind === 'task' ? 'Tugas' : 'Peluang'}: ${entry.title}`"
+                :title="`${entryLabel(entry)}: ${entry.title}`"
                 @click.stop="openEntry(entry)"
               >
                 <span class="calendar-entry__badge" aria-hidden="true">
-                  {{ entry.kind === 'task' ? 'T' : 'P' }}
+                  {{ entryBadge(entry) }}
                 </span>
                 <span class="calendar-entry__content">
                   <strong>{{ entry.title }}</strong>
@@ -180,11 +184,11 @@
                     class="calendar-entry"
                     :class="`calendar-entry--${entry.kind}`"
                     :style="entryStyle(entry)"
-                    :title="`${entry.kind === 'task' ? 'Tugas' : 'Peluang'}: ${entry.title}`"
+                    :title="`${entryLabel(entry)}: ${entry.title}`"
                     @click.stop="openEntry(entry)"
                   >
                     <span class="calendar-entry__badge" aria-hidden="true">
-                      {{ entry.kind === 'task' ? 'T' : 'P' }}
+                      {{ entryBadge(entry) }}
                     </span>
                     <span class="calendar-entry__content">
                       <strong>{{ entry.title }}</strong>
@@ -224,7 +228,7 @@
                 @click="openEntry(entry)"
               >
                 <span class="calendar-entry__badge" aria-hidden="true">
-                  {{ entry.kind === 'task' ? 'T' : 'P' }}
+                  {{ entryBadge(entry) }}
                 </span>
                 <span class="calendar-entry__content">
                   <strong>{{ entry.title }}</strong>
@@ -241,7 +245,7 @@
 
           <div v-else class="calendar-month-empty">
             <vue-feather type="calendar" size="20" />
-            <span>Tidak ada tugas atau peluang pada bulan ini.</span>
+            <span>Tidak ada agenda untuk filter ini pada bulan ini.</span>
           </div>
         </div>
       </section>
@@ -288,6 +292,7 @@ const emit = defineEmits<{
 const schedulerViews: DxSchedulerTypes.ViewType[] = ['month']
 const schedulerDataSource: never[] = []
 const displayedMonth = ref(startOfMonth(new Date()))
+const initialMonthSelected = ref(false)
 
 function startOfMonth(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), 1)
@@ -318,6 +323,17 @@ const taskCount = computed(
 const projectCount = computed(
   () => sortedEntries.value.filter((e) => e.kind === 'project').length,
 )
+const eventCount = computed(
+  () => sortedEntries.value.filter((e) => e.kind === 'event').length,
+)
+
+function entryLabel(entry: CalendarEntry) {
+  return entry.kind === 'task' ? 'Tugas' : entry.kind === 'project' ? 'Peluang' : 'Event'
+}
+
+function entryBadge(entry: CalendarEntry) {
+  return entry.kind === 'task' ? 'T' : entry.kind === 'project' ? 'P' : 'E'
+}
 
 const entriesByDate = computed(() => {
   const grouped = new Map<string, CalendarEntry[]>()
@@ -329,17 +345,16 @@ const entriesByDate = computed(() => {
   return grouped
 })
 
-const availableMonthKeys = computed(() => [
-  ...new Set(sortedEntries.value.map((entry) => monthKey(entry.date))),
-])
-
 watch(
-  availableMonthKeys,
-  (months) => {
-    if (!months.length || months.includes(monthKey(displayedMonth.value)))
-      return
-    const [year, month] = months[0].split('-').map(Number)
-    displayedMonth.value = new Date(year, month - 1, 1)
+  () => props.entries,
+  (entries) => {
+    if (initialMonthSelected.value || !entries.length) return
+    const months = [...new Set(props.entries.map((entry) => monthKey(entry.date)))]
+    if (!months.includes(monthKey(displayedMonth.value))) {
+      const [year, month] = months[0].split('-').map(Number)
+      displayedMonth.value = new Date(year, month - 1, 1)
+    }
+    initialMonthSelected.value = true
   },
   { immediate: true },
 )
@@ -561,6 +576,10 @@ function handleEntryListWheel(event: WheelEvent) {
 
 .unified-calendar-legend__dot--project {
   background: var(--success, #10b981);
+}
+
+.unified-calendar-legend__dot--event {
+  background: #a855f7;
 }
 
 .calendar-card {

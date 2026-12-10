@@ -105,12 +105,12 @@
                 <td v-for="action in PERMISSION_COLUMNS" :key="action" class="permission-column">
                   <div v-if="showCheckbox(row, action)" class="permission-control">
                     <input
-                      v-model="row[action]"
+                      :checked="effectivePermission(row, action)"
                       class="form-check-input"
                       type="checkbox"
-                      :true-value="1"
-                      :false-value="0"
+                      :disabled="isCalendarRow(row) && action === 'akses' && hasTaskAccess"
                       :aria-label="`${action} ${menuTitle(row)}`"
+                      @change="row[action] = ($event.target as HTMLInputElement).checked ? 1 : 0"
                     />
                     <SelectInput
                       v-if="showScope(row, action)"
@@ -244,6 +244,19 @@ const selectedUser = computed(
   () => users.value.find((user) => String(user.id) === selectedUserId.value) ?? null
 )
 const canSave = computed(() => !saving.value && rows.value.length > 0 && selectedUser.value !== null)
+const hasTaskAccess = computed(() => rows.value.some((row) => isTaskRow(row) && row.akses === 1))
+
+function isTaskRow(row: FlMenuRawItem): boolean {
+  return /^\/crmadmin\/task\/?$/i.test(row.pathfile || '')
+}
+
+function isCalendarRow(row: FlMenuRawItem): boolean {
+  return /^\/crmadmin\/calendar\/?$/i.test(row.pathfile || '')
+}
+
+function effectivePermission(row: PermissionRow, action: PermissionColumn): boolean {
+  return row[action] === 1 || (action === 'akses' && isCalendarRow(row) && hasTaskAccess.value)
+}
 
 /** Peta id menu ke caption, untuk menampilkan kolom parent dan menghitung kedalaman. */
 const titleById = computed(() => {
@@ -430,7 +443,7 @@ function applyRolePreset(preset: RolePermissionPreset): void {
 
   rows.value.forEach((row) => {
     const id = String(row.id ?? row.L1 ?? '').trim()
-    const enabled = enabledIds.has(id)
+      const enabled = enabledIds.has(id) || (isCalendarRow(row) && targetMenus.has('tugas'))
     const isHospital = normalizedMenuName(row) === 'faskes'
     PERMISSION_COLUMNS.forEach((column) => {
       row[column] = enabled && !(isHospital && (column === 'tambah' || column === 'koreksi' || column === 'hapus')) ? 1 : 0
@@ -689,7 +702,7 @@ async function savePermissions() {
       // Nilai izin akhir, dirapikan sesuai jenis menu:
       // - Induk: akses mengikuti ada tidaknya submenu yang aktif; aksi = 0.
       // - Lihat-saja: hanya akses; tambah/koreksi/hapus/export = 0.
-      let akses = Number(row.akses) === 1 ? 1 : 0
+       let akses = effectivePermission(row, 'akses') ? 1 : 0
       let tambah = Number(row.tambah) === 1 ? 1 : 0
       let koreksi = Number(row.koreksi) === 1 ? 1 : 0
       let hapus = Number(row.hapus) === 1 ? 1 : 0

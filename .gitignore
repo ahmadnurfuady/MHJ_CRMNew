@@ -20,6 +20,9 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Playwright MCP artifacts
+.playwright-mcp/
+
 # Editor / IDE directories
 .vscode/*
 !.vscode/extensions.json

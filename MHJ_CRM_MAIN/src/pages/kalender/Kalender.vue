@@ -7,12 +7,29 @@
             <div class="kalender-title-group">
               <h5 class="mb-1">Kalender</h5>
               <p class="kalender-subtitle mb-0">
-        Jadwal tugas. Klik item untuk membuka detailnya.
+                Jadwal tugas, peluang, dan event. Klik item untuk membuka detailnya.
               </p>
             </div>
+
           </div>
 
           <div class="kalender-toolbar">
+            <div class="kalender-period-filter" aria-label="Filter jenis kalender">
+              <span class="kalender-toolbar-label">Jenis</span>
+              <div class="kalender-period-options" role="group">
+                <button
+                  v-for="option in kindOptions"
+                  :key="option.value"
+                  class="kalender-period-button"
+                  :class="{ 'kalender-period-button--active': kindFilter === option.value }"
+                  type="button"
+                  :aria-pressed="kindFilter === option.value"
+                  @click="kindFilter = option.value"
+                >
+                  {{ option.label }}
+                </button>
+              </div>
+            </div>
             <div class="kalender-period-filter" aria-label="Filter periode kalender">
               <span class="kalender-toolbar-label">Periode</span>
               <div class="kalender-period-options" role="group">
@@ -66,30 +83,33 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import Swal from 'sweetalert2'
 import UnifiedCalendarView from '@/module/calendar/UnifiedCalendarView.vue'
 import {
-  // mapProjectToCalendarEntry, // dinonaktifkan: kalender hanya menampilkan data Tugas
+  mapProjectToCalendarEntry,
+  mapEventToCalendarEntry,
   mapTaskToCalendarEntry,
+  type CalendarEvent,
   type CalendarEntry,
 } from '@/module/calendar/calendarEntry'
 import { useTask } from '@/store/task'
-// import { useProjectStore } from '@/store/project' // dinonaktifkan: endpoint peluang tidak dipanggil lagi
+import { useProjectStore } from '@/store/project'
 import { routes } from '@/router/routes'
 import { useCalendarPermissions } from '@/module/calendar/calendarPermission'
 import { usePageBackRoute } from '@/composable/usePageHeader'
 
 type PeriodFilter = 'all' | 'daily' | 'weekly' | 'monthly' | 'yearly'
+type KindFilter = 'all' | CalendarEntry['kind']
 type ExportFormat = 'csv' | 'excel'
 
 const router = useRouter()
 const route = useRoute()
 const taskStore = useTask()
 const { canExportCalendar } = useCalendarPermissions()
-// const projectStore = useProjectStore() // dinonaktifkan: endpoint peluang tidak dipanggil lagi
+const projectStore = useProjectStore()
 
 // Hanya ambil state yang kita butuhkan. error state di store global sengaja
 // TIDAK di-expose ke sini — fetchTasks() memicu resolveTaskProjects() yang
@@ -98,10 +118,27 @@ const { canExportCalendar } = useCalendarPermissions()
 // projectStore.error, padahal fetchProjects utama kita sukses. Kalender hanya
 // peduli apakah SELURUH loadData() gagal (lihat loadData di bawah).
 const { currentTask } = storeToRefs(taskStore)
-// const { items: projectItems } = storeToRefs(projectStore) // dinonaktifkan: data peluang tidak dipakai lagi
+const { items: projectItems } = storeToRefs(projectStore)
 
 const loadError = ref<string | null>(null)
+const projectsReady = ref(false)
 const periodFilter = ref<PeriodFilter>('all')
+const kindFilter = ref<KindFilter>('all')
+// Isi dari response endpoint Event ketika backend tersedia; belum ada request Event.
+const backendEvents = ref<CalendarEvent[]>([])
+const kindOptions: Array<{ value: KindFilter; label: string }> = [
+  { value: 'all', label: 'Semua' },
+  { value: 'task', label: 'Tugas' },
+  { value: 'project', label: 'Peluang' },
+  { value: 'event', label: 'Event' },
+]
+watch(
+  () => route.query.kind,
+  (kind) => {
+    kindFilter.value = kind === 'task' ? 'task' : 'all'
+  },
+  { immediate: true },
+)
 const dashboardBackRoute = computed(() => {
   if (route.query.from !== 'dashboard') return null
 
@@ -131,19 +168,20 @@ function showLoadError(message: string) {
 
 const calendarEntries = computed<CalendarEntry[]>(() => {
   const tasks = currentTask.value?.data ?? []
-  // Kalender hanya menampilkan data Tugas. Data Peluang dinonaktifkan sesuai permintaan.
-  // const projects = projectItems.value ?? []
+  const projects = projectsReady.value ? projectItems.value : []
 
   const taskEntries = tasks
     .map(mapTaskToCalendarEntry)
     .filter((entry): entry is CalendarEntry => Boolean(entry))
 
-  // const projectEntries = projects
-  //   .map(mapProjectToCalendarEntry)
-  //   .filter((entry): entry is CalendarEntry => Boolean(entry))
+  const projectEntries = projects
+    .map(mapProjectToCalendarEntry)
+    .filter((entry): entry is CalendarEntry => Boolean(entry))
+  const eventEntries = backendEvents.value
+    .map(mapEventToCalendarEntry)
+    .filter((entry): entry is CalendarEntry => Boolean(entry))
 
-  // return [...taskEntries, ...projectEntries]
-  return taskEntries
+  return [...taskEntries, ...projectEntries, ...eventEntries]
 })
 
 function localDayStart(date = new Date()) {
@@ -187,9 +225,9 @@ function activePeriodRange(filter: PeriodFilter) {
 
 const filteredEntries = computed<CalendarEntry[]>(() => {
   const range = activePeriodRange(periodFilter.value)
-  if (!range) return calendarEntries.value
-
   return calendarEntries.value.filter((entry) => {
+    if (kindFilter.value !== 'all' && entry.kind !== kindFilter.value) return false
+    if (!range) return true
     const t = entry.date.getTime()
     return t >= range.start.getTime() && t < range.end.getTime()
   })
@@ -206,25 +244,23 @@ const focusRange = computed(() => {
 
 async function loadData() {
   loadError.value = null
+  projectsReady.value = false
 
-  // Kalender hanya memanggil endpoint tugas. Pemanggilan endpoint peluang
-  // (projectStore.fetchProjects → GET /api/project) dinonaktifkan sesuai permintaan.
-  const taskResult = await Promise.allSettled([taskStore.fetchTasks()]).then((r) => r[0])
-  // const [taskResult, projectResult] = await Promise.allSettled([
-  //   taskStore.fetchTasks(),
-  //   projectStore.fetchProjects({ page: 1, per_page: 1000 }),
-  // ])
+  const [taskResult, projectResult] = await Promise.allSettled([
+    taskStore.fetchTasks(),
+    projectStore.fetchProjects({ page: 1, per_page: 1000 }),
+  ])
 
   const taskOk =
     taskResult.status === 'fulfilled' &&
     (currentTask.value?.data?.length ?? 0) >= 0
-  // const projectOk =
-  //   projectResult.status === 'fulfilled' &&
-  //   (projectItems.value?.length ?? 0) >= 0
+  projectsReady.value = projectResult.status === 'fulfilled'
 
   if (!taskOk) {
     loadError.value = 'Gagal memuat data tugas.'
     void showLoadError(loadError.value)
+  } else if (projectResult.status === 'rejected') {
+    void showLoadError('Gagal memuat data peluang. Kalender hanya menampilkan tugas.')
   }
 }
 
@@ -258,8 +294,8 @@ const exportColumns: Array<{
   label: string
   value: (entry: CalendarEntry) => string | number
 }> = [
-  { label: 'Jenis', value: (e) => (e.kind === 'task' ? 'Tugas' : 'Peluang') },
-  { label: 'ID', value: (e) => e.rawTask?.id ?? e.rawProject?.id ?? '' },
+  { label: 'Jenis', value: (e) => kindOptions.find((option) => option.value === e.kind)?.label ?? '' },
+  { label: 'ID', value: (e) => e.rawTask?.id ?? e.rawProject?.id ?? e.id.replace(/^event-/, '') },
   { label: 'Judul', value: (e) => e.title },
   { label: 'Status / Tahap', value: (e) => e.statusLabel },
   { label: 'Tanggal', value: (e) => formatExportDate(e.date) },
@@ -309,7 +345,7 @@ function downloadFile(content: string, mimeType: string, extension: string) {
     String(new Date().getMonth() + 1).padStart(2, '0'),
     String(new Date().getDate()).padStart(2, '0'),
   ].join('-')
-  const filename = `kalender-${periodFilter.value}-${stamp}.${extension}`
+  const filename = `kalender-${kindFilter.value}-${periodFilter.value}-${stamp}.${extension}`
   const url = URL.createObjectURL(new Blob([content], { type: mimeType }))
   const anchor = document.createElement('a')
   anchor.href = url

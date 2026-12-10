@@ -60,7 +60,7 @@
               <th scope="col">No. Handphone</th>
               <th scope="col">Jabatan</th>
               <th scope="col">Cabang</th>
-              <th scope="col">Devisi</th>
+              <th scope="col">Divisi</th>
               <th scope="col">Tipe Marketing</th>
               <th scope="col" class="text-center">Aksi</th>
             </tr>

@@ -105,6 +105,11 @@ export function canAccessRoute(path: string): boolean {
     return true
   }
 
+  if (/^\/crmadmin\/(?:calendar|kalender)$/i.test(normalized)) {
+    const task = rawMenus.find((item) => /^\/crmadmin\/task\/?$/i.test(item.pathfile || ''))
+    if (Number(task?.HASACCESS ?? task?.akses) === 1) return true
+  }
+
   const menu = findMenuForPath(path)
   // Jika rute ini terikat dengan salah satu item menu dinamis dari backend:
   if (menu) {
@@ -123,4 +128,3 @@ export function canAccessRoute(path: string): boolean {
   // Jika rute internal bawaan template tidak tercatat dalam tabel menu dinamis: tetap izinkan
   return true
 }
-

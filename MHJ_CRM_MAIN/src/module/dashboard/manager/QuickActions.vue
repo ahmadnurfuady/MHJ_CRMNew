@@ -74,6 +74,7 @@ function resolveActionTo(action: ManagerQuickAction) {
     query: {
       from: 'dashboard',
       returnTo: route.fullPath,
+      kind: 'task',
     },
   }
 }
