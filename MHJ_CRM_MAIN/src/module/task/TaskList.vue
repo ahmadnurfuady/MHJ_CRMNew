@@ -1980,8 +1980,13 @@ onBeforeUnmount(() => {
 
 @media (max-width: 575.98px) {
   .task-list-header {
+    position: relative;
     gap: 16px;
     padding: 18px 16px;
+  }
+
+  .task-filter-anchor {
+    position: static;
   }
 
   .task-header-actions {
@@ -2029,10 +2034,9 @@ onBeforeUnmount(() => {
   }
 
   .task-filter-panel {
-    position: fixed;
-    top: auto;
-    right: 12px;
-    left: 12px;
+    position: absolute;
+    right: 16px;
+    left: 16px;
     width: auto;
   }
 

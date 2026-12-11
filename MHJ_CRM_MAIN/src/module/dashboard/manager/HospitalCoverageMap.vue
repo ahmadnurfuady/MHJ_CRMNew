@@ -12,7 +12,7 @@
     :class="{ 'hospital-map--expanded': isExpanded }"
     aria-label="Peta cakupan faskes"
   >
-    <div class="hospital-map__left-panels">
+    <div class="hospital-map__left-panels" :class="{ 'hospital-map__left-panels--obscured': showSearch || showLayers || showFilter }">
     <div class="hospital-map__legend">
       <button
         type="button"
@@ -68,10 +68,9 @@
           <small v-else>Faskes di wilayah ini belum tersedia.</small>
         </div>
         <div class="hospital-map__insight-metric">
-          <span>Average sales cycle <em v-if="showDemoCycle">Demo</em></span>
-          <strong>{{ showDemoCycle ? '2 tahun' : 'Belum ada data' }}</strong>
-          <small v-if="showDemoCycle">Contoh 1 faskes di {{ demoRegion?.city }}, {{ demoRegion?.province }}: 2022 dan 2024. Bukan data transaksi aktual.</small>
-          <small v-else>Riwayat penjualan belum tersedia.</small>
+          <span>Average sales cycle</span>
+          <strong>Belum ada data</strong>
+          <small>Riwayat penjualan belum tersedia.</small>
         </div>
       </div>
     </aside>
@@ -668,12 +667,6 @@ const insightVisited = computed(() => insightPoints.value.filter((point) => {
 const insightCoverage = computed(() => insightPoints.value.length
   ? Math.round(insightVisited.value / insightPoints.value.length * 100)
   : 0)
-// Satu contoh wilayah dengan dua tanggal fiktif; bukan estimasi dari last_purchase_at.
-const demoRegion = computed(() => mapPoints.value.find((point) => point.province?.trim() && point.city?.trim()))
-const showDemoCycle = computed(() => !!demoRegion.value
-  && (!insightProvince.value || insightProvince.value === demoRegion.value.province?.trim())
-  && (!insightCity.value || insightCity.value === demoRegion.value.city?.trim()))
-
 watch(insightProvince, () => { insightCity.value = '' })
 
 const filteredPoints = computed(() => hospitalPoints.value.filter((entry) => {
@@ -1140,6 +1133,10 @@ function startDeferredLoad(): void {
 
 onMounted(() => {
   document.addEventListener('keydown', handleKeydown)
+  if (window.matchMedia('(max-width: 640px)').matches) {
+    legendOpen.value = false
+    insightsOpen.value = false
+  }
   mapLoading.value = true
   if (rootRef.value && 'IntersectionObserver' in window) {
     visibilityObserver = new IntersectionObserver((entries) => {
@@ -1452,12 +1449,14 @@ onBeforeUnmount(() => {
 
 @media (max-width: 640px) {
   .hospital-map--expanded { width: calc(100vw - 24px); height: min(680px, calc(100vh - 48px)); }
-  .hospital-map__left-panels { top: 10px; left: 10px; max-height: calc(100% - 20px); }
+  .hospital-map__left-panels { top: 58px; left: auto; right: 10px; width: min(230px, calc(100% - 20px)); max-height: min(55%, 320px); }
+  .hospital-map__left-panels--obscured { visibility: hidden; pointer-events: none; }
   .hospital-map__legend { padding: 9px 10px; }
+  .hospital-map__insights { flex: 0 1 auto; }
   .hospital-map__top-actions { top: 10px; right: 10px; }
-  .hospital-map__layer-menu { top: 56px; right: 58px; width: min(250px, calc(100% - 68px)); }
-  .hospital-map__search { top: 56px; right: 10px; width: calc(100% - 20px); }
-  .hospital-map__filter { top: 56px; right: 10px; bottom: 10px; width: calc(100% - 20px); }
+  .hospital-map__layer-menu { top: 58px; right: 10px; width: min(250px, calc(100% - 20px)); z-index: 504; }
+  .hospital-map__search { top: 58px; left: 10px; right: 10px; width: auto; }
+  .hospital-map__filter { top: 58px; left: 10px; right: 10px; bottom: 10px; width: auto; }
   .hospital-map__detail { left: 10px; bottom: 10px; width: calc(100% - 66px); }
 }
 

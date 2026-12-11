@@ -43,17 +43,19 @@
       </InputWrapper>
     </div>
     <div class="form-group mb-0">
-      <div class="form-check">
-        <input
-          v-model="rememberPassword"
-          class="checkbox-primary form-check-input"
-          id="remember-password"
-          type="checkbox"
-          @change="handleRememberChange"
-        />
-        <label class="text-muted form-check-label" for="remember-password">Ingat saya</label>
+      <div class="login-options">
+        <div class="form-check">
+          <input
+            v-model="rememberPassword"
+            class="checkbox-primary form-check-input"
+            id="remember-password"
+            type="checkbox"
+            @change="handleRememberChange"
+          />
+          <label class="text-muted form-check-label" for="remember-password">Ingat saya</label>
+        </div>
+        <router-link class="link" :to="routes.Auth.ForgotPassword">Lupa password?</router-link>
       </div>
-      <router-link class="link" :to="routes.Auth.ForgotPassword">Lupa password?</router-link>
       <div class="text-end">
         <button
           class="btn btn-primary btn-block w-100 mt-3"
@@ -215,6 +217,23 @@ async function submit() {
 </script>
 
 <style scoped>
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.login-options .form-check {
+  margin-bottom: 0;
+}
+
+.login-options .link {
+  position: static !important;
+  white-space: nowrap;
+}
+
 .register-link {
   text-decoration: none;
 }

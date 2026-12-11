@@ -616,6 +616,7 @@ export const useContact = defineStore("contact", () => {
      * tanpa filter (BE fallback ke user login).
      */
     subordinateFilter: [] as number[],
+    companyFilter: [] as number[],
     pagination: { page: 1, perPage: 10, total: 0, lastPage: 1 } as Pagination,
   });
   const contactLoading = toRef(contactApi, "loading");
@@ -665,6 +666,7 @@ export const useContact = defineStore("contact", () => {
       hospitalSearch.value = "";
     } else {
       contactApi.subordinateFilter = [];
+      contactApi.companyFilter = [];
       contactApi.search = "";
     }
   }
@@ -677,7 +679,15 @@ export const useContact = defineStore("contact", () => {
     );
 
     // Halaman Kontak tidak lagi memakai sidebar kategori, sehingga semua kontak ditampilkan.
-    if (scope.value === "contact") return contacts;
+    if (scope.value === "contact") {
+      const companyIds = contactApi.companyFilter;
+      return !companyIds.length
+        ? contacts
+        : contacts.filter((contact) =>
+            (contact.companyIds?.length ? contact.companyIds : [contact.companyId ?? ""])
+              .some((id) => companyIds.includes(Number(id))),
+          );
+    }
 
     if (contactState.currentTab.value && contactState.currentTab.value) {
       const value = contactState.currentTab.value;
@@ -1024,6 +1034,18 @@ export const useContact = defineStore("contact", () => {
         return items.filter(isRecord);
       },
     });
+  }
+
+  /** Daftar Faskes untuk filter kontak, dari lookup API yang sama dengan form. */
+  async function fetchFilterCompanies() {
+    const response = await api.get(`${CONTACT_ENDPOINT}/company`);
+    return extractList(response.data, ["companies"]).items
+      .filter(isRecord)
+      .map((raw) => ({
+        value: pickNumber(raw, "value", "company_id", "id", "ID"),
+        label: pickString(raw, "label", "company_name", "name", "Company Name"),
+      }))
+      .filter((option) => option.value > 0 && option.label);
   }
 
   /**
@@ -1886,12 +1908,13 @@ export const useContact = defineStore("contact", () => {
 
     fetchRemoteContacts,
     fetchRemoteContactById,
-    fetchContactCompanies,
+    fetchFilterCompanies,
     fetchContactLookups,
     searchContactProjects,
     fetchContactStatuses,
     fetchContactSources,
     fetchContactStaff,
+    fetchContactCompanies,
     applySubordinateFilter,
     createRemoteContact,
     updateRemoteContact,

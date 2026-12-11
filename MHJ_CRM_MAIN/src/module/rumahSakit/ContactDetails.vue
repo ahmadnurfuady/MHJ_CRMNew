@@ -1518,6 +1518,21 @@ onBeforeUnmount(() => {
     grid-template-columns: minmax(0, 1fr) 44px;
   }
 
+  .hospital-list-header {
+    position: relative;
+  }
+
+  .hospital-filter {
+    position: static;
+  }
+
+  .hospital-filter__dropdown {
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-width: none;
+  }
+
   .add-hospital-header-button {
     grid-column: 1 / -1;
     width: 100%;

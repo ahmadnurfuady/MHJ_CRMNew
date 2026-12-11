@@ -28,7 +28,7 @@
           <SolarIcon name="user-rounded" :size="26" color="var(--app-primary, #18a6e4)" aria-hidden="true" />
         </span>
         <span class="settings-copy">
-          <strong>Profil Saya ({{ roleLabel }})</strong>
+          <strong>Profil Saya ({{ userName }})</strong>
           <small>{{ profileDetail }}</small>
         </span>
         <SolarIcon
@@ -111,14 +111,7 @@ const router = useRouter();
 const authStore = useAuthStore();
 const isSyncing = ref(false);
 
-const roleLabel = computed(() => {
-  const role = authStore.user?.role?.trim();
-  if (!role) return "Pengguna";
-
-  return role
-    .replace(/[_-]+/g, " ")
-    .replace(/\b\w/g, (character) => character.toUpperCase());
-});
+const userName = computed(() => authStore.user?.name?.trim().split(/\s+/)[0] || "Pengguna");
 
 const profileDetail = computed(() => {
   const user = authStore.user;

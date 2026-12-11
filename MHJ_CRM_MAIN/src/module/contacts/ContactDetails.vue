@@ -39,7 +39,7 @@
             <vue-feather type="x" size="15" />
           </button>
         </div>
-        <div v-if="canFilterByStaff" ref="filterRoot" class="contact-filter">
+        <div ref="filterRoot" class="contact-filter">
           <button
             class="contact-filter__trigger"
             type="button"
@@ -56,16 +56,24 @@
               secondary-color="var(--app-primary, #18a6e4)"
               :secondary-opacity="1"
             />
-            <b v-if="appliedUserIds.length">{{ appliedUserIds.length }}</b>
+            <b v-if="appliedUserIds.length || appliedCompanyIds.length">{{ appliedUserIds.length + appliedCompanyIds.length }}</b>
           </button>
           <div v-if="filterOpen" class="contact-filter__dropdown" role="menu">
+            <div class="contact-filter__header">
+              <span>FILTER KONTAK</span>
+              <button type="button" class="contact-filter__reset" @click="resetFilters">Reset</button>
+            </div>
+            <div class="contact-filter__tabs">
+              <button v-if="canFilterByStaff" type="button" :class="{ active: filterTab === 'user' }" @click="filterTab = 'user'; filterSearch = ''">User</button>
+              <button type="button" :class="{ active: filterTab === 'company' }" @click="filterTab = 'company'; filterSearch = ''">Faskes</button>
+            </div>
             <div class="contact-filter__topbar">
               <div class="contact-filter__search" role="search">
                 <input
                   v-model="filterSearch"
                   type="text"
                   class="contact-filter__search-input"
-                  placeholder="Cari user..."
+                  :placeholder="filterTab === 'user' ? 'Cari user...' : 'Cari Faskes...'"
                   autocomplete="off"
                 />
               </div>
@@ -78,32 +86,33 @@
               </button>
             </div>
             <ul class="contact-filter__list" role="listbox" aria-multiselectable="true">
-              <li v-if="filterLoading" class="contact-filter__empty">
-                Memuat daftar staf...
+              <li v-if="filterTab === 'user' ? filterLoading : companyLoading" class="contact-filter__empty">
+                Memuat daftar {{ filterTab === 'user' ? 'staf' : 'Faskes' }}...
               </li>
               <template v-else>
-                <li v-for="user in filteredUsers" :key="user.id">
+                <li v-if="filterTab === 'company' && companyError" class="contact-filter__empty">{{ companyError }}</li>
+                <li v-for="item in filteredOptions" :key="item.id">
                   <label
                     class="contact-filter__card"
-                    :class="{ 'contact-filter__card--active': isSelected(user.id) }"
-                    :title="`${user.name} - ${user.jabatan || '-'} | ${user.cabang || '-'}`"
+                    :class="{ 'contact-filter__card--active': isSelected(item.id) }"
+                    :title="item.meta ? `${item.name} - ${item.meta}` : item.name"
                   >
                     <input
                       type="checkbox"
                       class="contact-filter__checkbox"
-                      :checked="isSelected(user.id)"
-                      :value="user.id"
-                      @change="toggleUser(user.id)"
+                      :checked="isSelected(item.id)"
+                      :value="item.id"
+                      @change="toggleItem(item.id)"
                     />
                     <span class="contact-filter__card-content">
-                      <span class="contact-filter__card-name">{{ user.name }}</span>
-                      <span class="contact-filter__card-meta">
-                        {{ user.jabatan || "-" }} | {{ user.cabang || "-" }}
+                      <span class="contact-filter__card-name">{{ item.name }}</span>
+                      <span v-if="item.meta" class="contact-filter__card-meta">
+                        {{ item.meta }}
                       </span>
                     </span>
                   </label>
                 </li>
-                <li v-if="!filteredUsers.length" class="contact-filter__empty">
+                <li v-if="!filteredOptions.length && !companyError" class="contact-filter__empty">
                   Tidak ditemukan.
                 </li>
               </template>
@@ -119,7 +128,7 @@
               <button
                 type="button"
                 class="btn btn-primary contact-filter__btn"
-                :disabled="filterLoading"
+                :disabled="filterLoading || companyLoading"
                 @click="applyFilter"
               >
                 Terapkan
@@ -420,7 +429,7 @@ interface FilterUser {
   cabang: string;
 }
 
-const { fetchContactStaff, applySubordinateFilter } = contactStore;
+const { fetchContactStaff, fetchFilterCompanies, applySubordinateFilter } = contactStore;
 
 const filterOpen = ref(false);
 const filterSearch = ref("");
@@ -428,6 +437,12 @@ const filterRoot = ref<HTMLElement | null>(null);
 const filterUsers = ref<FilterUser[]>([]);
 const filterLoading = ref(false);
 const filterLoaded = ref(false);
+const filterCompanies = ref<Array<{ value: number; label: string }>>([]);
+const companyLoading = ref(false);
+const companyError = ref("");
+const appliedCompanyIds = ref<number[]>([]);
+const draftCompanyIds = ref<number[]>([]);
+const filterTab = ref<"user" | "company">("company");
 const canFilterByStaff = computed(
   () => new Set(filterUsers.value.map((user) => user.id)).size > 1,
 );
@@ -466,31 +481,43 @@ async function loadFilterUsers() {
   }
 }
 
-const filteredUsers = computed(() => {
+async function loadFilterCompanies() {
+  if (filterCompanies.value.length || companyLoading.value) return;
+  companyLoading.value = true;
+  companyError.value = "";
+  try {
+    filterCompanies.value = await fetchFilterCompanies();
+  } catch {
+    companyError.value = "Gagal memuat Faskes. Buka kembali filter untuk mencoba lagi.";
+  } finally {
+    companyLoading.value = false;
+  }
+}
+
+const filteredOptions = computed(() => {
   const query = filterSearch.value.trim().toLowerCase();
-  if (!query) return filterUsers.value;
-  return filterUsers.value.filter((user) =>
-    [user.name, user.jabatan, user.cabang]
-      .join(" ")
-      .toLowerCase()
-      .includes(query),
-  );
+  const options = filterTab.value === "user"
+    ? filterUsers.value.map((user) => ({ id: user.id, name: user.name, meta: `${user.jabatan || "-"} | ${user.cabang || "-"}` }))
+    : filterCompanies.value.map((company) => ({ id: company.value, name: company.label, meta: "" }));
+  return query ? options.filter((item) => `${item.name} ${item.meta}`.toLowerCase().includes(query)) : options;
 });
 
 const allVisibleSelected = computed(() => {
-  const visible = filteredUsers.value;
+  const visible = filteredOptions.value;
   if (!visible.length) return false;
-  return visible.every((user) => draftUserIds.value.includes(user.id));
+  const ids = filterTab.value === "user" ? draftUserIds.value : draftCompanyIds.value;
+  return visible.every((item) => ids.includes(item.id));
 });
 
 function isSelected(id: number): boolean {
-  return draftUserIds.value.includes(id);
+  return (filterTab.value === "user" ? draftUserIds.value : draftCompanyIds.value).includes(id);
 }
 
-function toggleUser(id: number) {
-  const index = draftUserIds.value.indexOf(id);
-  if (index >= 0) draftUserIds.value.splice(index, 1);
-  else draftUserIds.value.push(id);
+function toggleItem(id: number) {
+  const ids = filterTab.value === "user" ? draftUserIds : draftCompanyIds;
+  const index = ids.value.indexOf(id);
+  if (index >= 0) ids.value.splice(index, 1);
+  else ids.value.push(id);
 }
 
 /**
@@ -498,15 +525,16 @@ function toggleUser(id: number) {
  * Hanya menyentuh ID yang terlihat agar hasil search lama tidak hilang.
  */
 function toggleSelectAllVisible() {
-  const visibleIds = filteredUsers.value.map((user) => user.id);
+  const visibleIds = filteredOptions.value.map((item) => item.id);
+  const ids = filterTab.value === "user" ? draftUserIds : draftCompanyIds;
   if (allVisibleSelected.value) {
-    draftUserIds.value = draftUserIds.value.filter(
+    ids.value = ids.value.filter(
       (id) => !visibleIds.includes(id),
     );
   } else {
-    const next = new Set(draftUserIds.value);
+    const next = new Set(ids.value);
     visibleIds.forEach((id) => next.add(id));
-    draftUserIds.value = [...next];
+    ids.value = [...next];
   }
 }
 
@@ -517,8 +545,10 @@ async function toggleFilter() {
   }
   // Reset draft ke state yang sudah diterapkan agar perubahan belum apply hilang.
   draftUserIds.value = [...appliedUserIds.value];
+  draftCompanyIds.value = [...appliedCompanyIds.value];
+  filterTab.value = canFilterByStaff.value ? "user" : "company";
   filterOpen.value = true;
-  await loadFilterUsers();
+  await Promise.all([loadFilterUsers(), loadFilterCompanies()]);
 }
 
 function cancelFilter() {
@@ -526,14 +556,23 @@ function cancelFilter() {
   filterSearch.value = "";
 }
 
+function resetFilters() {
+  draftUserIds.value = [];
+  draftCompanyIds.value = [];
+  filterSearch.value = "";
+}
+
 async function applyFilter() {
   const ids = [...draftUserIds.value];
+  const userChanged = ids.join(",") !== appliedUserIds.value.join(",");
   appliedUserIds.value = ids;
+  appliedCompanyIds.value = [...draftCompanyIds.value];
+  contactApi.value.companyFilter = [...draftCompanyIds.value];
   filterOpen.value = false;
   filterSearch.value = "";
   currentContactPage.value = 1;
   try {
-    await applySubordinateFilter(ids);
+    if (userChanged) await applySubordinateFilter(ids);
   } catch {
     // runApiAction sudah notify; biarkan state tetap untuk retry.
   }
@@ -818,6 +857,7 @@ function openContactSection(contact: Contact, hash: string) {
 onMounted(() => {
   contactStore.initStore();
   void loadFilterUsers();
+  void loadFilterCompanies();
   // Filter user disimpan di store (contactApi.subordinateFilter). Komponen list
   // ini di-unmount saat user masuk halaman detail kontak, jadi state lokal
   // (appliedUserIds / draftUserIds) harus di-rehydrate dari store ketika
@@ -826,6 +866,8 @@ onMounted(() => {
   const persistedIds = [...contactApi.value.subordinateFilter];
   appliedUserIds.value = persistedIds;
   draftUserIds.value = [...persistedIds];
+  appliedCompanyIds.value = [...contactApi.value.companyFilter];
+  draftCompanyIds.value = [...appliedCompanyIds.value];
   document.addEventListener("click", onClickOutsideFilter);
 });
 
@@ -1859,6 +1901,52 @@ onBeforeUnmount(() => {
   list-style: none;
 }
 
+.contact-filter__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #304250;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.contact-filter__reset {
+  border: 0;
+  background: transparent;
+  color: #e15b64;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.contact-filter__reset:hover { text-decoration: underline; }
+
+.contact-filter__tabs {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.contact-filter__tabs button {
+  flex: 1;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 8px;
+  background: #ffffff;
+  color: #304250;
+  cursor: pointer;
+}
+
+.contact-filter__tabs button.active {
+  border-color: var(--app-primary, #18a6e4);
+  background: rgba(var(--app-primary-rgb, 24, 166, 228), 0.07);
+  color: var(--app-primary, #18a6e4);
+  font-weight: 600;
+}
+
 .contact-filter__topbar {
   display: flex;
   align-items: center;
@@ -2069,6 +2157,31 @@ onBeforeUnmount(() => {
   border-radius: 10px;
   font-size: 0.8125rem;
   font-weight: 600;
+}
+
+@media (max-width: 575.98px) {
+  .contact-list-header {
+    position: relative;
+  }
+
+  .contact-filter {
+    position: static;
+  }
+
+  .contact-filter__dropdown {
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-width: none;
+  }
+
+  .contact-filter__topbar {
+    flex-wrap: wrap;
+  }
+
+  .contact-filter__topbar .contact-filter__search {
+    flex-basis: 100%;
+  }
 }
 
 /* Jaga pagination tetap berada di atas navigation/gesture bar perangkat.
