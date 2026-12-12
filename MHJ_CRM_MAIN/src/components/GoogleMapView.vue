@@ -176,24 +176,11 @@ async function syncClusterMarkers() {
   if (token !== clusterSyncToken) return
 
   clearClusterMarkers()
-  // Satu PinElement per warna, dipakai ulang lewat cloneNode agar pembuatan ribuan marker murah.
-  const pinTemplates = new Map<string, HTMLElement>()
-  const pinFor = (marker: GoogleMapMarker): HTMLElement | undefined => {
-    if (!marker.color) return undefined
-    const key = `${marker.color}|${marker.glyphText ?? ''}`
-    let template = pinTemplates.get(key)
-    if (!template) {
-      template = new PinElement(pinOptionsFor(marker)).element
-      pinTemplates.set(key, template)
-    }
-    return template.cloneNode(true) as HTMLElement
-  }
-
   clusterMarkers = props.markers.map((item, index) => {
     const marker = new AdvancedMarkerElement({
       position: { lat: item.lat, lng: item.lng },
       title: item.title,
-      content: pinFor(item),
+      content: item.color ? new PinElement(pinOptionsFor(item)).element : undefined,
       gmpClickable: true,
     })
     if (item.color) markerColors.set(marker, item.color)
