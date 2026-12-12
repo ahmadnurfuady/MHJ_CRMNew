@@ -196,12 +196,59 @@ async function syncClusterMarkers() {
       content: pinFor(item),
       gmpClickable: true,
     })
+    if (item.color) markerColors.set(marker, item.color)
     marker.addListener('click', () => emit('marker-click', index))
     return marker
   })
 
-  if (!clusterer) clusterer = new MarkerClusterer({ map })
+  if (!clusterer) clusterer = new MarkerClusterer({ map, renderer: { render: renderCluster } })
   clusterer.addMarkers(clusterMarkers)
+}
+
+// Warna tiap marker, dipakai renderer cluster agar warna cluster sama dengan legenda.
+const markerColors = new WeakMap<object, string>()
+const DEFAULT_CLUSTER_COLOR = '#18a6e4'
+
+/**
+ * Cluster berbentuk donat: tiap irisan = proporsi warna marker di dalamnya
+ * (mis. warna urgensi), angka di tengah = jumlah marker.
+ */
+function renderCluster(
+  cluster: { count: number; position: google.maps.LatLng; markers?: unknown[] },
+): google.maps.marker.AdvancedMarkerElement {
+  const tally = new Map<string, number>()
+  ;(cluster.markers ?? []).forEach((m) => {
+    const color = markerColors.get(m as object) ?? DEFAULT_CLUSTER_COLOR
+    tally.set(color, (tally.get(color) ?? 0) + 1)
+  })
+  const total = cluster.count || 1
+  const slices = [...tally.entries()].sort((a, b) => b[1] - a[1])
+  let start = 0
+  const gradient = slices
+    .map(([color, n]) => {
+      const end = start + (n / total) * 360
+      const part = `${color} ${start}deg ${end}deg`
+      start = end
+      return part
+    })
+    .join(', ')
+
+  const size = cluster.count < 10 ? 34 : cluster.count < 100 ? 42 : 50
+  const el = document.createElement('div')
+  el.className = 'google-map-view__cluster'
+  el.style.width = `${size}px`
+  el.style.height = `${size}px`
+  el.style.background = `conic-gradient(${gradient || DEFAULT_CLUSTER_COLOR})`
+  el.title = `${cluster.count} titik`
+  const label = document.createElement('span')
+  label.textContent = String(cluster.count)
+  el.appendChild(label)
+
+  return new google.maps.marker.AdvancedMarkerElement({
+    position: cluster.position,
+    content: el,
+    zIndex: 1000 + cluster.count,
+  })
 }
 
 watch(() => props.markers, () => {
@@ -375,6 +422,31 @@ defineExpose({
   background: #f4f6f8;
   font-size: 12px;
   text-align: center;
+}
+
+:global(.google-map-view__cluster) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+  cursor: pointer;
+}
+
+:global(.google-map-view__cluster span) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 60%;
+  height: 60%;
+  padding: 0 3px;
+  border-radius: 999px;
+  color: #1e293b;
+  background: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .google-map-view__dot {
