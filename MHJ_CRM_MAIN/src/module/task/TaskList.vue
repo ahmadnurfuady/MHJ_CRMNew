@@ -304,16 +304,18 @@
 
               <td data-label="Kontak">
                 <div v-if="taskContactNames(item)" class="task-contacts">
-                  <span class="cell-primary" :title="taskContactNames(item)">
-                    {{ taskContactPrimary(item) }}
-                  </span>
-                  <small
-                    v-if="taskContactPrimaryPhone(item)"
-                    class="task-contacts__phone"
-                    :title="taskContactPrimaryPhone(item)"
-                  >
-                    {{ taskContactPrimaryPhone(item) }}
-                  </small>
+                  <div class="task-contacts__primary">
+                    <span class="cell-primary" :title="taskContactNames(item)">
+                      {{ taskContactPrimary(item) }}
+                    </span>
+                    <small
+                      v-if="taskContactPrimaryPhone(item)"
+                      class="task-contacts__phone"
+                      :title="taskContactPrimaryPhone(item)"
+                    >
+                      {{ taskContactPrimaryPhone(item) }}
+                    </small>
+                  </div>
                   <small
                     v-if="taskContactExtra(item) > 0"
                     class="task-contacts__extra"
@@ -332,7 +334,12 @@
                 <span v-else class="empty-value">Tanpa peluang</span>
               </td>
 
-              <td data-label="Waktu Kunjungan">
+              <td data-label="Barang" class="task-mobile-products">
+                <span v-if="item.products?.length" :class="{ 'empty-value': item.products.length === 1 && item.products[0] === 'Tidak terkait produk' }">{{ item.products.join(', ') }}</span>
+                <span v-else class="empty-value">Tidak terkait produk</span>
+              </td>
+
+              <td data-label="Waktu kunjungan">
                 <div v-if="item.scheduledAt" class="task-schedule">
                   <span>{{ formatDate(item.scheduledAt) }}</span>
                   <small>{{ formatTime(item.scheduledAt) }}</small>
@@ -342,8 +349,8 @@
 
               <td data-label="Owner">
                 <div class="owner-label">
-                  <vue-feather type="user" size="14" />
                   <span>{{ item.owner || 'Belum ditentukan' }}</span>
+                  <small v-if="item.type && item.type !== 'Unknown'" class="owner-label__role">({{ item.type }})</small>
                 </div>
               </td>
 
@@ -1590,6 +1597,10 @@ onBeforeUnmount(() => {
   vertical-align: middle;
 }
 
+.task-table tbody td.task-mobile-products {
+  display: none;
+}
+
 .task-table tbody tr {
   transition: background-color 0.2s ease;
 }
@@ -1753,6 +1764,10 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 
+.owner-label__role {
+  display: none;
+}
+
 .task-notes {
   display: block;
   max-width: 260px;
@@ -1771,6 +1786,12 @@ onBeforeUnmount(() => {
   min-width: 0;
   flex-direction: column;
   gap: 2px;
+}
+
+.task-contacts__primary {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
 }
 
 .task-contacts .cell-primary {
@@ -2128,7 +2149,25 @@ onBeforeUnmount(() => {
     min-width: 0;
     border-bottom: 0;
     padding: 11px 16px;
+    font-family: var(--app-font-family, 'Montserrat', sans-serif);
     text-align: left;
+  }
+
+  .task-table tbody td .task-context-link,
+  .task-table tbody td .cell-primary,
+  .task-table tbody td .project-badge,
+  .task-table tbody td .pipeline-badge,
+  .task-table tbody td.task-mobile-products span:not(.empty-value),
+  .task-table tbody td .task-schedule span,
+  .task-table tbody td .task-notes,
+  .task-table tbody td .owner-label {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .task-table tbody td.task-mobile-products {
+    display: block;
   }
 
   .task-table tbody td::before {
@@ -2136,14 +2175,14 @@ onBeforeUnmount(() => {
     content: attr(data-label);
     margin-bottom: 5px;
     color: #64748b;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.45px;
+    font-size: 12px;
+    font-weight: 400;
     text-align: left;
-    text-transform: uppercase;
+    text-transform: none;
   }
 
   .task-table tbody td:first-child {
+    order: 0;
     grid-column: 1 / -1;
     border-bottom: 1px solid #edf2f7;
     padding: 15px 16px;
@@ -2156,29 +2195,59 @@ onBeforeUnmount(() => {
 
   .task-table tbody td[data-label="Faskes"],
   .task-table tbody td[data-label="Kontak"],
+  .task-table tbody td[data-label="Peluang"],
+  .task-table tbody td[data-label="Barang"],
   .task-table tbody td[data-label="Catatan"],
+  .task-table tbody td[data-label="Owner"],
   .task-table tbody td[data-label="Aksi"] {
     grid-column: 1 / -1;
   }
 
   .task-table tbody td[data-label="Faskes"] {
+    order: 1;
     padding-top: 13px;
     padding-bottom: 8px;
   }
 
   .task-table tbody td[data-label="Kontak"] {
+    order: 2;
     border-top: 1px solid #f1f5f9;
   }
 
+  .task-table tbody td[data-label="Peluang"] {
+    order: 3;
+  }
+
+  .task-table tbody td[data-label="Barang"] {
+    order: 4;
+    overflow-wrap: anywhere;
+  }
+
+  .task-table tbody td[data-label="Pipeline"] {
+    order: 5;
+  }
+
+  .task-table tbody td[data-label="Waktu kunjungan"] {
+    order: 6;
+  }
+
+  .task-table tbody td[data-label="Catatan"] {
+    order: 7;
+  }
+
+  .task-table tbody td[data-label="Owner"] {
+    order: 8;
+  }
+
   .task-table tbody td[data-label="Peluang"],
-  .task-table tbody td[data-label="Jadwal"],
+  .task-table tbody td[data-label="Barang"],
+  .task-table tbody td[data-label="Waktu kunjungan"],
   .task-table tbody td[data-label="Owner"],
   .task-table tbody td[data-label="Pipeline"] {
     border-top: 1px solid #f1f5f9;
   }
 
-  .task-table tbody td[data-label="Peluang"],
-  .task-table tbody td[data-label="Owner"] {
+  .task-table tbody td[data-label="Pipeline"] {
     border-right: 1px solid #f1f5f9;
   }
 
@@ -2187,6 +2256,7 @@ onBeforeUnmount(() => {
   }
 
   .task-table tbody td[data-label="Aksi"] {
+    order: 9;
     border-top: 1px solid #e2e8f0;
     padding: 12px 16px;
     background: #f8fafc;
@@ -2203,8 +2273,16 @@ onBeforeUnmount(() => {
     text-align: left;
   }
 
+  .task-icon,
+  .task-detail-indicator,
+  .task-identity__text span,
+  .task-table tbody td[data-label="Catatan"] .task-products {
+    display: none;
+  }
+
   .task-identity__text strong {
-    font-size: 14px;
+    font-size: 16px;
+    font-weight: 700;
     white-space: normal;
   }
 
@@ -2216,6 +2294,32 @@ onBeforeUnmount(() => {
   .task-context-link {
     margin-left: 0;
     text-align: left;
+  }
+
+  .task-contacts__primary {
+    align-items: center;
+    flex-direction: row;
+    column-gap: 8px;
+  }
+
+  .task-contacts__primary .cell-primary {
+    min-width: 0;
+  }
+
+  .task-contacts__phone {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .task-contacts__phone::before {
+    width: 1px;
+    height: 13px;
+    margin-right: 8px;
+    background: #94a3b8;
+    content: '';
   }
 
   .task-context small,
@@ -2237,6 +2341,19 @@ onBeforeUnmount(() => {
   .pipeline-change small {
     overflow-wrap: anywhere;
     white-space: normal;
+  }
+
+  .owner-label {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .owner-label__role {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
   }
 
   .project-badge,

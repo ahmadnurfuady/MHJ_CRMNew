@@ -32,7 +32,7 @@ const managerDashboardData: ManagerDashboardData = {
     },
     {
       id: 'kalender-tugas',
-      label: 'Kalender Tugas',
+      label: 'Kalender',
       icon: 'calendar',
       to: '/crmAdmin/calendar',
     },

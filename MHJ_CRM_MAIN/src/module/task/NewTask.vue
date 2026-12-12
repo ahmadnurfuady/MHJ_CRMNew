@@ -258,6 +258,15 @@
                       :form-submitted="formSubmitted"
                       :removable-tags="true"
                     />
+                    <button
+                      v-if="canAddContact"
+                      class="btn btn-link btn-sm mt-1 mhj-form-add-button"
+                      type="button"
+                      :disabled="!form.hospital.selected"
+                      @click="openContactModal"
+                    >
+                      <MhjIcon name="action_add" :size="14" />Tambah Kontak Baru
+                    </button>
                   </div>
 
                   <div class="col-12">
@@ -704,6 +713,10 @@
         </form>
       </div>
     </div>
+    <AddContactModal
+      v-if="canAddContact && contactStore.contactState.openAddContactModal"
+      @saved="selectCreatedContact"
+    />
   </div>
 
   <Teleport to="body">
@@ -770,6 +783,9 @@ import { initSelectField } from "@/core/data/common";
 import type { DealOption } from "@/core/data/projectDeal";
 import { projectTab } from "@/core/data/project";
 import { useTask } from "@/store/task";
+import { useContact } from "@/store/contact";
+import { useContactPermissions } from "@/module/contacts/contactPermission";
+import type { Contact } from "@/types/contacts";
 import {
   geolocationErrorMessage,
   getCurrentPosition,
@@ -810,7 +826,12 @@ const emit = defineEmits<{
 const Select = defineAsyncComponent(
   () => import("@/components/shared/formElements/Select.vue"),
 );
+const AddContactModal = defineAsyncComponent(
+  () => import("@/module/contacts/AddContactModal.vue"),
+);
 const taskStore = useTask();
+const contactStore = useContact();
+const { canAddContact } = useContactPermissions();
 const route = useRoute();
 const router = useRouter();
 const taskType = computed(() => props.taskType);
@@ -1130,17 +1151,44 @@ const showContextFields = computed(
   () => !form.hasProject || Boolean(selectedProject.value),
 );
 const availableContacts = computed(() => {
-  if (!form.hasProject) return contactOptions.value;
+  if (!form.hasProject) {
+    return [...contactOptions.value, ...createdContacts.value].filter(
+      (contact, index, options) =>
+        options.findIndex((item) => String(item.value) === String(contact.value)) === index,
+    );
+  }
 
   const projectContacts = selectedProject.value?.contacts ?? [];
   const seen = new Set<string>();
-  return [...projectContacts, ...contactOptions.value].filter((contact) => {
+  return [...projectContacts, ...contactOptions.value, ...createdContacts.value].filter((contact) => {
     const key = String(contact.value);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
   });
 });
+const createdContacts = ref<DealOption[]>([]);
+
+function openContactModal() {
+  const company = form.hospital.selected as DealOption | null;
+  if (!company) return;
+  contactStore.openContactModalForCompany({
+    id: Number(company.value),
+    name: company.label,
+  });
+}
+
+async function selectCreatedContact(created: Contact) {
+  const id = created.remoteId ?? created.id;
+  const option: DealOption = {
+    value: id,
+    label: [created.firstName, created.lastName].filter(Boolean).join(" "),
+  };
+  createdContacts.value = [...createdContacts.value, option];
+  form.contact = multiSelectField([...selectedContacts.value, option]);
+  const companyId = Number((form.hospital.selected as DealOption | null)?.value);
+  await taskStore.fetchTaskContacts(Number.isFinite(companyId) ? companyId : null);
+}
 // Divisi tugas = satu divisi (sama dengan form peluang); tetap array agar
 // payload `divisions` & filter produk per divisi tidak berubah.
 const selectedDivisions = computed<DealOption[]>(() => {
@@ -2205,6 +2253,7 @@ async function submitTask() {
 
 function resetForm() {
   stopCamera();
+  createdContacts.value = [];
   closeFullPhotoPreview();
   projectConfirmationRequestId += 1;
   confirmedProject.value = null;
