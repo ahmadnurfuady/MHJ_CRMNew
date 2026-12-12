@@ -49,19 +49,20 @@
               type="button"
               class="task-filter-trigger"
               :class="{ 'task-filter-trigger--active': hasActiveFilter, 'task-filter-trigger--open': showFilterPanel }"
+              aria-label="Filter tugas"
+              title="Filter tugas"
               :aria-expanded="showFilterPanel"
               aria-haspopup="dialog"
               @click="toggleFilterPanel"
             >
               <SolarIcon
                 name="filter"
-                :size="18"
-                color="currentColor"
-                secondary-color="currentColor"
+                :size="22"
+                color="var(--app-primary, #18a6e4)"
+                secondary-color="var(--app-primary, #18a6e4)"
                 :secondary-opacity="1"
                 aria-hidden="true"
               />
-              <span>Filter</span>
               <b v-if="activeFilterCount" class="task-filter-trigger__count">{{ activeFilterCount }}</b>
             </button>
 
@@ -1175,18 +1176,17 @@ onBeforeUnmount(() => {
 }
 
 .task-filter-trigger {
+  position: relative;
   display: inline-flex;
+  width: 44px;
   height: 44px;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
   border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 0 14px;
-  color: #475569;
+  border-radius: 12px;
+  padding: 0;
   background: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
+  cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -1206,6 +1206,9 @@ onBeforeUnmount(() => {
 }
 
 .task-filter-trigger__count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
   display: inline-grid;
   place-items: center;
   min-width: 20px;
@@ -2035,13 +2038,12 @@ onBeforeUnmount(() => {
   }
 
   .task-search-group {
-    flex-direction: column;
+    flex-direction: row;
     gap: 8px;
   }
 
   .task-filter-trigger {
-    width: 100%;
-    justify-content: center;
+    width: 44px;
   }
 
   .task-filter-panel {
