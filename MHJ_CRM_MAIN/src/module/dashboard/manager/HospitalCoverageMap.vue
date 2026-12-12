@@ -380,9 +380,9 @@
       <div class="detail-badges">
         <span v-if="selectedHospital?.financeStatus" class="grade">{{ selectedHospital.financeStatus }}</span>
         <div class="detail-badges__status">
-          <span :class="`urgency urgency--${getStatus(selectedPoint, selectedHospital).id}`">
-            <i class="urgency-dot" :style="{ backgroundColor: getStatus(selectedPoint, selectedHospital).color }"></i>
-            {{ getStatus(selectedPoint, selectedHospital).label }}
+          <span :class="`urgency urgency--${getStatus(selectedPoint).id}`">
+            <i class="urgency-dot" :style="{ backgroundColor: getStatus(selectedPoint).color }"></i>
+            {{ getStatus(selectedPoint).label }}
           </span>
           <span class="distance" role="status">
             <template v-if="distanceToSelected">Jarak: {{ distanceToSelected }}</template>
@@ -600,9 +600,9 @@ function divisionDate(dates: Record<string, string> | undefined): string {
     keys.includes(key.trim().toLocaleLowerCase('id-ID')) && date > latest ? date : latest, '')
 }
 
-function getUrgency(point: HospitalMapPoint | null, hospital: Hospital | null): UrgencyOption {
+function getUrgency(point: HospitalMapPoint | null): UrgencyOption {
   const lastVisitAt = !divisionFilter.value.length
-    ? pointLastVisit(point) || hospital?.lastVisitAt
+    ? pointLastVisit(point)
     : divisionDate(point?.division_visits)
   if (!lastVisitAt) return urgencyOptions[3]!
   const parsedDate = new Date(lastVisitAt.replace(' ', 'T'))
@@ -613,8 +613,8 @@ function getUrgency(point: HospitalMapPoint | null, hospital: Hospital | null): 
   return urgencyOptions[2]!
 }
 
-function getStatus(point: HospitalMapPoint | null, hospital: Hospital | null): UrgencyOption {
-  if (props.mode === 'visit') return getUrgency(point, hospital)
+function getStatus(point: HospitalMapPoint | null): UrgencyOption {
+  if (props.mode === 'visit') return getUrgency(point)
   const raw = !divisionFilter.value.length ? point?.last_purchase_at : divisionDate(point?.division_sales)
   if (!raw) return salesOptions[3]!
   const date = new Date(raw.replace(' ', 'T'))
@@ -639,7 +639,7 @@ const hospitalPoints = computed(() => mapPoints.value
       hospital,
       lat: coord.lat,
       lng: coord.lng,
-      urgency: getStatus(point, hospital),
+      urgency: getStatus(point),
     }
   })
   .filter((entry): entry is {

@@ -117,7 +117,7 @@
               <span>pilih tahap untuk melihat daftar</span>
             </div>
 
-            <div class="stage-controls">
+            <div class="stage-controls" :class="{ 'stage-controls--sales-area': isSalesArea }">
               <div class="project-search" role="search">
                 <label class="visually-hidden" for="project-search-input"
                   >Cari peluang</label
@@ -155,6 +155,7 @@
               </div>
 
               <select
+                v-if="!isSalesArea"
                 v-model="ownerFilter"
                 class="owner-filter"
                 aria-label="Filter pemilik peluang"
@@ -292,12 +293,17 @@ import { PROJECT_STAGE_COLORS, projectTab } from "@/core/data/project";
 import { routes } from "@/router/routes";
 import { fetchWonMissingRequirements } from "@/services/projectOrderService";
 import { useProjectStore } from "@/store/project";
+import { useAuthStore } from "@/store/auth";
+import { userService } from "@/services/userService";
 import { useProjectPermissions } from "@/module/project/projectPermission";
 import type { Projects } from "@/types/project";
+import type { UserCrmItem } from "@/types/user";
 
 const route = useRoute();
 const router = useRouter();
 const projectStore = useProjectStore();
+const { user } = storeToRefs(useAuthStore());
+const isSalesArea = ref(false);
 const { canAddProject } = useProjectPermissions();
 const {
   loading: projectLoading,
@@ -315,6 +321,21 @@ const reminderSessionKey = "project-list-win-customer-reminder-muted";
 const viewMode = ref<"board" | "list">("list");
 
 onMounted(async () => {
+  if (user.value?.id) {
+    try {
+      const [account, jabatanOptions] = await Promise.all([
+        userService.fetchUserById(Number(user.value.id)),
+        userService.getMasterJabatan(),
+      ]);
+      const jabatanId = account?.idjabatan ?? (user.value as UserCrmItem).idjabatan;
+      isSalesArea.value = jabatanOptions.some(
+        (option) => option.value === String(jabatanId) &&
+          option.label.trim().toLowerCase().replace(/[\s_-]+/g, "") === "salesarea",
+      );
+    } catch (error) {
+      console.warn("Gagal memeriksa jabatan pengguna:", error);
+    }
+  }
   const showAutomaticPopup = sessionStorage.getItem(reminderSessionKey) !== "1";
   // Pengecekan peluang win dilakukan DIAM-DIAM (tanpa modal loading blocking).
   // Modal loading sebelumnya muncul lalu langsung tertutup saat tidak ada peluang
@@ -2368,6 +2389,21 @@ function selectStage(value: string) {
   .stage-controls .project-search {
     grid-column: 1 / -1;
     width: 100%;
+  }
+
+  .stage-controls--sales-area {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+
+  .stage-controls--sales-area .project-search {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+  }
+
+  .stage-controls--sales-area .view-switcher {
+    flex: 0 0 auto;
   }
 
   .project-list-toolbar,

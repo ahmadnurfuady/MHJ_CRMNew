@@ -100,23 +100,20 @@
                   search-placeholder="Cari divisi..."
                   control-id="task-filter-divisi"
                 />
-                <TaskSearchableSelect
-                  v-model="draftCabangFilter"
-                  :options="filterOptions.cabang"
-                  label="Cabang"
-                  placeholder="Semua Cabang"
-                  search-placeholder="Cari cabang..."
-                  control-id="task-filter-cabang"
-                />
+                <div class="task-date-filter">
+                  <label for="task-filter-date">Tanggal</label>
+                  <input id="task-filter-date" v-model="draftDateFilter" type="date" :min="todayDate" @change="validateDraftDate" />
+                </div>
                 <TaskSearchableSelect
                   v-model="draftFaskesFilter"
-                  :options="visibleFaskesOptions"
+                  :options="filterOptions.faskes"
                   label="Faskes"
                   placeholder="Semua Faskes"
                   search-placeholder="Cari faskes..."
                   control-id="task-filter-faskes"
                 />
                 <TaskSearchableSelect
+                  v-if="!isSalesArea"
                   v-model="draftOwnerFilter"
                   :options="filterOptions.owner"
                   label="Owner"
@@ -484,6 +481,8 @@ import { projectStageColor } from '@/core/data/project'
 import { useHospitalStore } from '@/store/hospital'
 import { useProjectStore } from '@/store/project'
 import { useTask } from '@/store/task'
+import { useAuthStore } from '@/store/auth'
+import { userService } from '@/services/userService'
 import { routes } from '@/router/routes'
 import TaskCalendarView from '@/module/task/TaskCalendarView.vue'
 import TaskSearchableSelect from '@/module/task/TaskSearchableSelect.vue'
@@ -491,11 +490,14 @@ import { parseLocalDate } from '@/module/task/taskCalendar'
 import type { TaskDetails } from '@/types/tasks'
 import { useTaskPermissions } from '@/module/task/taskPermission'
 import { useTaskFormTarget } from '@/module/task/useTaskFormTarget'
+import type { UserCrmItem } from '@/types/user'
 
 type PeriodFilter = 'all' | 'daily' | 'weekly' | 'monthly' | 'yearly'
 type ExportFormat = 'csv' | 'excel'
 
 const store = useTask()
+const { user } = storeToRefs(useAuthStore())
+const isSalesArea = ref(false)
 const hospitalStore = useHospitalStore()
 const projectStore = useProjectStore()
 const router = useRouter()
@@ -514,26 +516,34 @@ const periodOptions: Array<{ value: PeriodFilter; label: string }> = [
 ]
 const activeView = ref<'list' | 'calendar'>(route.query.view === 'calendar' ? 'calendar' : 'list')
 
-// Filter dropdown: null = "Semua" untuk semua field (divisi/cabang pakai
-// string KodeDevisi/KodeCabang, faskes/owner pakai id numerik dari master data).
+// Filter dropdown: null = "Semua" untuk divisi, faskes, dan owner.
 const divisiFilter = ref<string | null>(null)
-const cabangFilter = ref<string | null>(null)
+const dateFilter = ref('')
 const faskesFilter = ref<number | null>(null)
 const ownerFilter = ref<number | null>(null)
 const draftDivisiFilter = ref<string | null>(null)
-const draftCabangFilter = ref<string | null>(null)
+const draftDateFilter = ref('')
 const draftFaskesFilter = ref<number | null>(null)
 const draftOwnerFilter = ref<number | null>(null)
 const filterOptions = computed(() => store.lookups.filters)
+function formatLocalDate(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+const todayDate = ref(formatLocalDate(new Date()))
+function validateDraftDate() {
+  todayDate.value = formatLocalDate(new Date())
+  if (draftDateFilter.value && draftDateFilter.value < todayDate.value) draftDateFilter.value = ''
+}
 
-// Popover filter: button di samping search membuka panel 4 dropdown pencarian.
+// Popover filter di samping pencarian.
 const showFilterPanel = ref(false)
 const filterPanelRoot = ref<HTMLElement | null>(null)
 
 function toggleFilterPanel() {
   if (showFilterPanel.value) return closeFilterPanel()
   draftDivisiFilter.value = divisiFilter.value
-  draftCabangFilter.value = cabangFilter.value
+  todayDate.value = formatLocalDate(new Date())
+  draftDateFilter.value = dateFilter.value >= todayDate.value ? dateFilter.value : ''
   draftFaskesFilter.value = faskesFilter.value
   draftOwnerFilter.value = ownerFilter.value
   showFilterPanel.value = true
@@ -545,9 +555,10 @@ function closeFilterPanel() {
 
 function applyFilters() {
   divisiFilter.value = draftDivisiFilter.value
-  cabangFilter.value = draftCabangFilter.value
+  validateDraftDate()
+  dateFilter.value = draftDateFilter.value
   faskesFilter.value = draftFaskesFilter.value
-  ownerFilter.value = draftOwnerFilter.value
+  ownerFilter.value = isSalesArea.value ? null : draftOwnerFilter.value
   showFilterPanel.value = false
 }
 
@@ -563,37 +574,21 @@ function handleFilterEscape(event: KeyboardEvent) {
   if (event.key === 'Escape' && showFilterPanel.value) closeFilterPanel()
 }
 
-// Faskes dipersempit sesuai cabang terpilih (cascade di FE pakai field
-// kode_cabang yang sudah dibawa /api/tasks/filters per baris faskes).
-const visibleFaskesOptions = computed(() => {
-  const kode = draftCabangFilter.value
-  if (!kode) return filterOptions.value.faskes
-  return filterOptions.value.faskes.filter((opt) => opt.kodeCabang === kode)
-})
 
 const activeFilterCount = computed(() => [
   Boolean(divisiFilter.value),
-  Boolean(cabangFilter.value),
+  Boolean(dateFilter.value),
   Boolean(faskesFilter.value),
   Boolean(ownerFilter.value),
 ].filter(Boolean).length)
 
-// Peta id faskes -> kode cabang untuk memfilter tugas per cabang berdasarkan
-// hospitalId di baris tugas (SP list tugas tidak membawa KodeCabang).
-const hospitalCabangMap = computed(() => {
-  const map = new Map<number, string>()
-  filterOptions.value.faskes.forEach((opt) => {
-    if (opt.kodeCabang) map.set(opt.value, opt.kodeCabang)
-  })
-  return map
-})
 
 const hasActiveFilter = computed(() => activeFilterCount.value > 0)
-const hasDraftFilter = computed(() => Boolean(draftDivisiFilter.value || draftCabangFilter.value || draftFaskesFilter.value || draftOwnerFilter.value))
+const hasDraftFilter = computed(() => Boolean(draftDivisiFilter.value || draftDateFilter.value || draftFaskesFilter.value || draftOwnerFilter.value))
 
 function resetFilters() {
   draftDivisiFilter.value = null
-  draftCabangFilter.value = null
+  draftDateFilter.value = ''
   draftFaskesFilter.value = null
   draftOwnerFilter.value = null
 }
@@ -615,16 +610,6 @@ const selectedDivisiNames = computed<string[]>(() => {
   return [...new Set(names.map(normalizeDivisionText).filter(Boolean))]
 })
 
-// Jika cabang berubah, batalkan pilihan faskes bila tidak lagi masuk cabang itu.
-watch(draftCabangFilter, (kode) => {
-  if (!kode || !draftFaskesFilter.value) return
-  const selectedFaskes = filterOptions.value.faskes.find(
-    (opt) => opt.value === draftFaskesFilter.value,
-  )
-  if (selectedFaskes && selectedFaskes.kodeCabang !== kode) {
-    draftFaskesFilter.value = null
-  }
-})
 const TASKS_PER_PAGE = 10
 const currentTaskPage = ref(1)
 const taskTableColumns = [
@@ -736,15 +721,18 @@ const filteredTasks = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
   const range = activePeriodRange(periodFilter.value)
   const divisiNames = selectedDivisiNames.value
-  const cabang = cabangFilter.value
+  const selectedDate = dateFilter.value
   const faskesId = faskesFilter.value
   const ownerId = ownerFilter.value
-  const cabangMap = hospitalCabangMap.value
 
   return taskRows.value.filter((item) => {
     if (range) {
       const taskDate = parseDate(item.scheduledAt || item.dueDate || item.createdAt || '')
       if (!taskDate || taskDate < range.start || taskDate >= range.end) return false
+    }
+    if (selectedDate) {
+      const taskDate = parseDate(item.scheduledAt || item.dueDate || item.createdAt || '')
+      if (!taskDate || formatLocalDate(taskDate) !== selectedDate) return false
     }
 
     if (divisiNames.length) {
@@ -757,10 +745,6 @@ const filteredTasks = computed(() => {
 
     if (faskesId && item.hospitalId !== faskesId) return false
 
-    if (cabang) {
-      const hospitalId = item.hospitalId ?? 0
-      if (!hospitalId || cabangMap.get(hospitalId) !== cabang) return false
-    }
 
     if (ownerId && item.assignedId !== ownerId) return false
 
@@ -783,7 +767,7 @@ const filteredTasks = computed(() => {
 })
 
 watch(
-  [searchQuery, periodFilter, divisiFilter, cabangFilter, faskesFilter, ownerFilter],
+  [searchQuery, periodFilter, divisiFilter, dateFilter, faskesFilter, ownerFilter],
   () => {
     currentTaskPage.value = 1
   },
@@ -1085,8 +1069,31 @@ function changePage(page: number) {
 // 1 endpoint (GET /tasks); id faskes/kontak untuk navigasi klik baris diambil
 // langsung dari response index (company_id/contact_id dari sp_view_listtask).
 
+async function checkSalesArea() {
+  if (user.value?.id) {
+    try {
+      const [account, jabatanOptions] = await Promise.all([
+        userService.fetchUserById(Number(user.value.id)),
+        userService.getMasterJabatan(),
+      ])
+      const jabatanId = account?.idjabatan ?? (user.value as UserCrmItem).idjabatan
+      isSalesArea.value = jabatanOptions.some(
+        (option) => option.value === String(jabatanId) &&
+          option.label.trim().toLowerCase().replace(/[\s_-]+/g, '') === 'salesarea',
+      )
+      if (isSalesArea.value) {
+        ownerFilter.value = null
+        draftOwnerFilter.value = null
+      }
+    } catch (error) {
+      console.warn('Gagal memeriksa jabatan pengguna:', error)
+    }
+  }
+}
+
 onMounted(() => {
-  // Opsi filter divisi/faskes/cabang/owner dipanggil sekali per kunjungan.
+  void checkSalesArea()
+  // Opsi filter divisi/faskes/owner dipanggil sekali per kunjungan.
   // Error diam-diam: filter tetap bisa dipakai lewat pencarian teks.
   store.fetchTaskFilters().catch(() => undefined)
   document.addEventListener('mousedown', handleFilterOutsideClick)
@@ -1275,6 +1282,10 @@ onBeforeUnmount(() => {
   gap: 14px;
   padding: 16px;
 }
+
+.task-date-filter { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.task-date-filter label { color: #334155; font-size: 12px; font-weight: 600; }
+.task-date-filter input { width: 100%; min-height: 38px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 10px; color: #334155; background: #fff; }
 
 .task-filter-panel__foot {
   display: flex;
