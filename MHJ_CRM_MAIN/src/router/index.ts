@@ -143,7 +143,7 @@ const router = createRouter({
         {
           path: '/crmAdmin/Report',
           name: 'CrmReport',
-          component: () => import('@/pages/reports/SalesReport.vue'),
+          component: () => import('@/pages/InDevelopment.vue'),
           alias: ['/crmAdmin/report', '/reports/sales'],
           meta: {
             mainTitle: 'Report',
@@ -574,7 +574,7 @@ const router = createRouter({
         {
           path: routes.Reports.Product,
           name: 'products',
-          component: () => import('@/pages/reports/ProductReport.vue'),
+          component: () => import('@/pages/InDevelopment.vue'),
           meta: {
             mainTitle: 'Products',
             title: 'Products | Riho - Premium Vue Admin Template',
@@ -584,7 +584,7 @@ const router = createRouter({
         {
           path: routes.Reports.Sales,
           name: 'sales',
-          component: () => import('@/pages/reports/SalesReport.vue'),
+          component: () => import('@/pages/InDevelopment.vue'),
           meta: {
             mainTitle: 'Sales',
             title: 'Sales | Riho - Premium Vue Admin Template',
@@ -594,7 +594,7 @@ const router = createRouter({
         {
           path: routes.Reports.SalesReturn,
           name: 'sales-return',
-          component: () => import('@/pages/reports/SalesReturnReport.vue'),
+          component: () => import('@/pages/InDevelopment.vue'),
           meta: {
             mainTitle: 'Sales Return',
             title: 'Sales Return | Riho - Premium Vue Admin Template',
@@ -604,7 +604,7 @@ const router = createRouter({
         {
           path: routes.Reports.CustomerOrder,
           name: 'customer-order',
-          component: () => import('@/pages/reports/CustomerOrderReport.vue'),
+          component: () => import('@/pages/InDevelopment.vue'),
           meta: {
             mainTitle: 'Customer Order',
             title: 'Customer Order | Riho - Premium Vue Admin Template',
