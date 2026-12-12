@@ -170,6 +170,37 @@
                 </option>
               </select>
 
+              <div ref="dateFilterRoot" class="project-date-filter">
+                <button class="project-date-filter__trigger" type="button" aria-label="Filter tanggal funnel created" title="Filter peluang" :aria-expanded="dateFilterOpen" aria-haspopup="true" @click="toggleDateFilter">
+                  <SolarIcon name="filter" :size="22" color="var(--app-primary, #18a6e4)" secondary-color="var(--app-primary, #18a6e4)" :secondary-opacity="1" />
+                  <b v-if="activeDateFilterCount">{{ activeDateFilterCount }}</b>
+                </button>
+                <aside v-if="dateFilterOpen" class="project-date-filter__dropdown" aria-label="Filter peluang">
+                  <header class="project-date-filter__header">
+                    <div><small>FILTER PELUANG</small><strong>Daftar Peluang</strong></div>
+                    <button type="button" class="project-date-filter__reset" @click="resetDateFilter">Reset</button>
+                    <button type="button" class="project-date-filter__close" aria-label="Tutup filter" @click="closeDateFilter">
+                      <SolarIcon name="close" :size="20" color="currentColor" secondary-color="currentColor" />
+                    </button>
+                  </header>
+                  <div class="project-date-filter__body">
+                    <label for="project-filter-month">Bulan Funnel Created</label>
+                    <select id="project-filter-month" v-model="draftMonthFilter" class="project-date-filter__select">
+                      <option value="all">Semua Bulan</option>
+                      <option v-for="(month, index) in monthNames" :key="month" :value="String(index + 1)">{{ month }}</option>
+                    </select>
+                    <label for="project-filter-year">Tahun Funnel Created</label>
+                    <select id="project-filter-year" v-model="draftYearFilter" class="project-date-filter__select">
+                      <option value="all">Semua Tahun</option>
+                      <option v-for="year in yearOptions" :key="year" :value="String(year)">{{ year }}</option>
+                    </select>
+                  </div>
+                  <footer class="project-date-filter__footer">
+                    <button type="button" class="project-date-filter__apply" @click="applyDateFilter">Terapkan Filter</button>
+                  </footer>
+                </aside>
+              </div>
+
               <div
                 class="view-switcher"
                 role="group"
@@ -284,6 +315,7 @@ import {
   defineAsyncComponent,
   nextTick,
   onMounted,
+  onUnmounted,
   watch,
 } from "vue";
 import { storeToRefs } from "pinia";
@@ -313,6 +345,43 @@ const {
 } = storeToRefs(projectStore);
 const searchQuery = ref("");
 const ownerFilter = ref("all");
+const monthFilter = ref("all");
+const yearFilter = ref("all");
+const draftMonthFilter = ref("all");
+const draftYearFilter = ref("all");
+const dateFilterOpen = ref(false);
+const dateFilterRoot = ref<HTMLElement | null>(null);
+const activeDateFilterCount = computed(() => Number(monthFilter.value !== "all") + Number(yearFilter.value !== "all"));
+function closeDateFilter() {
+  dateFilterOpen.value = false;
+  draftMonthFilter.value = monthFilter.value;
+  draftYearFilter.value = yearFilter.value;
+}
+function toggleDateFilter() {
+  if (dateFilterOpen.value) closeDateFilter();
+  else {
+    draftMonthFilter.value = monthFilter.value;
+    draftYearFilter.value = yearFilter.value;
+    dateFilterOpen.value = true;
+  }
+}
+function resetDateFilter() {
+  draftMonthFilter.value = "all";
+  draftYearFilter.value = "all";
+}
+function applyDateFilter() {
+  monthFilter.value = draftMonthFilter.value;
+  yearFilter.value = draftYearFilter.value;
+  dateFilterOpen.value = false;
+}
+function onDateFilterOutside(event: MouseEvent) {
+  if (dateFilterOpen.value && !dateFilterRoot.value?.contains(event.target as Node)) closeDateFilter();
+}
+onMounted(() => document.addEventListener("click", onDateFilterOutside));
+onUnmounted(() => document.removeEventListener("click", onDateFilterOutside));
+const monthNames = Array.from({ length: 12 }, (_, index) =>
+  new Intl.DateTimeFormat("id-ID", { month: "long" }).format(new Date(2024, index, 1)),
+);
 const stagePanel = ref<HTMLElement | null>(null);
 const missingCustomerProjects = ref<Projects[]>([]);
 const wonMissingRequirements = ref<Record<number, string[]>>({});
@@ -362,6 +431,8 @@ async function openWonStage(): Promise<void> {
   activeTab.value = "closed_won";
   searchQuery.value = "";
   ownerFilter.value = "all";
+  monthFilter.value = "all";
+  yearFilter.value = "all";
   await nextTick();
   stagePanel.value?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -517,6 +588,22 @@ watch(
 );
 
 const summaryProjects = computed(() => summaryItems.value);
+function createdMonthYear(project: Projects): { month: number; year: number } | null {
+  const value = project.createdAt;
+  if (!value) return null;
+  const iso = /^(\d{4})-(\d{2})-\d{2}/.exec(value);
+  if (iso) return { month: Number(iso[2]), year: Number(iso[1]) };
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? null
+    : { month: date.getMonth() + 1, year: date.getFullYear() };
+}
+
+const yearOptions = computed(() =>
+  [...new Set([...summaryProjects.value, ...ownerResults.value, ...searchResults.value]
+    .map((project) => createdMonthYear(project)?.year)
+    .filter((year): year is number => year !== undefined))].sort((a, b) => b - a),
+);
 const expiringProjects = computed(() => summaryProjects.value.filter((project) =>
   !['closed_won', 'closed_lost', 'closed_cancel'].includes(project.status) &&
   Number.isFinite(Number(project.stalledDays)) &&
@@ -635,13 +722,16 @@ const activeStageLabel = computed(() =>
         ?.title || "Tahap peluang",
 );
 
-// Filter stage & owner di FE. Kata kunci pencarian TIDAK difilter di FE —
+// Filter stage, owner, dan tanggal dibuat di FE. Kata kunci pencarian TIDAK difilter di FE —
 // pencarian sepenuhnya dilakukan BE (sp_view_listproject_v2).
 function applyFilters(source: Projects[]): Projects[] {
   return source.filter((project) => {
     const matchesStage =
       activeTab.value === "all" || project.status === activeTab.value;
-    return matchesStage && matchesOwner(project);
+    const created = createdMonthYear(project);
+    const matchesDate = (monthFilter.value === "all" || created?.month === Number(monthFilter.value)) &&
+      (yearFilter.value === "all" || created?.year === Number(yearFilter.value));
+    return matchesStage && matchesOwner(project) && matchesDate;
   });
 }
 
@@ -1027,6 +1117,7 @@ function selectStage(value: string) {
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .stage-controls .project-search {
@@ -1043,6 +1134,50 @@ function selectStage(value: string) {
   background-color: #ffffff;
   font-size: 11px;
   outline: none;
+}
+
+.project-date-filter { position: relative; z-index: 5; }
+.project-date-filter__trigger {
+  position: relative; display: flex; width: 44px; height: 44px; align-items: center; justify-content: center;
+  border: 1px solid #cbd5e1; border-radius: 10px; padding: 0; background: #fff; cursor: pointer;
+}
+.project-date-filter__trigger:hover, .project-date-filter__trigger[aria-expanded="true"] {
+  border-color: var(--app-primary, #18a6e4); background: rgba(var(--app-primary-rgb, 24, 166, 228), .07);
+  box-shadow: 0 0 0 3px rgba(var(--app-primary-rgb, 24, 166, 228), .12);
+}
+.project-date-filter__trigger:focus-visible { outline: 2px solid var(--app-primary, #18a6e4); outline-offset: 2px; }
+.project-date-filter__trigger b {
+  position: absolute; top: -5px; right: -5px; display: grid; min-width: 17px; height: 17px;
+  place-items: center; border-radius: 9px; padding: 0 4px; background: #ef4444; color: #fff; font-size: 9px;
+}
+.project-date-filter__dropdown {
+  position: absolute; z-index: 1050; top: calc(100% + 10px); right: 0;
+  width: min(460px, calc(100vw - 32px)); max-height: min(680px, calc(100vh - 120px));
+  overflow: hidden; border: 1px solid #e1e8ed; border-radius: 16px; color: #263442;
+  background: rgba(255, 255, 255, .98); box-shadow: 0 18px 45px rgba(15, 23, 42, .16), 0 4px 12px rgba(15, 23, 42, .08);
+}
+.project-date-filter__header {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px;
+  padding: 14px 16px; border-bottom: 1px solid #edf1f4;
+}
+.project-date-filter__header > div { display: grid; gap: 2px; }
+.project-date-filter__header small { color: var(--app-primary, #18a6e4); font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+.project-date-filter__header strong { color: #263442; font-size: 15px; }
+.project-date-filter__reset, .project-date-filter__close { border: 0; background: transparent; cursor: pointer; }
+.project-date-filter__reset { color: #e15b64; font-size: 11px; font-weight: 700; }
+.project-date-filter__close { display: grid; width: 28px; height: 28px; place-items: center; padding: 0; color: #82909c; }
+.project-date-filter__body { display: grid; gap: 9px; padding: 16px; }
+.project-date-filter__body label { color: #334155; font-size: 11.5px; font-weight: 700; }
+.project-date-filter__body label:not(:first-child) { margin-top: 8px; }
+.project-date-filter__select {
+  width: 100%; height: 42px; border: 1px solid #d8e2e8; border-radius: 8px;
+  padding: 0 12px; color: #334e68; background: #fff; font-size: 13px;
+}
+.project-date-filter__select:focus { outline: 2px solid var(--app-primary, #18a6e4); outline-offset: 1px; }
+.project-date-filter__footer { padding: 12px 16px; border-top: 1px solid #edf1f4; }
+.project-date-filter__apply {
+  width: 100%; border: 0; border-radius: 10px; padding: 10px 14px; color: #fff;
+  background: var(--app-primary, #18a6e4); font-size: 11.5px; font-weight: 700; cursor: pointer;
 }
 
 .owner-filter:focus {
@@ -2392,14 +2527,11 @@ function selectStage(value: string) {
   }
 
   .stage-controls--sales-area {
-    display: flex;
-    flex-wrap: nowrap;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .stage-controls--sales-area .project-search {
-    flex: 1 1 0;
-    min-width: 0;
-    width: auto;
+    grid-column: 1 / -1;
   }
 
   .stage-controls--sales-area .view-switcher {
