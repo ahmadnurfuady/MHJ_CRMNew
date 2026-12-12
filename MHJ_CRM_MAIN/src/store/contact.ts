@@ -1036,14 +1036,19 @@ export const useContact = defineStore("contact", () => {
     });
   }
 
-  /** Daftar Faskes untuk filter kontak, dari lookup API yang sama dengan form. */
+  /**
+   * Daftar Faskes untuk filter kontak: GET /api/contact/filterfaskes.
+   * SP membatasi Faskes ke yang punya kontak dalam cakupan user login
+   * (hirarki menu Kontak). Response: { data: [{id, name, address}], total }.
+   * limit=5000 = batas atas BE supaya dropdown memuat semua Faskes sekaligus.
+   */
   async function fetchFilterCompanies() {
-    const response = await api.get(`${CONTACT_ENDPOINT}/company`);
-    return extractList(response.data, ["companies"]).items
+    const response = await api.getbydata(`${CONTACT_ENDPOINT}/filterfaskes`, { limit: 5000 });
+    return extractList(response.data).items
       .filter(isRecord)
       .map((raw) => ({
-        value: pickNumber(raw, "value", "company_id", "id", "ID"),
-        label: pickString(raw, "label", "company_name", "name", "Company Name"),
+        value: pickNumber(raw, "id", "value", "company_id", "ID"),
+        label: pickString(raw, "name", "label", "company_name", "Company Name"),
       }))
       .filter((option) => option.value > 0 && option.label);
   }
