@@ -185,7 +185,7 @@ function ensurePromoSettingsMenu(items: MenuItem[], addFallback: boolean): void 
     const path = item.path?.trim().replace(/\/+$/, '').toLowerCase()
     const isSettingsMenu = path === '/crmadmin/settings'
 
-    if (isSettingsMenu && addFallback) {
+    if (isSettingsMenu) {
       const children = item.children ?? []
       const ensureChild = (childPath: string, childTitle: string, childId: string) => {
         const exists = children.some(
@@ -204,8 +204,12 @@ function ensurePromoSettingsMenu(items: MenuItem[], addFallback: boolean): void 
         }
       }
 
-      ensureChild('/crmadmin/settings/promo', 'Promo', 'promo')
-      ensureChild('/crmadmin/settings/target', 'Target', 'target')
+      if (addFallback) {
+        ensureChild('/crmadmin/settings/promo', 'Promo', 'promo')
+        ensureChild('/crmadmin/settings/target', 'Target', 'target')
+      }
+      // Monitoring Notifikasi selalu ada di bawah Setting (data dibatasi admin di backend).
+      ensureChild('/crmadmin/settings/notification-monitoring', 'Monitoring Notifikasi', 'notification-monitoring')
 
       item.children = children
       item.type = 'sub'

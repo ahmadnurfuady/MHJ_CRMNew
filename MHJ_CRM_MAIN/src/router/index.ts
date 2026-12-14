@@ -180,6 +180,16 @@ const router = createRouter({
           },
         },
         {
+          path: routes.CrmAdmin.NotificationMonitor,
+          name: 'SettingsNotificationMonitor',
+          component: () => import('@/pages/settings/NotificationMonitor.vue'),
+          meta: {
+            mainTitle: 'Monitoring Notifikasi',
+            title: 'Monitoring Notifikasi | MHJ CRM',
+            breadcrumb: [{ text: 'Setting', subText: 'Monitoring Notifikasi' }],
+          },
+        },
+        {
           path: routes.Dashboards.ECommerce,
           name: 'ECommerceDashboard',
           component: () => import('@/pages/dashboard/Ecommerce.vue'),

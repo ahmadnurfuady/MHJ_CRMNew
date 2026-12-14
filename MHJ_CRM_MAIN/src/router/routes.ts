@@ -26,6 +26,7 @@ export const routes = {
     Settings: '/crmAdmin/settings',
     Promo: '/crmAdmin/settings/promo',
     Target: '/crmAdmin/settings/target',
+    NotificationMonitor: '/crmAdmin/settings/notification-monitoring',
   },
   Promo: {
     List: '/crmAdmin/promos',
