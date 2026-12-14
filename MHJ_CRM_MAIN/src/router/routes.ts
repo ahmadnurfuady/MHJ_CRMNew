@@ -102,6 +102,7 @@ export const routes = {
   User: {
     UserProfile: '/user/user-profile',
     AkunSaya: '/akun-saya',
+    UnduhAplikasi: '/unduh-aplikasi',
     AddUser: '/user/add-user',
     UserList: '/crmAdmin/users/list',
     UserCards: '/user/user-cards',

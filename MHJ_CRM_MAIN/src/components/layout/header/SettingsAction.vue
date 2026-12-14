@@ -60,6 +60,25 @@
       </router-link>
     </li>
 
+    <li class="settings-item">
+      <router-link class="settings-row" :to="routes.User.UnduhAplikasi">
+        <span class="settings-item-icon">
+          <SolarIcon name="download" :size="26" color="var(--app-primary, #18a6e4)" aria-hidden="true" />
+        </span>
+        <span class="settings-copy">
+          <strong>Unduh Aplikasi Android</strong>
+          <small>APK terbaru &amp; keterangan update</small>
+        </span>
+        <SolarIcon
+          class="row-chevron"
+          name="alt-arrow-right"
+          :size="18"
+          color="var(--app-primary, #18a6e4)"
+          aria-hidden="true"
+        />
+      </router-link>
+    </li>
+
     <li class="settings-item embedded-control">
       <Language variant="menu" />
     </li>

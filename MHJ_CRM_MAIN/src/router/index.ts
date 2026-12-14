@@ -474,6 +474,16 @@ const router = createRouter({
           },
         },
         {
+          path: routes.User.UnduhAplikasi,
+          name: 'unduh-aplikasi',
+          component: () => import('@/pages/appRelease/AppRelease.vue'),
+          meta: {
+            mainTitle: 'Unduh Aplikasi',
+            title: 'Unduh Aplikasi | MHJ CRM',
+            breadcrumb: [{ text: 'Unduh Aplikasi' }],
+          },
+        },
+        {
           path: routes.User.AddUser,
           name: 'add-user',
           component: () => import('@/pages/user/AddUser.vue'),
@@ -1911,7 +1921,9 @@ router.beforeEach((to, from, next) => {
     to.path === routes.User.AkunSaya ||
     to.name === 'InDevelopment' ||
     to.name === 'NoAccess' ||
-    to.name === 'akun-saya'
+    to.name === 'akun-saya' ||
+    // Unduh APK: terbuka untuk semua user login, tanpa izin menu.
+    to.name === 'unduh-aplikasi'
   if (isSystemPage) return next()
 
   // Periksa apakah pengguna memiliki hak akses (HASACCESS == 1) ke rute tujuan
