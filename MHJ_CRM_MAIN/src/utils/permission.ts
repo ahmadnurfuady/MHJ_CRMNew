@@ -70,6 +70,15 @@ export function canAny(action: PermissionAction, routePaths: string[]): boolean 
   return routePaths.some((path) => can(action, path))
 }
 
+/** Baris menu mentah (termasuk kolom cakupan_*) untuk kandidat rute pertama yang cocok. */
+export function menuForAny(routePaths: string[]): FlMenuRawItem | null {
+  for (const path of routePaths) {
+    const menu = findMenuForPath(path)
+    if (menu) return menu
+  }
+  return null
+}
+
 /** Mengembalikan seluruh izin CRUD untuk sebuah rute sekaligus. */
 export function permissionsFor(routePath?: string) {
   const menu = findMenuForPath(routePath || window.location.pathname)
