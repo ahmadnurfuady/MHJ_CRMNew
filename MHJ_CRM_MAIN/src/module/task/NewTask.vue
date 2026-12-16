@@ -341,10 +341,11 @@
 
                   <div class="col-md-6">
                     <label class="form-label"
-                      >Divisi <span class="txt-danger">*</span></label
+                      >Divisi <span v-if="!noDivision" class="txt-danger">*</span></label
                     >
                     <!-- Disamakan dengan form tambah peluang: satu divisi saja. -->
                     <Select
+                      v-if="!noDivision"
                       v-model="form.divisions"
                       :options="taskStore.lookups.divisi"
                       placeholder="Pilih Divisi Produk"
@@ -354,6 +355,10 @@
                       :disabled="form.hasProject"
                       :disable-clear-button="form.hasProject"
                     />
+                    <div v-if="!form.hasProject" class="form-check" :class="{ 'mt-2': !noDivision }">
+                      <input :id="`${modalId}-no-division`" v-model="noDivision" class="form-check-input" type="checkbox" />
+                      <label class="form-check-label" :for="`${modalId}-no-division`">Tidak Ada</label>
+                    </div>
                     <small v-if="form.hasProject" class="text-muted"
                       >Divisi mengikuti peluang dan tidak dapat diubah dari
                       tugas.</small
@@ -363,12 +368,12 @@
                   <div class="col-md-6">
                     <label class="form-label"
                       >Product
-                      <span v-if="!form.unrelatedProduct" class="txt-danger"
+                      <span v-if="!form.unrelatedProduct && !noDivision" class="txt-danger"
                         >*</span
                       ></label
                     >
                     <Select
-                      v-if="!form.unrelatedProduct"
+                      v-if="!form.unrelatedProduct && !noDivision"
                       v-model="form.products"
                       :options="availableProducts"
                       :placeholder="
@@ -392,7 +397,7 @@
                       @search="onProdukSearch"
                     />
                     <div
-                      v-if="!form.hasProject"
+                      v-if="!form.hasProject && !noDivision"
                       class="form-check"
                       :class="{ 'mt-2': !form.unrelatedProduct }"
                     >
@@ -425,7 +430,7 @@
                       ></vue-feather>
                       <div class="new-stage">
                         <label class="form-label"
-                          >Pipeline Peluang
+                          >Stage Peluang
                           <span class="txt-danger">*</span></label
                         >
                         <Select
@@ -959,6 +964,7 @@ function initialForm() {
 }
 
 const form = reactive(initialForm());
+const noDivision = ref(false);
 const isTaskNameEditable = ref(false);
 const hasManualTaskName = ref(false);
 const manualTaskName = ref("");
@@ -1500,6 +1506,7 @@ async function hydrateForm(task: TaskDetails) {
   form.scheduledAt = toDateTimeLocal(task.scheduledAt || task.dueDate);
   // Tugas lama bisa punya beberapa divisi; form kini satu divisi -> ambil yang pertama.
   form.divisions = selectField(divisions[0] ?? null);
+  noDivision.value = !form.hasProject && !divisions.length;
   // Tugas terkait peluang: field produk dinonaktifkan (mengikuti peluang), jadi
   // kalau tugas belum menyimpan produknya sendiri, isi dari produk peluang
   // supaya form tidak terjebak "wajib diisi" tanpa bisa diubah.
@@ -1721,6 +1728,17 @@ watch(
     );
     if (validSelection.length !== selectedProducts.value.length) {
       form.products = multiSelectField(validSelection);
+    }
+  },
+);
+
+watch(
+  () => noDivision.value,
+  (none) => {
+    if (none) {
+      form.divisions = initSelectField();
+      form.products = initSelectField();
+      form.unrelatedProduct = true;
     }
   },
 );
@@ -2089,9 +2107,10 @@ function validateForm() {
   const projectMissing = form.hasProject && !selectedProject.value;
   const contactMissing = !selectedContacts.value.length;
   const divisionMissing =
-    !isAppSpecialistProject.value && !selectedDivisions.value.length;
+    !isAppSpecialistProject.value && !noDivision.value && !selectedDivisions.value.length;
   const productMissing =
     !isAppSpecialistProject.value &&
+    !noDivision.value &&
     !form.unrelatedProduct &&
     !selectedProducts.value.length;
   const hospitalMissing =
@@ -2259,6 +2278,7 @@ function resetForm() {
   confirmedProject.value = null;
   if (photoPreview.value) URL.revokeObjectURL(photoPreview.value);
   Object.assign(form, initialForm());
+  noDivision.value = false;
   isTaskNameEditable.value = false;
   hasManualTaskName.value = false;
   manualTaskName.value = "";

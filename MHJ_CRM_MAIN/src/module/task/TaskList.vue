@@ -103,7 +103,7 @@
                 />
                 <div class="task-date-filter">
                   <label for="task-filter-date">Tanggal</label>
-                  <input id="task-filter-date" v-model="draftDateFilter" type="date" :min="todayDate" @change="validateDraftDate" />
+                  <input id="task-filter-date" v-model="draftDateFilter" type="date" />
                 </div>
                 <TaskSearchableSelect
                   v-model="draftFaskesFilter"
@@ -531,18 +531,12 @@ const faskesFilter = ref<number | null>(null)
 const ownerFilter = ref<number | null>(null)
 const draftDivisiFilter = ref<string | null>(null)
 const draftDateFilter = ref('')
-const draftFaskesFilter = ref<number | null>(null)
-const draftOwnerFilter = ref<number | null>(null)
-const filterOptions = computed(() => store.lookups.filters)
 function formatLocalDate(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
-const todayDate = ref(formatLocalDate(new Date()))
-function validateDraftDate() {
-  todayDate.value = formatLocalDate(new Date())
-  if (draftDateFilter.value && draftDateFilter.value < todayDate.value) draftDateFilter.value = ''
-}
-
+const draftFaskesFilter = ref<number | null>(null)
+const draftOwnerFilter = ref<number | null>(null)
+const filterOptions = computed(() => store.lookups.filters)
 // Popover filter di samping pencarian.
 const showFilterPanel = ref(false)
 const filterPanelRoot = ref<HTMLElement | null>(null)
@@ -550,8 +544,7 @@ const filterPanelRoot = ref<HTMLElement | null>(null)
 function toggleFilterPanel() {
   if (showFilterPanel.value) return closeFilterPanel()
   draftDivisiFilter.value = divisiFilter.value
-  todayDate.value = formatLocalDate(new Date())
-  draftDateFilter.value = dateFilter.value >= todayDate.value ? dateFilter.value : ''
+  draftDateFilter.value = dateFilter.value
   draftFaskesFilter.value = faskesFilter.value
   draftOwnerFilter.value = ownerFilter.value
   showFilterPanel.value = true
@@ -563,7 +556,6 @@ function closeFilterPanel() {
 
 function applyFilters() {
   divisiFilter.value = draftDivisiFilter.value
-  validateDraftDate()
   dateFilter.value = draftDateFilter.value
   faskesFilter.value = draftFaskesFilter.value
   ownerFilter.value = isSalesArea.value ? null : draftOwnerFilter.value
