@@ -191,7 +191,7 @@
           </thead>
           <tbody>
             <tr v-if="hospitalLoading && !filteredContact.length">
-              <td colspan="10" class="hospital-table-state">
+              <td :colspan="hospitalTableColumns.length" class="hospital-table-state">
                 <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                 Memuat data faskes...
               </td>
@@ -228,6 +228,7 @@
                   </div>
                 </div>
               </td>
+              <td data-label="Alamat">{{ displayValue(hospital.address) }}</td>
               <td data-label="Provinsi">{{ displayValue(hospital.province) }}</td>
               <td data-label="Kota">{{ displayValue(hospital.city) }}</td>
               <td data-label="Tipe Faskes">
@@ -309,7 +310,7 @@
               </td>
             </tr>
             <tr v-if="!hospitalLoading && !filteredContact.length">
-              <td colspan="10" class="hospital-table-state">
+              <td :colspan="hospitalTableColumns.length" class="hospital-table-state">
                 <div class="empty-state-icon">
                   <vue-feather type="home" size="22" />
                 </div>
@@ -626,6 +627,7 @@ function changeHospitalPage(page: number) {
 }
 const hospitalTableColumns = [
   { label: "Nama Faskes", defaultWidth: 280, minWidth: 220, center: false },
+  { label: "Alamat", defaultWidth: 300, minWidth: 180, center: false },
   { label: "Provinsi", defaultWidth: 150, minWidth: 110, center: false },
   { label: "Kota", defaultWidth: 150, minWidth: 110, center: false },
   { label: "Tipe Faskes", defaultWidth: 200, minWidth: 140, center: false },
