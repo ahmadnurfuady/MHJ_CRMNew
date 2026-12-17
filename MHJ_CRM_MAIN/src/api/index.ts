@@ -62,6 +62,9 @@ function clearSessionStorage() {
   localStorage.removeItem('raw_user_menus')
 }
 
+// Endpoint login + verifikasi OTP login: kirim tanpa sesi lama, dan 401 = kredensial/OTP salah, bukan sesi habis.
+const LOGIN_ENDPOINT_PATTERN = /\/login(?:$|\?)|\/auth\/login\//
+
 function redirectToLogin() {
   if (window.location.pathname.includes('/auth/login')) return
   const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
@@ -72,7 +75,7 @@ function redirectToLogin() {
 client.interceptors.request.use((config) => {
   const token = localStorage.getItem('token')
   const url = config.url || ''
-  const isLoginEndpoint = /\/login(?:$|\?)/.test(url)
+  const isLoginEndpoint = LOGIN_ENDPOINT_PATTERN.test(url)
 
   // Login harus memakai kredensial form, bukan sesi akun yang mungkin masih tersisa.
   if (token && !isLoginEndpoint && !config.headers.Authorization) {
@@ -96,7 +99,7 @@ client.interceptors.response.use(
     const url = error.config?.url || ''
 
     // Abaikan jika error berasal dari endpoint login itu sendiri (kredensial salah)
-    const isLoginEndpoint = /\/login(?:$|\?)/.test(url)
+    const isLoginEndpoint = LOGIN_ENDPOINT_PATTERN.test(url)
     const isLogoutEndpoint = /\/logout(?:$|\?)/.test(url)
 
     if (!isLoginEndpoint && !isLogoutEndpoint) {

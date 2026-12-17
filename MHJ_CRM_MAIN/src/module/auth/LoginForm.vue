@@ -1,5 +1,77 @@
 <template>
-  <form class="theme-form login-form" @submit.prevent="submit()">
+  <!-- Langkah 2: Verifikasi OTP -->
+  <form
+    v-if="step === 'otp'"
+    class="theme-form login-form"
+    novalidate
+    @submit.prevent="submitOtp()"
+  >
+    <h4>Verifikasi Kode OTP</h4>
+    <p>
+      Langkah 2 dari 2 — masukkan {{ LOGIN_OTP_LENGTH }} digit kode yang dikirim ke
+      <strong>{{ otpDestination }}</strong>.
+    </p>
+    <div v-if="dummyOtpCode" class="alert alert-light-info mb-3" role="note">
+      Mode uji: OTP belum terhubung ke server. Gunakan kode
+      <strong>{{ dummyOtpCode }}</strong>.
+    </div>
+    <div v-if="otpError" class="alert alert-light-danger mb-3" role="alert">
+      {{ otpError }}
+    </div>
+    <div class="form-group">
+      <label class="col-form-label pt-0" for="login-otp-0">Kode OTP</label>
+      <div class="row g-2">
+        <div v-for="(_, index) in otpDigits" :key="index" class="col">
+          <input
+            :id="`login-otp-${index}`"
+            :ref="(el) => setOtpInput(el, index)"
+            :value="otpDigits[index]"
+            type="text"
+            inputmode="numeric"
+            :autocomplete="index === 0 ? 'one-time-code' : 'off'"
+            maxlength="1"
+            class="form-control text-center opt-text"
+            :aria-label="`Digit OTP ke-${index + 1}`"
+            :disabled="authStore.loading"
+            @input="onOtpInput(index, $event)"
+            @keydown="onOtpKeydown(index, $event)"
+            @paste.prevent="onOtpPaste($event)"
+          />
+        </div>
+      </div>
+    </div>
+    <button
+      class="btn btn-primary btn-block w-100 mt-3"
+      type="submit"
+      :disabled="authStore.loading || !isOtpComplete"
+    >
+      <span
+        v-if="authStore.loading"
+        class="spinner-border spinner-border-sm me-2"
+        role="status"
+        aria-hidden="true"
+      ></span>
+      {{ authStore.loading ? 'Memverifikasi...' : 'Verifikasi & Masuk' }}
+    </button>
+    <div class="mt-4 mb-0 text-center">
+      Tidak menerima kode?
+      <button
+        class="btn btn-link p-0 ms-1 align-baseline"
+        type="button"
+        :disabled="cooldown > 0 || resending"
+        @click="resendOtp()"
+      >
+        {{ resending ? 'Mengirim...' : 'Kirim Ulang' }}
+      </button>
+      <span v-if="cooldown > 0" class="text-muted"> ({{ cooldown }}s)</span>
+    </div>
+    <p class="mt-2 mb-0 text-center">
+      <a href="#" @click.prevent="backToCredentials()">Kembali ke login</a>
+    </p>
+  </form>
+
+  <!-- Langkah 1: Email/username + password -->
+  <form v-else class="theme-form login-form" @submit.prevent="submit()">
     <h4>Masuk ke akun</h4>
     <p>Masukkan email dan password untuk masuk</p>
     <div class="form-group">
@@ -85,7 +157,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, defineAsyncComponent, onMounted } from 'vue'
+import {
+  ref,
+  reactive,
+  computed,
+  nextTick,
+  defineAsyncComponent,
+  onMounted,
+  onUnmounted,
+  type ComponentPublicInstance,
+} from 'vue'
 import Swal from 'sweetalert2'
 import { useRouter } from 'vue-router'
 import { initInputField } from '@/core/data/common'
@@ -93,7 +174,7 @@ import { resetForm } from '@/utils/index'
 import { toast } from 'vue3-toastify'
 import { validateForm } from '@/utils/validators/formValidators'
 import { routes } from '@/router/routes'
-import { useAuthStore } from '@/store/auth'
+import { useAuthStore, LOGIN_OTP_LENGTH } from '@/store/auth'
 import { EyeIcon } from '@solar-icons/vue/bold-duotone/eye'
 import { EyeClosedIcon } from '@solar-icons/vue/bold-duotone/eye-closed'
 
@@ -182,6 +263,159 @@ function togglePassword() {
   showPassword.value = !showPassword.value
 }
 
+function finishLogin(credentials: { email: string; password: string }, message?: string) {
+  saveRememberedLogin(credentials.email, credentials.password)
+  toast.success(message || 'Login Berhasil!')
+  router.replace(routes.Dashboards.Default)
+}
+
+// ── Langkah 2: OTP ────────────────────────────────────────────────────────────
+const RESEND_COOLDOWN_SECONDS = 60
+
+const step = ref<'credentials' | 'otp'>('credentials')
+const otpDigits = ref<string[]>(Array(LOGIN_OTP_LENGTH).fill(''))
+const otpInputs: (HTMLInputElement | null)[] = []
+const otpError = ref('')
+const resending = ref(false)
+const cooldown = ref(0)
+let cooldownTimer: ReturnType<typeof setInterval> | null = null
+let pendingCredentials: { email: string; password: string } | null = null
+
+const otpCode = computed(() => otpDigits.value.join(''))
+const isOtpComplete = computed(() =>
+  new RegExp(`^\\d{${LOGIN_OTP_LENGTH}}$`).test(otpCode.value)
+)
+const otpDestination = computed(
+  () => authStore.pendingLoginOtp?.destination || 'email/nomor terdaftar Anda'
+)
+const dummyOtpCode = computed(() =>
+  authStore.pendingLoginOtp?.source === 'dummy' ? authStore.pendingLoginOtp.dummyCode : ''
+)
+
+function setOtpInput(el: Element | ComponentPublicInstance | null, index: number) {
+  otpInputs[index] = el as HTMLInputElement | null
+}
+
+function focusOtp(index: number) {
+  otpInputs[Math.max(0, Math.min(index, LOGIN_OTP_LENGTH - 1))]?.focus()
+}
+
+function resetOtp() {
+  otpDigits.value = Array(LOGIN_OTP_LENGTH).fill('')
+}
+
+function stopCooldown() {
+  if (cooldownTimer) {
+    clearInterval(cooldownTimer)
+    cooldownTimer = null
+  }
+}
+
+function startCooldown() {
+  stopCooldown()
+  cooldown.value = RESEND_COOLDOWN_SECONDS
+  cooldownTimer = setInterval(() => {
+    cooldown.value -= 1
+    if (cooldown.value <= 0) stopCooldown()
+  }, 1000)
+}
+
+async function openOtpStep() {
+  otpError.value = ''
+  resetOtp()
+  step.value = 'otp'
+  startCooldown()
+  await nextTick()
+  focusOtp(0)
+}
+
+function onOtpInput(index: number, event: Event) {
+  const target = event.target as HTMLInputElement
+  const digit = target.value.replace(/\D/g, '').slice(-1)
+  otpDigits.value[index] = digit
+  target.value = digit
+  if (digit && index < LOGIN_OTP_LENGTH - 1) focusOtp(index + 1)
+}
+
+function onOtpKeydown(index: number, event: KeyboardEvent) {
+  if (event.key === 'Backspace' && !otpDigits.value[index] && index > 0) {
+    focusOtp(index - 1)
+  } else if (event.key === 'ArrowLeft') {
+    focusOtp(index - 1)
+  } else if (event.key === 'ArrowRight') {
+    focusOtp(index + 1)
+  }
+}
+
+function onOtpPaste(event: ClipboardEvent) {
+  const digits = (event.clipboardData?.getData('text') ?? '')
+    .replace(/\D/g, '')
+    .slice(0, LOGIN_OTP_LENGTH)
+  if (!digits) return
+  otpDigits.value = Array.from({ length: LOGIN_OTP_LENGTH }, (_, i) => digits[i] ?? '')
+  focusOtp(digits.length)
+}
+
+async function submitOtp() {
+  otpError.value = ''
+  if (!isOtpComplete.value) {
+    otpError.value = `Lengkapi ${LOGIN_OTP_LENGTH} digit kode OTP.`
+    return
+  }
+
+  const result = await authStore.verifyLoginOtp(otpCode.value)
+  if (!result.success) {
+    otpError.value = result.message
+    resetOtp()
+    focusOtp(0)
+    return
+  }
+
+  stopCooldown()
+  const credentials = pendingCredentials
+  pendingCredentials = null
+  if (credentials) {
+    finishLogin(credentials, result.message)
+  } else {
+    toast.success(result.message || 'Login Berhasil!')
+    router.replace(routes.Dashboards.Default)
+  }
+}
+
+async function resendOtp() {
+  if (cooldown.value > 0) return
+  otpError.value = ''
+  resending.value = true
+  const result = await authStore.resendLoginOtp()
+  resending.value = false
+
+  if (!result.success) {
+    otpError.value = result.message
+    return
+  }
+
+  toast.success(result.message)
+  resetOtp()
+  startCooldown()
+  focusOtp(0)
+}
+
+function backToCredentials() {
+  authStore.cancelLoginOtp()
+  pendingCredentials = null
+  stopCooldown()
+  cooldown.value = 0
+  otpError.value = ''
+  resetOtp()
+  step.value = 'credentials'
+}
+
+onUnmounted(() => {
+  stopCooldown()
+  // Tinggalkan halaman sebelum OTP selesai → buang sesi yang tertahan.
+  if (step.value === 'otp' && !authStore.isAuthenticated) authStore.cancelLoginOtp()
+})
+
 async function submit() {
   formSubmitted.value = true
   const { isValid, formData } = validateForm(form)
@@ -192,15 +426,18 @@ async function submit() {
       Swal.fire('Berhasil!', `Email: ${formData.email}\nPassword: ${formData.password}`, 'success')
     } else {
       // ── Mode utama: Login ke backend API Laravel MHJ CRM ──
-      const result = await authStore.login({
+      const credentials = {
         email: formData.email as string,
         password: formData.password as string,
-      })
+      }
+      const result = await authStore.login(credentials)
 
-      if (result.success) {
-        saveRememberedLogin(formData.email as string, formData.password as string)
-        toast.success(result.message || 'Login Berhasil!')
-        router.replace(routes.Dashboards.Default)
+      if (result.success && result.otpRequired) {
+        // Password benar → lanjut verifikasi OTP. "Ingat saya" disimpan setelah OTP lolos.
+        pendingCredentials = credentials
+        await openOtpStep()
+      } else if (result.success) {
+        finishLogin(credentials, result.message)
       } else {
         toast.error(result.message || 'Login gagal, periksa email/username dan password Anda.')
       }

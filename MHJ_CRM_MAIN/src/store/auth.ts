@@ -41,12 +41,59 @@ export interface MenuUserItem {
   HASACCESS: number
 }
 
+// ── Verifikasi 2 langkah (password + OTP) ─────────────────────────────────────
+// Mode diatur lewat VITE_LOGIN_OTP_MODE:
+//   off   → login biasa, token langsung disimpan.
+//   dummy → BE belum mendukung OTP. FE tetap memanggil POST /login, tetapi token
+//           ditahan di memori dan baru disimpan setelah user memasukkan kode dummy.
+//   api   → kontrak BE yang diharapkan (tinggal diimplementasikan di BE):
+//           1. POST /login {email,password}
+//              → 200 { otp_required: true, challenge_token, otp_destination?, otp_expires_in?, message? }
+//              (TANPA access_token; OTP dikirim ke email/WA user)
+//           2. POST /auth/login/verify-otp {challenge_token, otp}
+//              → respons sama seperti login biasa (access_token, refresh_token, user)
+//           3. POST /auth/login/resend-otp {challenge_token}
+//              → 200 { message?, challenge_token?, otp_expires_in? }
+// Apa pun modenya, bila BE membalas `otp_required: true` FE otomatis memakai alur api.
+export type LoginOtpMode = 'off' | 'dummy' | 'api'
+
+function resolveLoginOtpMode(): LoginOtpMode {
+  const raw = String(import.meta.env.VITE_LOGIN_OTP_MODE ?? '').trim().toLowerCase()
+  return raw === 'dummy' || raw === 'api' ? raw : 'off'
+}
+
+export const LOGIN_OTP_MODE: LoginOtpMode = resolveLoginOtpMode()
+export const LOGIN_OTP_LENGTH = 6
+const DUMMY_LOGIN_OTP =
+  String(import.meta.env.VITE_LOGIN_OTP_DUMMY_CODE ?? '').trim() || '123456'
+const DEFAULT_LOGIN_OTP_TTL_SECONDS = 300
+
+export interface PendingLoginOtp {
+  source: 'dummy' | 'api'
+  identifier: string
+  /** Tujuan pengiriman OTP yang sudah disamarkan BE, mis. "an***@mail.com". */
+  destination: string | null
+  expiresAt: number
+  /** Mode api: token tantangan dari BE. */
+  challengeToken?: string
+  /** Mode dummy: respons login asli yang ditahan sampai OTP benar. Hanya di memori. */
+  heldSession?: AuthResponseData
+  /** Kode yang berlaku di mode dummy, untuk ditampilkan sebagai petunjuk uji. */
+  dummyCode?: string
+}
+
+export interface LoginResult extends AuthActionResult {
+  otpRequired?: boolean
+}
+
 interface AuthState {
   user: AuthUser | null
   token: string | null
   menuuser: MenuUserItem[]
   loading: boolean
   error: string | null
+  /** Login yang sudah lolos password tetapi belum lolos OTP. Sengaja tidak disimpan ke localStorage. */
+  pendingLoginOtp: PendingLoginOtp | null
 }
 
 export interface ResetPasswordPayload {
@@ -75,6 +122,36 @@ interface AuthResponseData {
   message?: string | string[]
   msg?: string | string[]
   error?: string
+  otp_required?: boolean | number | string
+  requires_otp?: boolean | number | string
+  challenge_token?: string
+  otp_token?: string
+  otp_destination?: string
+  otp_expires_in?: number
+}
+
+function isTruthyFlag(value: unknown): boolean {
+  return value === true || value === 1 || value === '1' || value === 'true'
+}
+
+function isOtpChallenge(data: AuthResponseData): boolean {
+  return isTruthyFlag(data.otp_required) || isTruthyFlag(data.requires_otp)
+}
+
+function resolveChallengeToken(data: AuthResponseData): string | undefined {
+  const candidate = data.challenge_token ?? data.otp_token
+  return typeof candidate === 'string' && candidate.trim() ? candidate.trim() : undefined
+}
+
+function computeOtpExpiry(seconds?: number): number {
+  const ttl = typeof seconds === 'number' && seconds > 0 ? seconds : DEFAULT_LOGIN_OTP_TTL_SECONDS
+  return Date.now() + ttl * 1000
+}
+
+function pickMessage(data: AuthResponseData): string | undefined {
+  const raw = data.message ?? data.msg
+  const text = Array.isArray(raw) ? raw.join(' ') : raw
+  return typeof text === 'string' && text.trim() ? text : undefined
 }
 
 function normalizeAuthResponse(payload: unknown): AuthResponseData {
@@ -111,7 +188,11 @@ function resolveAccessToken(data: AuthResponseData): string | null {
   return typeof candidate === 'string' && candidate.trim() ? candidate.trim() : null
 }
 
-function extractErrorMessage(err: unknown, fallback: string): string {
+function extractErrorMessage(
+  err: unknown,
+  fallback: string,
+  notFoundMessage = 'Fitur lupa password belum tersedia di server. Silakan hubungi administrator.'
+): string {
   const response = isAxiosError<AuthResponseData>(err) ? err.response : undefined
   if (!response) {
     return 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda lalu coba lagi.'
@@ -120,7 +201,7 @@ function extractErrorMessage(err: unknown, fallback: string): string {
     return 'Terlalu banyak permintaan. Silakan tunggu sebentar lalu coba lagi.'
   }
   if (response.status === 404) {
-    return 'Fitur lupa password belum tersedia di server. Silakan hubungi administrator.'
+    return notFoundMessage
   }
   return getUserErrorMessage(err, fallback)
 }
@@ -140,7 +221,8 @@ export const useAuthStore = defineStore('auth', {
     token: localStorage.getItem('token') || null,
     menuuser: safeParse<MenuUserItem[]>('menuuser', []),
     loading: false,
-    error: null
+    error: null,
+    pendingLoginOtp: null
   }),
 
   getters: {
@@ -169,53 +251,104 @@ export const useAuthStore = defineStore('auth', {
     },
 
     /**
-     * Login ke backend via POST /api/login.
-     * Field `email` bisa berisi email ataupun username (backend otomatis mendeteksi).
+     * Menyimpan sesi hasil login (token, refresh token, user) lalu memuat menu.
+     * Dipanggil setelah semua langkah verifikasi selesai.
      */
-    async login(credentials: { email: string; password: string }) {
+    commitSession(data: AuthResponseData, identifier: string): boolean {
+      const token = resolveAccessToken(data)
+      if (!token) return false
+
+      // Preferensi tampilan dari sesi sebelumnya tidak dibawa ke akun yang baru login.
+      useLayout().resetAppearance()
+      this.token = token
+      this.user = data.user || null
+      this.menuuser = []
+      this.pendingLoginOtp = null
+      localStorage.setItem('token', token)
+      if (data.refresh_token) {
+        localStorage.setItem('refresh_token', data.refresh_token)
+      } else {
+        localStorage.removeItem('refresh_token')
+      }
+      if (data.user) {
+        localStorage.setItem('user', JSON.stringify(data.user))
+      } else {
+        localStorage.removeItem('user')
+      }
+      localStorage.removeItem('menuuser')
+      localStorage.removeItem('raw_user_menus')
+      // Header Authorization ditambahkan otomatis oleh wrapper API dari localStorage.
+
+      // Ambil menu dinamis web dari backend secara non-blocking di background
+      const fallbackUsername = this.user?.name || this.user?.email || identifier
+      useMenu()
+        .loadUserMenu(fallbackUsername)
+        .catch((err) => {
+          console.warn('Gagal memuat menu dinamis di background:', err)
+        })
+      return true
+    },
+
+    /**
+     * Langkah 1 login via POST /api/login.
+     * Field `email` bisa berisi email ataupun username (backend otomatis mendeteksi).
+     * Bila verifikasi OTP diperlukan, hasilnya `otpRequired: true` dan sesi BELUM disimpan;
+     * lanjutkan dengan verifyLoginOtp().
+     */
+    async login(credentials: { email: string; password: string }): Promise<LoginResult> {
       this.loading = true
       this.error = null
+      this.pendingLoginOtp = null
       try {
         const response = await api.post<AuthResponseData>('/login', credentials)
         const data = normalizeAuthResponse(response.data)
-        const token = resolveAccessToken(data)
 
-        if (token) {
-          // Preferensi tampilan dari sesi sebelumnya tidak dibawa ke akun yang baru login.
-          useLayout().resetAppearance()
-          this.token = token
-          this.user = data.user || null
-          this.menuuser = []
-          localStorage.setItem('token', token)
-          if (data.refresh_token) {
-            localStorage.setItem('refresh_token', data.refresh_token)
-          } else {
-            localStorage.removeItem('refresh_token')
+        // BE sudah mendukung OTP: password benar, token baru keluar setelah OTP.
+        if (isOtpChallenge(data)) {
+          const challengeToken = resolveChallengeToken(data)
+          if (!challengeToken) {
+            return {
+              success: false,
+              message: 'Server meminta verifikasi OTP, tetapi token verifikasi tidak ditemukan pada respons.',
+            }
           }
-          if (data.user) {
-            localStorage.setItem('user', JSON.stringify(data.user))
-          } else {
-            localStorage.removeItem('user')
+          this.pendingLoginOtp = {
+            source: 'api',
+            identifier: credentials.email,
+            destination: data.otp_destination || null,
+            expiresAt: computeOtpExpiry(data.otp_expires_in),
+            challengeToken,
           }
-          localStorage.removeItem('menuuser')
-          localStorage.removeItem('raw_user_menus')
-          // Header Authorization ditambahkan otomatis oleh wrapper API dari localStorage.
-
-          // Ambil menu dinamis web dari backend secara non-blocking di background
-          const fallbackUsername = this.user?.name || this.user?.email || credentials.email
-          useMenu()
-            .loadUserMenu(fallbackUsername)
-            .catch((err) => {
-              console.warn('Gagal memuat menu dinamis di background:', err)
-            })
-
-          return { success: true, message: data.message || data.msg || 'Login Berhasil' }
+          return {
+            success: true,
+            otpRequired: true,
+            message: pickMessage(data) || 'Kode OTP telah dikirim. Silakan cek pesan Anda.',
+          }
         }
 
-        return {
-          success: false,
-          message: 'Login berhasil diterima server, tetapi token akses tidak ditemukan pada respons.',
+        if (!resolveAccessToken(data)) {
+          return {
+            success: false,
+            message: 'Login berhasil diterima server, tetapi token akses tidak ditemukan pada respons.',
+          }
         }
+
+        // BE belum mendukung OTP → simulasikan di FE; token ditahan di memori.
+        if (LOGIN_OTP_MODE === 'dummy') {
+          this.pendingLoginOtp = {
+            source: 'dummy',
+            identifier: credentials.email,
+            destination: data.user?.email || credentials.email,
+            expiresAt: computeOtpExpiry(),
+            heldSession: data,
+            dummyCode: DUMMY_LOGIN_OTP,
+          }
+          return { success: true, otpRequired: true, message: 'Masukkan kode OTP untuk melanjutkan.' }
+        }
+
+        // Mode off, atau mode api tetapi BE tidak meminta OTP untuk akun ini.
+        this.commitSession(data, credentials.email)
+        return { success: true, message: pickMessage(data) || 'Login Berhasil' }
       } catch (err: unknown) {
         const status = isAxiosError(err) ? err.response?.status : undefined
         const errorMsg = status === 401
@@ -226,6 +359,90 @@ export const useAuthStore = defineStore('auth', {
         return { success: false, message: errorMsg }
       } finally {
         this.loading = false
+      }
+    },
+
+    /** Langkah 2 login: cocokkan kode OTP lalu simpan sesi. */
+    async verifyLoginOtp(otp: string): Promise<AuthActionResult> {
+      const pending = this.pendingLoginOtp
+      if (!pending) {
+        return { success: false, message: 'Sesi verifikasi tidak ditemukan. Silakan login ulang.' }
+      }
+      if (Date.now() > pending.expiresAt) {
+        return { success: false, message: 'Kode OTP sudah kedaluwarsa. Kirim ulang kode lalu coba lagi.' }
+      }
+
+      this.loading = true
+      try {
+        if (pending.source === 'dummy') {
+          if (otp !== pending.dummyCode || !pending.heldSession) {
+            return { success: false, message: 'Kode OTP salah. Silakan periksa kembali.' }
+          }
+          this.commitSession(pending.heldSession, pending.identifier)
+          return { success: true, message: 'Login Berhasil' }
+        }
+
+        const response = await api.post<AuthResponseData>('/auth/login/verify-otp', {
+          challenge_token: pending.challengeToken,
+          otp,
+        })
+        const data = normalizeAuthResponse(response.data)
+        if (!this.commitSession(data, pending.identifier)) {
+          return {
+            success: false,
+            message: 'Kode OTP diterima server, tetapi token akses tidak ditemukan pada respons.',
+          }
+        }
+        return { success: true, message: pickMessage(data) || 'Login Berhasil' }
+      } catch (err: unknown) {
+        const status = isAxiosError(err) ? err.response?.status : undefined
+        const message =
+          status === 401 || status === 422
+            ? getUserErrorMessage(err, 'Kode OTP salah atau sudah kedaluwarsa.')
+            : extractErrorMessage(err, 'Gagal memverifikasi kode OTP. Silakan coba lagi.', 'Verifikasi OTP login belum tersedia di server. Silakan hubungi administrator.')
+        return { success: false, message }
+      } finally {
+        this.loading = false
+      }
+    },
+
+    /** Kirim ulang kode OTP login. */
+    async resendLoginOtp(): Promise<AuthActionResult> {
+      const pending = this.pendingLoginOtp
+      if (!pending) {
+        return { success: false, message: 'Sesi verifikasi tidak ditemukan. Silakan login ulang.' }
+      }
+
+      if (pending.source === 'dummy') {
+        pending.expiresAt = computeOtpExpiry()
+        return { success: true, message: 'Kode OTP baru telah dikirim (mode uji).' }
+      }
+
+      try {
+        const response = await api.post<AuthResponseData>('/auth/login/resend-otp', {
+          challenge_token: pending.challengeToken,
+        })
+        const data = normalizeAuthResponse(response.data)
+        pending.challengeToken = resolveChallengeToken(data) || pending.challengeToken
+        pending.expiresAt = computeOtpExpiry(data.otp_expires_in)
+        return { success: true, message: pickMessage(data) || 'Kode OTP baru telah dikirim.' }
+      } catch (err: unknown) {
+        return { success: false, message: extractErrorMessage(err, 'Gagal mengirim ulang kode OTP.', 'Verifikasi OTP login belum tersedia di server. Silakan hubungi administrator.') }
+      }
+    },
+
+    /** Batalkan login yang sedang menunggu OTP (tombol "Kembali"). */
+    cancelLoginOtp() {
+      const pending = this.pendingLoginOtp
+      this.pendingLoginOtp = null
+      // Mode dummy: token asli sudah terbit di BE, jadi cabut agar tidak menggantung.
+      const heldToken = pending?.heldSession ? resolveAccessToken(pending.heldSession) : null
+      if (heldToken) {
+        api
+          .get('/logout', { headers: { Authorization: `Bearer ${heldToken}` } })
+          .catch(() => {
+            // Abaikan: token tetap tidak pernah disimpan di browser.
+          })
       }
     },
 
@@ -282,6 +499,7 @@ export const useAuthStore = defineStore('auth', {
       this.user = null
       this.menuuser = []
       this.error = null
+      this.pendingLoginOtp = null
       localStorage.removeItem('token')
       localStorage.removeItem('refresh_token')
       localStorage.removeItem('user')

@@ -12,6 +12,10 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_MEASUREMENT_ID?: string
   readonly VITE_FIREBASE_VAPID_KEY?: string
   readonly VITE_FCM_TOKEN_ENDPOINT?: string
+  /** Verifikasi 2 langkah saat login: off | dummy | api. Lihat store/auth.ts. */
+  readonly VITE_LOGIN_OTP_MODE?: string
+  /** Kode OTP tetap untuk mode dummy (default 123456). */
+  readonly VITE_LOGIN_OTP_DUMMY_CODE?: string
 }
 
 interface ImportMeta {
