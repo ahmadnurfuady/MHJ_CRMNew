@@ -317,9 +317,29 @@
       </header>
 
       <div class="filter-body">
+        <fieldset v-for="group in serverGroupsBeforeUrgency" :key="group.key">
+          <legend>{{ group.label }}</legend>
+          <MultiSelectInput
+            v-model="draftServerFilters[group.key]"
+            :options="serverFilterOptions[group.key]"
+            placeholder="Semua"
+            checkbox-options
+          />
+        </fieldset>
+
         <fieldset>
           <legend>{{ mode === 'sales' ? 'Usia Pembelian' : 'Urgensi Kunjungan' }}</legend>
           <MultiSelectInput v-model="draftUrgencyFilter" :options="urgencySelectOptions" placeholder="Semua" checkbox-options />
+        </fieldset>
+
+        <fieldset v-for="group in serverGroupsAfterUrgency" :key="group.key">
+          <legend>{{ group.label }}</legend>
+          <MultiSelectInput
+            v-model="draftServerFilters[group.key]"
+            :options="serverFilterOptions[group.key]"
+            placeholder="Semua"
+            checkbox-options
+          />
         </fieldset>
 
         <fieldset>
@@ -334,16 +354,6 @@
           <MultiSelectInput v-model="draftUserFilter" :options="teamSelectOptions" placeholder="Semua anggota tim" checkbox-options />
           <small v-if="teamLoading">Memuat anggota tim...</small>
           <small v-else-if="teamError">{{ teamError }}</small>
-        </fieldset>
-
-        <fieldset v-for="group in serverFilterGroups" :key="group.key">
-          <legend>{{ group.label }}</legend>
-          <MultiSelectInput
-            v-model="draftServerFilters[group.key]"
-            :options="serverFilterOptions[group.key]"
-            placeholder="Semua"
-            checkbox-options
-          />
         </fieldset>
         <small v-if="serverFilterLoading">Memuat pilihan filter...</small>
         <small v-else-if="serverFilterError">{{ serverFilterError }}</small>
@@ -439,8 +449,6 @@ import type { GoogleMapMarker } from '@/components/GoogleMapView.vue'
 import { api } from '@/api'
 import { fetchHospitalMap, type HospitalMapFilters, type HospitalMapPoint } from '@/services/analyticsService'
 import { masterDataService } from '@/services/masterDataService'
-import { getUserHierarchy } from '@/services/userService'
-import { useAuthStore } from '@/store/auth'
 import { useHospitalStore } from '@/store/hospital'
 import type { Hospital } from '@/types/hospital'
 import type { HierarchyUser } from '@/types/user'
@@ -506,20 +514,24 @@ const draftUserFilter = ref<string[]>([])
  */
 type ServerFilterKey = keyof HospitalMapFilters
 const serverFilterGroups: { key: ServerFilterKey; label: string; optionKey: string }[] = [
+  { key: 'status_peluang', label: 'Status Peluang', optionKey: 'status_peluang' },
+  { key: 'installed_base', label: 'Status Kepemilikan Alat', optionKey: 'installed_base' },
+  { key: 'tipe_marketing', label: 'Tipe Marketing', optionKey: 'tipe_marketing' },
+  { key: 'jenis_rs', label: 'Jenis Faskes', optionKey: 'jenis_rs' },
+  { key: 'tipe_rs', label: 'Tipe Rumah Sakit', optionKey: 'tipe_rs' },
+  { key: 'penyelenggara', label: 'Penyelenggara', optionKey: 'penyelenggara' },
   { key: 'kode_cabang', label: 'Cabang', optionKey: 'cabang' },
   { key: 'provinsi', label: 'Provinsi', optionKey: 'provinsi' },
   { key: 'kota', label: 'Kota / Kabupaten', optionKey: 'kota' },
-  { key: 'jenis_rs', label: 'Jenis Faskes', optionKey: 'jenis_rs' },
-  { key: 'tipe_rs', label: 'Tipe Faskes', optionKey: 'tipe_rs' },
-  { key: 'grading', label: 'Grading', optionKey: 'grading' },
-  { key: 'penyelenggara', label: 'Penyelenggara', optionKey: 'penyelenggara' },
-  { key: 'installed_base', label: 'Status Kepemilikan Alat', optionKey: 'installed_base' },
-  { key: 'status_peluang', label: 'Status Peluang', optionKey: 'status_peluang' },
 ]
+// Urutan panel = urutan filter Faskes (web & APK): Status Peluang, Kepemilikan
+// Alat, lalu Urgensi, lalu sisa grup server; Divisi & User Tim di akhir.
+const serverGroupsBeforeUrgency = serverFilterGroups.slice(0, 2)
+const serverGroupsAfterUrgency = serverFilterGroups.slice(2)
 function emptyServerFilters(): HospitalMapFilters {
   return {
     kode_cabang: [], provinsi: [], kota: [], jenis_rs: [], tipe_rs: [],
-    grading: [], penyelenggara: [], installed_base: [], status_peluang: [],
+    tipe_marketing: [], penyelenggara: [], installed_base: [], status_peluang: [],
   }
 }
 function cloneServerFilters(filters: HospitalMapFilters): HospitalMapFilters {
@@ -1087,9 +1099,11 @@ async function loadServerFilterOptions(): Promise<void> {
     const next = { ...serverFilterOptions.value }
     serverFilterGroups.forEach(({ key, optionKey }) => {
       const items = Array.isArray(payload[optionKey]) ? payload[optionKey] as Record<string, unknown>[] : []
+      const seen = new Set<string>()
       next[key] = items
-        .map((item) => ({ value: String(item?.value ?? '').trim(), label: String(item?.label ?? '').trim() }))
-        .filter((option) => option.value && option.label && option.value.toLowerCase() !== 'all')
+        .map((item) => ({ value: String(item?.value ?? '').trim(), label: String(item?.label ?? item?.value ?? '').trim() }))
+        // Sama dengan APK: buang 'all', kosong, dan value ganda.
+        .filter((option) => option.value && option.label && option.value.toLowerCase() !== 'all' && !seen.has(option.value) && Boolean(seen.add(option.value)))
     })
     serverFilterOptions.value = next
     serverFilterError.value = ''
@@ -1116,7 +1130,9 @@ async function loadDivisions(): Promise<void> {
       code: String(item.KodeDevisi ?? '').trim(),
       name: String(item.NamaDevisi ?? '').trim(),
       label: String(item.NamaAlias || item.NamaDevisi || item.KodeDevisi || '').trim(),
-    })).filter((item) => item.code && item.label && item.label.toLowerCase() !== 'none')
+    }))
+      // Sama dengan APK (getDivisions): buang kode '-' dan NamaDevisi "none".
+      .filter((item) => item.code && item.code !== '-' && item.label && item.name.toLowerCase() !== 'none')
     divisionError.value = ''
   } catch {
     divisionError.value = 'Daftar divisi gagal dimuat.'
@@ -1125,13 +1141,31 @@ async function loadDivisions(): Promise<void> {
   }
 }
 
+/**
+ * Daftar "Nama User Tim" = GET /project/ownercandidates, sumber yang SAMA
+ * dengan peta APK (user login + staf sesuai hirarki jabatan & cabang; baris
+ * tanpa nama sudah dibuang backend; urut level jabatan lalu nama).
+ */
 async function loadTeamUsers(): Promise<void> {
-  const id = Number(useAuthStore().user?.id)
-  if (!Number.isInteger(id) || id <= 0) return
   teamLoading.value = true
   try {
-    const hierarchy = await getUserHierarchy(id)
-    teamUsers.value = hierarchy.bawahan ?? []
+    const response = await api.get('project/ownercandidates')
+    const raw = response.data as unknown
+    const rows = Array.isArray(raw)
+      ? raw
+      : (raw && typeof raw === 'object' && Array.isArray((raw as Record<string, unknown>).data)
+          ? (raw as Record<string, unknown>).data as unknown[]
+          : [])
+    const seen = new Set<number>()
+    teamUsers.value = rows.flatMap((item) => {
+      if (!item || typeof item !== 'object') return []
+      const r = item as Record<string, unknown>
+      const id = Number(r.value ?? r.id)
+      const name = String(r.label ?? r.name ?? '').trim()
+      if (!Number.isInteger(id) || id <= 0 || !name || seen.has(id)) return []
+      seen.add(id)
+      return [{ id, name, nama_jabatan: (r.nama_jabatan as string | null | undefined) ?? null }]
+    })
     teamError.value = ''
   } catch {
     teamError.value = 'Daftar anggota tim gagal dimuat.'

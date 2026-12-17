@@ -83,8 +83,9 @@ export interface HospitalMapPoint {
   nama_cabang?: string | null
   jenis_rs?: string | null
   tipe_rs?: string | null
-  grading?: string | null
   penyelenggara?: string | null
+  tipe_marketing?: string | null
+  nama_tipe_marketing?: string | null
 }
 
 /**
@@ -98,7 +99,7 @@ export interface HospitalMapFilters {
   kota: string[]
   jenis_rs: string[]
   tipe_rs: string[]
-  grading: string[]
+  tipe_marketing: string[]
   penyelenggara: string[]
   installed_base: string[]
   status_peluang: string[]

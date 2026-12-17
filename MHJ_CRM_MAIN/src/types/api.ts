@@ -8,6 +8,10 @@ export interface ListParams {
   installed_base?: string
   visit_urgency?: string
   grading?: string
+  /** CSV KodeTipeMarketing (opsi tipe_marketing di /company/filters) */
+  tipe_marketing?: string
+  /** CSV m_JenisRS.Nama (opsi jenis_rs di /company/filters) */
+  jenis_rs?: string
   tipe_rs?: string
   penyelenggara?: string
   provinsi?: string

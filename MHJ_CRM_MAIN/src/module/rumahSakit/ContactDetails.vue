@@ -409,7 +409,8 @@ type FilterKey =
   | "sort"
   | "installed_base"
   | "visit_urgency"
-  | "grading"
+  | "tipe_marketing"
+  | "jenis_rs"
   | "tipe_rs"
   | "penyelenggara"
   | "cabang"
@@ -421,22 +422,24 @@ type FilterSelection = Record<FilterKey, string[]>;
 type FilterOptions = Record<FilterKey, FilterOption[]>;
 
 const filterGroups: Array<{ key: FilterKey; label: string }> = [
+  // Urutan = filter Peta Cakupan (web & APK); Urutkan (tidak ada di peta) di akhir.
   { key: "status_peluang", label: "Status Peluang" },
-  { key: "sort", label: "Urutkan" },
   { key: "installed_base", label: "Status Kepemilikan Alat" },
   { key: "visit_urgency", label: "Urgensi Kunjungan" },
-  { key: "grading", label: "Grading / Kelayakan Finansial" },
+  { key: "tipe_marketing", label: "Tipe Marketing" },
+  { key: "jenis_rs", label: "Jenis Faskes" },
   { key: "tipe_rs", label: "Tipe Rumah Sakit" },
   { key: "penyelenggara", label: "Penyelenggara" },
   { key: "cabang", label: "Cabang" },
   { key: "provinsi", label: "Provinsi" },
   { key: "kota", label: "Kota / Kabupaten" },
+  { key: "sort", label: "Urutkan" },
 ];
 function createDefaultFilters(): FilterSelection {
-  return { status_peluang: [], sort: [], installed_base: [], visit_urgency: [], grading: [], tipe_rs: [], penyelenggara: [], cabang: [], provinsi: [], kota: [] };
+  return { status_peluang: [], sort: [], installed_base: [], visit_urgency: [], tipe_marketing: [], jenis_rs: [], tipe_rs: [], penyelenggara: [], cabang: [], provinsi: [], kota: [] };
 }
 function createEmptyFilterOptions(): FilterOptions {
-  return { status_peluang: [], sort: [], installed_base: [], visit_urgency: [], grading: [], tipe_rs: [], penyelenggara: [], cabang: [], provinsi: [], kota: [] };
+  return { status_peluang: [], sort: [], installed_base: [], visit_urgency: [], tipe_marketing: [], jenis_rs: [], tipe_rs: [], penyelenggara: [], cabang: [], provinsi: [], kota: [] };
 }
 function cloneFilters(source: FilterSelection): FilterSelection {
   return Object.fromEntries(
@@ -521,7 +524,8 @@ function restoreFiltersFromStore() {
     sort: split(stored.sort),
     installed_base: split(stored.installed_base),
     visit_urgency: split(stored.visit_urgency),
-    grading: split(stored.grading),
+    tipe_marketing: split(stored.tipe_marketing),
+    jenis_rs: split(stored.jenis_rs),
     tipe_rs: split(stored.tipe_rs),
     penyelenggara: split(stored.penyelenggara),
     cabang: split(stored.kode_cabang),
@@ -605,7 +609,8 @@ function applyFilters() {
     ...(filters.sort.length ? { sort: filters.sort[0] } : {}),
     ...(filters.installed_base.length ? { installed_base: filters.installed_base.join(",") } : {}),
     ...(filters.visit_urgency.length ? { visit_urgency: filters.visit_urgency.join(",") } : {}),
-    ...(filters.grading.length ? { grading: filters.grading.join(",") } : {}),
+    ...(filters.tipe_marketing.length ? { tipe_marketing: filters.tipe_marketing.join(",") } : {}),
+    ...(filters.jenis_rs.length ? { jenis_rs: filters.jenis_rs.join(",") } : {}),
     ...(filters.tipe_rs.length ? { tipe_rs: filters.tipe_rs.join(",") } : {}),
     ...(filters.penyelenggara.length ? { penyelenggara: filters.penyelenggara.join(",") } : {}),
     ...(filters.cabang.length ? { kode_cabang: filters.cabang.join(",") } : {}),

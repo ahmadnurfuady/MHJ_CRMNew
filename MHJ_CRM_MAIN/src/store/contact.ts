@@ -772,6 +772,8 @@ export const useContact = defineStore("contact", () => {
     | "installed_base"
     | "visit_urgency"
     | "grading"
+    | "tipe_marketing"
+    | "jenis_rs"
     | "tipe_rs"
     | "penyelenggara"
     | "provinsi"
