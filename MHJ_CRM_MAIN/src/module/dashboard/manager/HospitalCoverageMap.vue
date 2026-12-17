@@ -336,20 +336,17 @@
           <small v-else-if="teamError">{{ teamError }}</small>
         </fieldset>
 
-        <fieldset>
-          <legend>Status Kepemilikan Alat</legend>
-          <MultiSelectInput v-model="draftEquipmentFilter" :options="equipmentSelectOptions" placeholder="Semua" checkbox-options />
+        <fieldset v-for="group in serverFilterGroups" :key="group.key">
+          <legend>{{ group.label }}</legend>
+          <MultiSelectInput
+            v-model="draftServerFilters[group.key]"
+            :options="serverFilterOptions[group.key]"
+            placeholder="Semua"
+            checkbox-options
+          />
         </fieldset>
-
-        <fieldset v-if="cityOptions.length">
-          <legend>Kota / Wilayah</legend>
-          <MultiSelectInput v-model="draftCityFilter" :options="citySelectOptions" placeholder="Semua" checkbox-options />
-        </fieldset>
-
-        <fieldset v-if="typeOptions.length">
-          <legend>Tipe Faskes</legend>
-          <MultiSelectInput v-model="draftTypeFilter" :options="typeSelectOptions" placeholder="Semua" checkbox-options />
-        </fieldset>
+        <small v-if="serverFilterLoading">Memuat pilihan filter...</small>
+        <small v-else-if="serverFilterError">{{ serverFilterError }}</small>
       </div>
 
       <footer>
@@ -439,7 +436,8 @@ import GoogleMapView from '@/components/GoogleMapView.vue'
 import MultiSelectInput from '@/components/ui/MultiSelectInput.vue'
 import type { GoogleMapMarker } from '@/components/GoogleMapView.vue'
 
-import { fetchHospitalMap, type HospitalMapPoint } from '@/services/analyticsService'
+import { api } from '@/api'
+import { fetchHospitalMap, type HospitalMapFilters, type HospitalMapPoint } from '@/services/analyticsService'
 import { masterDataService } from '@/services/masterDataService'
 import { getUserHierarchy } from '@/services/userService'
 import { useAuthStore } from '@/store/auth'
@@ -495,17 +493,51 @@ const locating = ref(false)
 const distanceLoading = ref(false)
 const mapMessage = ref('')
 const urgencyFilter = ref<string[]>([])
-const equipmentFilter = ref<string[]>([])
-const cityFilter = ref<string[]>([])
-const typeFilter = ref<string[]>([])
 const divisionFilter = ref<string[]>([])
 const userFilter = ref<string[]>([])
 const draftUrgencyFilter = ref<string[]>([])
-const draftEquipmentFilter = ref<string[]>([])
-const draftCityFilter = ref<string[]>([])
-const draftTypeFilter = ref<string[]>([])
 const draftDivisionFilter = ref<string[]>([])
 const draftUserFilter = ref<string[]>([])
+
+/**
+ * Filter yang disaring di server (/dashboard/hospital-map), SAMA dengan filter
+ * daftar Faskes dan peta di APK. Opsi dari GET /dashboard/hospital-map/filters.
+ * Urgensi, Divisi & User Tim tetap disaring di FE (warna dihitung per divisi).
+ */
+type ServerFilterKey = keyof HospitalMapFilters
+const serverFilterGroups: { key: ServerFilterKey; label: string; optionKey: string }[] = [
+  { key: 'kode_cabang', label: 'Cabang', optionKey: 'cabang' },
+  { key: 'provinsi', label: 'Provinsi', optionKey: 'provinsi' },
+  { key: 'kota', label: 'Kota / Kabupaten', optionKey: 'kota' },
+  { key: 'jenis_rs', label: 'Jenis Faskes', optionKey: 'jenis_rs' },
+  { key: 'tipe_rs', label: 'Tipe Faskes', optionKey: 'tipe_rs' },
+  { key: 'grading', label: 'Grading', optionKey: 'grading' },
+  { key: 'penyelenggara', label: 'Penyelenggara', optionKey: 'penyelenggara' },
+  { key: 'installed_base', label: 'Status Kepemilikan Alat', optionKey: 'installed_base' },
+  { key: 'status_peluang', label: 'Status Peluang', optionKey: 'status_peluang' },
+]
+function emptyServerFilters(): HospitalMapFilters {
+  return {
+    kode_cabang: [], provinsi: [], kota: [], jenis_rs: [], tipe_rs: [],
+    grading: [], penyelenggara: [], installed_base: [], status_peluang: [],
+  }
+}
+function cloneServerFilters(filters: HospitalMapFilters): HospitalMapFilters {
+  const copy = emptyServerFilters()
+  serverFilterGroups.forEach(({ key }) => { copy[key] = [...filters[key]] })
+  return copy
+}
+function serverFiltersKey(filters: HospitalMapFilters): string {
+  return serverFilterGroups.map(({ key }) => [...filters[key]].sort().join(',')).join('|')
+}
+const serverFilters = ref<HospitalMapFilters>(emptyServerFilters())
+const draftServerFilters = ref<HospitalMapFilters>(emptyServerFilters())
+const serverFilterOptions = ref<Record<ServerFilterKey, { value: string; label: string }[]>>(
+  Object.fromEntries(serverFilterGroups.map(({ key }) => [key, []])) as unknown as Record<ServerFilterKey, { value: string; label: string }[]>,
+)
+const serverFilterLoading = ref(false)
+const serverFilterError = ref('')
+let filterOptionsSequence = 0
 const teamUsers = ref<HierarchyUser[]>([])
 const teamLoading = ref(false)
 const teamError = ref('')
@@ -532,10 +564,6 @@ const activeOptions = computed(() => props.mode === 'sales' ? salesOptions : urg
 const urgencySelectOptions = computed(() => activeOptions.value.map(({ id, label }) => ({ value: id, label })))
 const divisionSelectOptions = computed(() => divisionOptions.value.map(({ code, label }) => ({ value: code, label })))
 const teamSelectOptions = computed(() => teamUsers.value.map(({ id, name }) => ({ value: String(id), label: name })))
-const equipmentSelectOptions = [
-  { value: 'mhj', label: 'Ada Alat MHJ' },
-  { value: 'none', label: 'Belum Ada Alat' },
-]
 
 const layerOptions: Array<{ id: MapLayer; label: string; description: string; icon: string }> = [
   { id: 'standard', label: 'Standar', description: 'Peta jalan & kota', icon: 'map' },
@@ -565,14 +593,6 @@ function pointCoordinate(point: HospitalMapPoint): { lat: number; lng: number } 
 
 function pointIdNumber(point: HospitalMapPoint): number {
   return Number(point.id)
-}
-
-function hospitalType(hospital: Hospital): string {
-  return hospital.tipe || hospital.hospitalType || hospital.jenis || hospital.industry || 'Tidak diketahui'
-}
-
-function pointType(point: HospitalMapPoint): string {
-  return (point.type || '').trim() || 'Tidak diketahui'
 }
 
 /** Merge data detail (bila sudah dihidrasi dari toko) ke titik peta. */
@@ -682,10 +702,6 @@ const filteredPoints = computed(() => hospitalPoints.value.filter((entry) => {
     if (!haystack.some((value) => value.toLocaleLowerCase('id-ID').includes(query))) return false
   }
   if (urgencyFilter.value.length && !urgencyFilter.value.includes(entry.urgency.id)) return false
-  const hasEquipment = (hospital?.totalInstalledEquipment ?? 0) > 0
-  if (equipmentFilter.value.length && !equipmentFilter.value.includes(hasEquipment ? 'mhj' : 'none')) return false
-  if (cityFilter.value.length && !cityFilter.value.includes(point.city ?? '')) return false
-  if (typeFilter.value.length && !typeFilter.value.includes(pointType(point))) return false
   return true
 }))
 
@@ -697,16 +713,6 @@ const markerPoints = computed<GoogleMapMarker[]>(() => filteredPoints.value.map(
   glyphText: '+',
 })))
 
-const cityOptions = computed(() => [...new Set(hospitalPoints.value
-  .map((entry) => entry.point.city ?? '')
-  .filter(Boolean))]
-  .sort((a, b) => a.localeCompare(b, 'id-ID')))
-const typeOptions = computed(() => [...new Set(hospitalPoints.value
-  .map((entry) => pointType(entry.point))
-  .filter((value) => value && value !== 'Tidak diketahui'))]
-  .sort((a, b) => a.localeCompare(b, 'id-ID')))
-const citySelectOptions = computed(() => cityOptions.value.map((city) => ({ value: city, label: city })))
-const typeSelectOptions = computed(() => typeOptions.value.map((type) => ({ value: type, label: type })))
 const missingCoordinateCount = computed(() =>
   mapPoints.value.filter((point) => !pointCoordinate(point)).length,
 )
@@ -717,11 +723,9 @@ const urgencyCounts = computed(() => {
 })
 const activeFilterCount = computed(() => [
   urgencyFilter.value.length > 0,
-  equipmentFilter.value.length > 0,
-  cityFilter.value.length > 0,
-  typeFilter.value.length > 0,
   divisionFilter.value.length > 0,
   userFilter.value.length > 0,
+  ...serverFilterGroups.map(({ key }) => serverFilters.value[key].length > 0),
 ].filter(Boolean).length)
 const selectedCoordinates = computed(() => {
   const point = selectedPoint.value
@@ -810,12 +814,11 @@ function openFilter(): void {
   selectedPoint.value = null
   selectedHospital.value = null
   draftUrgencyFilter.value = [...urgencyFilter.value]
-  draftEquipmentFilter.value = [...equipmentFilter.value]
-  draftCityFilter.value = [...cityFilter.value]
-  draftTypeFilter.value = [...typeFilter.value]
   draftDivisionFilter.value = [...divisionFilter.value]
   draftUserFilter.value = [...userFilter.value]
+  draftServerFilters.value = cloneServerFilters(serverFilters.value)
   showFilter.value = true
+  void loadServerFilterOptions()
 }
 
 function closeFilter(): void {
@@ -824,22 +827,19 @@ function closeFilter(): void {
 
 function resetFilters(): void {
   draftUrgencyFilter.value = []
-  draftEquipmentFilter.value = []
-  draftCityFilter.value = []
-  draftTypeFilter.value = []
   draftDivisionFilter.value = []
   draftUserFilter.value = []
+  draftServerFilters.value = emptyServerFilters()
 }
 
 async function applyFilters(): Promise<void> {
   const usersChanged = userFilter.value.join(',') !== draftUserFilter.value.join(',')
+  const serverChanged = serverFiltersKey(serverFilters.value) !== serverFiltersKey(draftServerFilters.value)
   urgencyFilter.value = [...draftUrgencyFilter.value]
-  equipmentFilter.value = [...draftEquipmentFilter.value]
-  cityFilter.value = [...draftCityFilter.value]
-  typeFilter.value = [...draftTypeFilter.value]
   divisionFilter.value = [...draftDivisionFilter.value]
   userFilter.value = [...draftUserFilter.value]
-  if (usersChanged) {
+  serverFilters.value = cloneServerFilters(draftServerFilters.value)
+  if (usersChanged || serverChanged) {
     mapPoints.value = []
     await loadHospitals()
   }
@@ -1056,7 +1056,7 @@ async function loadHospitals(): Promise<void> {
   mapLoading.value = true
   try {
     const mode = props.mode
-    const points = await fetchHospitalMap(mode, userFilter.value.map(Number))
+    const points = await fetchHospitalMap(mode, userFilter.value.map(Number), serverFilters.value)
     if (sequence !== loadSequence) return
     mapPoints.value = points
     await nextTick()
@@ -1068,6 +1068,45 @@ async function loadHospitals(): Promise<void> {
     if (sequence === loadSequence) mapLoading.value = false
   }
 }
+
+/**
+ * Opsi filter dari GET /dashboard/hospital-map/filters (dipakai juga APK). Berjenjang: provinsi mengikuti cabang, kota mengikuti provinsi.
+ */
+async function loadServerFilterOptions(): Promise<void> {
+  const sequence = ++filterOptionsSequence
+  const params: Record<string, string> = {}
+  if (draftServerFilters.value.kode_cabang.length) params.cabang = draftServerFilters.value.kode_cabang.join(',')
+  if (draftServerFilters.value.provinsi.length) params.provinsi = draftServerFilters.value.provinsi.join(',')
+  const firstLoad = !serverFilterOptions.value.installed_base.length
+  if (firstLoad) serverFilterLoading.value = true
+  try {
+    const response = await api.getbydata('dashboard/hospital-map/filters', params)
+    if (sequence !== filterOptionsSequence) return
+    const raw = response.data as Record<string, unknown>
+    const payload = (raw && typeof raw.data === 'object' && raw.data !== null ? raw.data : raw) as Record<string, unknown>
+    const next = { ...serverFilterOptions.value }
+    serverFilterGroups.forEach(({ key, optionKey }) => {
+      const items = Array.isArray(payload[optionKey]) ? payload[optionKey] as Record<string, unknown>[] : []
+      next[key] = items
+        .map((item) => ({ value: String(item?.value ?? '').trim(), label: String(item?.label ?? '').trim() }))
+        .filter((option) => option.value && option.label && option.value.toLowerCase() !== 'all')
+    })
+    serverFilterOptions.value = next
+    serverFilterError.value = ''
+  } catch {
+    if (sequence === filterOptionsSequence) serverFilterError.value = 'Pilihan filter gagal dimuat.'
+  } finally {
+    if (sequence === filterOptionsSequence) serverFilterLoading.value = false
+  }
+}
+
+// Ganti cabang/provinsi di panel -> muat ulang daftar provinsi/kota.
+watch(
+  () => [draftServerFilters.value.kode_cabang.join(','), draftServerFilters.value.provinsi.join(',')],
+  (next, prev) => {
+    if (showFilter.value && next.join('|') !== prev.join('|')) void loadServerFilterOptions()
+  },
+)
 
 async function loadDivisions(): Promise<void> {
   divisionLoading.value = true

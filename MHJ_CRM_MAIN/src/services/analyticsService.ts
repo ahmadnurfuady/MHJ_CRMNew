@@ -79,6 +79,29 @@ export interface HospitalMapPoint {
   last_purchase_at?: string | null
   division_sales?: Record<string, string>
   division_visits?: Record<string, string>
+  kode_cabang?: string | null
+  nama_cabang?: string | null
+  jenis_rs?: string | null
+  tipe_rs?: string | null
+  grading?: string | null
+  penyelenggara?: string | null
+}
+
+/**
+ * Filter server-side peta = filter daftar Faskes (`/company`). Tiap kunci
+ * multi-pilih, dikirim sebagai CSV; array kosong = tanpa filter.
+ * Opsi diambil dari `GET /api/dashboard/hospital-map/filters`.
+ */
+export interface HospitalMapFilters {
+  kode_cabang: string[]
+  provinsi: string[]
+  kota: string[]
+  jenis_rs: string[]
+  tipe_rs: string[]
+  grading: string[]
+  penyelenggara: string[]
+  installed_base: string[]
+  status_peluang: string[]
 }
 
 /**
@@ -133,10 +156,24 @@ export async function fetchDashboardMetrics(params?: {
 }
 
 /** Bagian hospital map `GET /api/dashboard` untuk daftar faskes + peluang aktif. */
-export async function fetchHospitalMap(mode: 'visit' | 'sales' = 'visit', userIds: number[] = []): Promise<HospitalMapPoint[]> {
+export async function fetchHospitalMap(
+  mode: 'visit' | 'sales' = 'visit',
+  userIds: number[] = [],
+  filters: Partial<HospitalMapFilters> = {},
+): Promise<HospitalMapPoint[]> {
   try {
+    const filterParams: Record<string, string> = {}
+    Object.entries(filters).forEach(([key, values]) => {
+      const csv = (values ?? []).map((value) => value.trim()).filter(Boolean).join(',')
+      if (csv) filterParams[key] = csv
+    })
     const response = await api.get<{ data?: HospitalMapPoint[] }>('/dashboard/hospital-map', {
-      params: { mode, user_id: userIds.length === 1 ? userIds[0] : undefined, user_ids: userIds.length > 1 ? userIds.join(',') : undefined },
+      params: {
+        mode,
+        user_id: userIds.length === 1 ? userIds[0] : undefined,
+        user_ids: userIds.length > 1 ? userIds.join(',') : undefined,
+        ...filterParams,
+      },
     })
     return Array.isArray(response.data?.data) ? response.data.data : []
   } catch (error) {
