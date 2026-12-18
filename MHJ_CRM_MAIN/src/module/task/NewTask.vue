@@ -211,6 +211,14 @@
                     :searching="taskStore.lookupSearching.peluang"
                     @search="onPeluangSearch"
                   />
+                  <button
+                    v-if="canAddProject && taskType !== 'app-specialist'"
+                    class="btn btn-link btn-sm mt-1 mhj-form-add-button"
+                    type="button"
+                    @click="openProjectModal"
+                  >
+                    <MhjIcon name="action_add" :size="14" />Tambah Peluang Baru
+                  </button>
                   <small
                     v-if="taskType === 'app-specialist'"
                     class="text-muted"
@@ -233,13 +241,13 @@
                       subtitle-key="address"
                       get-value-key="value"
                       :form-submitted="formSubmitted"
-                      :disabled="form.hasProject"
-                      :disable-clear-button="form.hasProject"
+                      :disabled="hospitalLocked"
+                      :disable-clear-button="hospitalLocked"
                       :remote-search="true"
                       :searching="taskStore.lookupSearching.faskes"
                       @search="onFaskesSearch"
                     />
-                    <small v-if="form.hasProject" class="text-muted"
+                    <small v-if="hospitalLocked" class="text-muted"
                       >Faskes mengikuti peluang yang dipilih.</small
                     >
                   </div>
@@ -722,6 +730,22 @@
       v-if="canAddContact && contactStore.contactState.openAddContactModal"
       @saved="selectCreatedContact"
     />
+    <AppModal
+      v-if="canAddProject && projectModalOpen"
+      title="Tambah Peluang"
+      :modal-open="projectModalOpen"
+      size-class="modal-xl"
+      dialog-class="modal-dialog-scrollable project-create-dialog"
+      @close-modal="closeProjectModal"
+    >
+      <div class="modal-body" style="padding: 22px 24px 24px">
+        <ProjectCreate
+          modal-mode
+          @cancel="closeProjectModal"
+          @saved="selectCreatedProject"
+        />
+      </div>
+    </AppModal>
   </div>
 
   <Teleport to="body">
@@ -802,6 +826,8 @@ import { routes } from "@/router/routes";
 import { confirmEditExit } from "@/utils/confirmEditExit";
 import { showSaveSuccess } from "@/utils/feedback";
 import { useTaskPermissions } from "@/module/task/taskPermission";
+import { useProjectPermissions } from "@/module/project/projectPermission";
+import type { Projects } from "@/types/project";
 
 interface ProjectOption extends DealOption {
   id: number;
@@ -833,6 +859,12 @@ const Select = defineAsyncComponent(
 );
 const AddContactModal = defineAsyncComponent(
   () => import("@/module/contacts/AddContactModal.vue"),
+);
+const AppModal = defineAsyncComponent(
+  () => import("@/components/shared/Modal.vue"),
+);
+const ProjectCreate = defineAsyncComponent(
+  () => import("@/module/project/projectCreate/ProjectCreate.vue"),
 );
 const taskStore = useTask();
 const contactStore = useContact();
@@ -1068,6 +1100,8 @@ function normalizeRelation(value: string) {
 // bukan dari projectStore/contactStore/hospitalStore.
 const contactOptions = computed<DealOption[]>(() => taskStore.lookups.contact);
 const hospitalOptions = computed<DealOption[]>(() => taskStore.lookups.faskes);
+// Faskes dikunci hanya bila peluang "Ada" dan peluangnya sudah dipilih.
+const hospitalLocked = computed(() => form.hasProject && Boolean(selectedProject.value));
 
 const projectOptions = computed<ProjectOption[]>(() =>
   taskStore.lookups.peluang.map((peluang) => {
@@ -1182,6 +1216,26 @@ function openContactModal() {
     id: Number(company.value),
     name: company.label,
   });
+}
+
+// Tambah peluang langsung dari form tugas; peluang baru otomatis dipilih.
+const { canAddProject } = useProjectPermissions();
+const projectModalOpen = ref(false);
+function openProjectModal() {
+  projectModalOpen.value = true;
+}
+function closeProjectModal() {
+  projectModalOpen.value = false;
+}
+async function selectCreatedProject(created: Projects | null) {
+  projectModalOpen.value = false;
+  if (!created) return;
+  const name = created.dealName || created.projectName || "";
+  await taskStore.searchTaskPeluang(name);
+  const option = projectOptions.value.find(
+    (project) => Number(project.value) === Number(created.id),
+  );
+  if (option) form.project = selectField(option);
 }
 
 async function selectCreatedContact(created: Contact) {

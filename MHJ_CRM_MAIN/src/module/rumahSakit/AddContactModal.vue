@@ -12,7 +12,7 @@
       <div class="modal-body custom-input rumah-sakit-form-body">
         <div class="row g-3">
           <div class="col-12">
-            <InputWrapper title="Nama Faskes" required>
+            <InputWrapper title="Nama Faskes">
               <InputField
                 v-model:modelValue="contactState.rumahSakitForm.name"
                 :formSubmitted="contactState.formSubmitted"
@@ -24,7 +24,7 @@
           </div>
 
           <div class="col-12">
-            <InputWrapper title="Nomor Telepon" required>
+            <InputWrapper title="Nomor Telepon">
               <div
                 v-for="(phone, index) in contactState.rumahSakitForm
                   .phoneNumbers"
@@ -42,13 +42,13 @@
                     :maxLength="15"
                     :formatValue="true"
                     :formatFunction="sanitizeIndonesianPhoneInput"
-                    :validator="index === 0 ? requiredPhoneValidator : optionalPhoneValidator"
+                    :validator="optionalPhoneValidator"
                     :placeholder="
                       index === 0
                         ? 'Contoh: 081234567890'
                         : 'Contoh nomor tambahan: 081234567890'
                     "
-                    :required="index === 0"
+                    :required="false"
                     :disabled="readOnly"
                   />
                 </div>
@@ -83,21 +83,22 @@
           </div>
 
           <div class="col-12">
-            <InputWrapper title="Email Faskes" required>
+            <InputWrapper title="Email Faskes">
               <InputField
                 v-model:modelValue="contactState.rumahSakitForm.email"
                 :formSubmitted="contactState.formSubmitted"
                 inputId="rs-email"
                 inputType="email"
                 placeholder="Contoh: info@rumahsakit.com"
-                :validator="validateEmail"
+                :validator="optionalEmailValidator"
+                :required="false"
                 :disabled="readOnly"
               />
             </InputWrapper>
           </div>
 
           <div class="col-12">
-            <InputWrapper title="Alamat (Google Maps)" required>
+            <InputWrapper title="Alamat (Google Maps)">
               <div class="location-field">
                 <div class="location-input-group">
                   <div
@@ -301,7 +302,7 @@
           </div>
 
           <div class="col-12">
-            <InputWrapper title="Alamat" required>
+            <InputWrapper title="Alamat">
               <InputField
                 v-model:modelValue="contactState.rumahSakitForm.address"
                 :formSubmitted="contactState.formSubmitted"
@@ -315,7 +316,7 @@
           </div>
 
           <div class="col-md-6">
-            <InputWrapper title="Provinsi" required>
+            <InputWrapper title="Provinsi">
               <Select
                 v-model="contactState.rumahSakitForm.province"
                 :options="provinceOptions"
@@ -323,12 +324,12 @@
                 getValueKey="label"
                 placeholder="Pilih Provinsi"
                 :formSubmitted="contactState.formSubmitted"
-                :disabled="readOnly || regionFieldsLocked"
+                :disabled="readOnly"
               />
             </InputWrapper>
           </div>
           <div class="col-md-6">
-            <InputWrapper title="Kota/Kabupaten" required>
+            <InputWrapper title="Kota/Kabupaten">
               <Select
                 v-model="contactState.rumahSakitForm.city"
                 :options="cityOptions"
@@ -341,7 +342,6 @@
                 "
                 :disabled="
                   readOnly ||
-                  regionFieldsLocked ||
                   !contactState.rumahSakitForm.province.data
                 "
                 :formSubmitted="contactState.formSubmitted"
@@ -350,7 +350,7 @@
           </div>
 
           <div class="col-md-6">
-            <InputWrapper title="Jenis" required>
+            <InputWrapper title="Jenis">
               <Select
                 v-model="contactState.rumahSakitForm.jenis"
                 :options="jenisOptions"
@@ -363,7 +363,7 @@
             </InputWrapper>
           </div>
           <div class="col-md-6">
-            <InputWrapper title="Tipe" required>
+            <InputWrapper title="Tipe">
               <Select
                 v-model="contactState.rumahSakitForm.tipe"
                 :options="tipeOptions"
@@ -377,7 +377,7 @@
           </div>
 
           <div class="col-md-6">
-            <InputWrapper title="Penyelenggara" required>
+            <InputWrapper title="Penyelenggara">
               <Select
                 v-model="contactState.rumahSakitForm.penyelenggara"
                 :options="penyelenggaraOptions"
@@ -390,7 +390,7 @@
             </InputWrapper>
           </div>
           <div class="col-md-6">
-            <InputWrapper title="Tipe Marketing G0500" required>
+            <InputWrapper title="Tipe Marketing G0500">
               <Select
                 v-model="contactState.rumahSakitForm.tipeMarketingGo500"
                 :options="tipeMarketingOptions"
@@ -438,7 +438,7 @@
           </div>
 
           <div class="col-md-6">
-            <InputWrapper title="SIRS" required>
+            <InputWrapper title="SIRS">
               <InputField
                 v-model:modelValue="contactState.rumahSakitForm.sirs"
                 :formSubmitted="contactState.formSubmitted"
@@ -449,7 +449,7 @@
             </InputWrapper>
           </div>
           <div class="col-md-6">
-            <InputWrapper title="Cabang" required>
+            <InputWrapper title="Cabang">
               <Select
                 v-model="contactState.rumahSakitForm.cabang"
                 :options="cabangOptions"
@@ -574,15 +574,20 @@ import { useUserLocation } from "@/composable/useUserLocation";
 import { useHospitalPermissions } from "@/module/rumahSakit/hospitalPermission";
 import { useContact } from "@/store/contact";
 import {
-  indonesianMobilePhoneError,
   sanitizeIndonesianPhoneInput,
 } from "@/utils/indonesianPhone";
 
-const requiredPhoneValidator = (value: string) =>
-  indonesianMobilePhoneError(value, true);
-const optionalPhoneValidator = (value: string) =>
-  indonesianMobilePhoneError(value);
+// Telepon faskes tidak wajib diawali 08 (bisa nomor kantor/rumah sakit).
+const optionalPhoneValidator = (value: string) => {
+  const phone = String(value ?? "").trim();
+  if (!phone) return "";
+  if (!/^\d+$/.test(phone)) return "Nomor telepon hanya boleh berisi angka.";
+  if (phone.length < 6) return "Nomor telepon minimal 6 digit.";
+  return "";
+};
 import { validateEmail } from "@/utils/validators/InputFieldValidators";
+const optionalEmailValidator = (value: string) =>
+  String(value ?? "").trim() ? validateEmail(value) : { valid: true, errorMessage: "" };
 import type { Select as SelectOption, SelectField } from "@/types/common";
 
 const props = withDefaults(
@@ -649,7 +654,6 @@ const selectedLocation = ref<{ lat: number; lng: number } | null>(
     ? { ...contactState.value.hospitalEditLocation }
     : null,
 );
-const regionFieldsLocked = computed(() => selectedLocation.value !== null);
 const pinUpdating = ref(false);
 let suppressNextAddressSearch = false;
 let suppressProvinceCityReset = false;

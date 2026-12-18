@@ -1697,57 +1697,15 @@ export const useContact = defineStore("contact", () => {
     contactState.formSubmitted = true;
 
     const { phoneNumbers, ...formFields } = contactState.rumahSakitForm;
-    // Backend CompanyController@input memvalidasi email sebagai required|string.
-    const optionalFields = ["keterangan", "financeStatus"];
-    const validation = validateForm(formFields, optionalFields);
+    // Semua field faskes opsional (tidak ada mandatory).
+    const validation = validateForm(formFields, Object.keys(formFields));
     const normalizedPhoneNumbers = phoneNumbers
       .map((phone) => phone.data.trim())
       .filter(Boolean)
       .slice(0, MAX_PHONE_NUMBERS);
-    const hasPhoneNumber = normalizedPhoneNumbers.length > 0;
-
-    phoneNumbers.forEach((phone, index) => {
-      phone.errorMessage =
-        !hasPhoneNumber && index === 0 ? "Nomor telepon wajib diisi." : "";
+    phoneNumbers.forEach((phone) => {
+      phone.errorMessage = "";
     });
-
-    const requiredLabels: Record<string, string> = {
-      name: "Nama Faskes",
-      email: "Email Faskes",
-      mapAddress: "Alamat Google Maps",
-      address: "Alamat",
-      province: "Provinsi",
-      city: "Kota/Kabupaten",
-      jenis: "Jenis",
-      tipe: "Tipe",
-      penyelenggara: "Penyelenggara",
-      tipeMarketingGo500: "Tipe Marketing G0500",
-      sirs: "SIRS",
-      cabang: "Cabang",
-    };
-    Object.entries(requiredLabels).forEach(([key, label]) => {
-      const field = formFields[key as keyof typeof formFields];
-      if (field?.errorMessage) field.errorMessage = `${label} wajib diisi.`;
-    });
-
-    const missingFields = Object.entries(requiredLabels)
-      .filter(([key]) => {
-        const field = formFields[key as keyof typeof formFields];
-        return !String(field?.data ?? "").trim();
-      })
-      .map(([, label]) => label);
-    if (!hasPhoneNumber) missingFields.splice(1, 0, "Nomor Telepon");
-
-    if (!validation.isValid || !hasPhoneNumber) {
-      await Swal.fire({
-        icon: "warning",
-        title: "Data Faskes belum lengkap",
-        text: `Field berikut belum diisi: ${missingFields.join(", ")}.`,
-        confirmButtonText: "Lengkapi Data",
-        confirmButtonColor: "var(--theme-default)",
-      });
-      return false;
-    }
 
     const formData = validation.formData;
     const jenis = textValue(formData.jenis).trim();
