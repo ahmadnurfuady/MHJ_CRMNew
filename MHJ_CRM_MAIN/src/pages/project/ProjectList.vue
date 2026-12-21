@@ -154,21 +154,9 @@
                 </button>
               </div>
 
-              <select
-                v-if="!isSalesArea"
-                v-model="ownerFilter"
-                class="owner-filter"
-                aria-label="Filter pemilik peluang"
-              >
-                <option value="all">Semua pemilik</option>
-                <option
-                  v-for="owner in ownerOptions"
-                  :key="owner.value"
-                  :value="owner.value"
-                >
-                  {{ owner.label }}
-                </option>
-              </select>
+              <div v-if="!isSalesArea" class="owner-filter" aria-label="Filter pemilik peluang">
+                <Select v-model="ownerSelection" :options="ownerSelectOptions" get-value-key="value" display-key="label" placeholder="Semua pemilik" :required="false" :disable-clear-button="true" />
+              </div>
 
               <div ref="dateFilterRoot" class="project-date-filter">
                 <button class="project-date-filter__trigger" type="button" aria-label="Filter tanggal funnel created" title="Filter peluang" :aria-expanded="dateFilterOpen" aria-haspopup="true" @click="toggleDateFilter">
@@ -185,15 +173,9 @@
                   </header>
                   <div class="project-date-filter__body">
                     <label for="project-filter-month">Bulan Funnel Created</label>
-                    <select id="project-filter-month" v-model="draftMonthFilter" class="project-date-filter__select">
-                      <option value="all">Semua Bulan</option>
-                      <option v-for="(month, index) in monthNames" :key="month" :value="String(index + 1)">{{ month }}</option>
-                    </select>
+                    <Select id="project-filter-month" v-model="monthSelection" :options="monthSelectOptions" get-value-key="value" display-key="label" placeholder="Semua Bulan" :required="false" :disable-clear-button="true" />
                     <label for="project-filter-year">Tahun Funnel Created</label>
-                    <select id="project-filter-year" v-model="draftYearFilter" class="project-date-filter__select">
-                      <option value="all">Semua Tahun</option>
-                      <option v-for="year in yearOptions" :key="year" :value="String(year)">{{ year }}</option>
-                    </select>
+                    <Select id="project-filter-year" v-model="yearSelection" :options="yearSelectOptions" get-value-key="value" display-key="label" placeholder="Semua Tahun" :required="false" :disable-clear-button="true" />
                   </div>
                   <footer class="project-date-filter__footer">
                     <button type="button" class="project-date-filter__apply" @click="applyDateFilter">Terapkan Filter</button>
@@ -330,6 +312,7 @@ import { userService } from "@/services/userService";
 import { useProjectPermissions } from "@/module/project/projectPermission";
 import type { Projects } from "@/types/project";
 import type { UserCrmItem } from "@/types/user";
+import Select from "@/components/shared/formElements/Select.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -382,6 +365,25 @@ onUnmounted(() => document.removeEventListener("click", onDateFilterOutside));
 const monthNames = Array.from({ length: 12 }, (_, index) =>
   new Intl.DateTimeFormat("id-ID", { month: "long" }).format(new Date(2024, index, 1)),
 );
+type FilterOption = { value: string; label: string };
+type FilterSelection = { selected: FilterOption | null; selectedItems: FilterOption[]; data: string; errorMessage: string; type: string };
+function selectionFor(value: string, options: FilterOption[]): FilterSelection {
+  return { selected: options.find((option) => option.value === value) ?? null, selectedItems: [], data: value, errorMessage: "", type: "dropdown" };
+}
+const monthSelectOptions = monthNames.map((label, index) => ({ value: String(index + 1), label }));
+monthSelectOptions.unshift({ value: "all", label: "Semua Bulan" });
+const monthSelection = computed({
+  get: () => selectionFor(draftMonthFilter.value, monthSelectOptions),
+  set: (selection: FilterSelection) => { draftMonthFilter.value = selection.data; },
+});
+const yearSelectOptions = computed(() => [
+  { value: "all", label: "Semua Tahun" },
+  ...yearOptions.value.map((year) => ({ value: String(year), label: String(year) })),
+]);
+const yearSelection = computed({
+  get: () => selectionFor(draftYearFilter.value, yearSelectOptions.value),
+  set: (selection: FilterSelection) => { draftYearFilter.value = selection.data; },
+});
 const stagePanel = ref<HTMLElement | null>(null);
 const missingCustomerProjects = ref<Projects[]>([]);
 const wonMissingRequirements = ref<Record<number, string[]>>({});
@@ -675,6 +677,11 @@ const ownerOptions = computed(() => {
     if (id) candidateIds.add(id);
   }
   return options;
+});
+const ownerSelectOptions = computed(() => [{ value: "all", label: "Semua pemilik" }, ...ownerOptions.value]);
+const ownerSelection = computed({
+  get: () => selectionFor(ownerFilter.value, ownerSelectOptions.value),
+  set: (selection: FilterSelection) => { ownerFilter.value = selection.data; },
 });
 
 // ── Filter pemilik via BE ─────────────────────────────────────────────────
@@ -1126,14 +1133,25 @@ function selectStage(value: string) {
 
 .owner-filter {
   width: 160px;
-  height: 42px;
-  border: 1px solid #d8e2e8;
+}
+
+.owner-filter :deep(.form-select),
+.project-date-filter__body :deep(.form-select) {
+  min-height: 42px !important;
   border-radius: 11px;
-  padding: 0 34px 0 12px;
   color: #334e68;
-  background-color: #ffffff;
-  font-size: 11px;
-  outline: none;
+  font-size: 12px;
+}
+
+.owner-filter :deep(.smart-select),
+.project-date-filter__body :deep(.smart-select) {
+  position: relative;
+  z-index: 1;
+}
+
+.owner-filter :deep(.smart-select:focus-within),
+.project-date-filter__body :deep(.smart-select:focus-within) {
+  z-index: 10;
 }
 
 .project-date-filter { position: relative; z-index: 5; }
@@ -1153,7 +1171,7 @@ function selectStage(value: string) {
 .project-date-filter__dropdown {
   position: absolute; z-index: 1050; top: calc(100% + 10px); right: 0;
   width: min(460px, calc(100vw - 32px)); max-height: min(680px, calc(100vh - 120px));
-  overflow: hidden; border: 1px solid #e1e8ed; border-radius: 16px; color: #263442;
+  overflow: visible; border: 1px solid #e1e8ed; border-radius: 16px; color: #263442;
   background: rgba(255, 255, 255, .98); box-shadow: 0 18px 45px rgba(15, 23, 42, .16), 0 4px 12px rgba(15, 23, 42, .08);
 }
 .project-date-filter__header {
@@ -1169,21 +1187,12 @@ function selectStage(value: string) {
 .project-date-filter__body { display: grid; gap: 9px; padding: 16px; }
 .project-date-filter__body label { color: #334155; font-size: 11.5px; font-weight: 700; }
 .project-date-filter__body label:not(:first-child) { margin-top: 8px; }
-.project-date-filter__select {
-  width: 100%; height: 42px; border: 1px solid #d8e2e8; border-radius: 8px;
-  padding: 0 12px; color: #334e68; background: #fff; font-size: 13px;
-}
-.project-date-filter__select:focus { outline: 2px solid var(--app-primary, #18a6e4); outline-offset: 1px; }
 .project-date-filter__footer { padding: 12px 16px; border-top: 1px solid #edf1f4; }
 .project-date-filter__apply {
   width: 100%; border: 0; border-radius: 10px; padding: 10px 14px; color: #fff;
   background: var(--app-primary, #18a6e4); font-size: 11.5px; font-weight: 700; cursor: pointer;
 }
 
-.owner-filter:focus {
-  border-color: var(--pipeline-blue);
-  box-shadow: 0 0 0 3px rgba(var(--app-primary-rgb, 24, 166, 228), 0.12);
-}
 
 .view-switcher {
   display: flex;
