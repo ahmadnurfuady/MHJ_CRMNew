@@ -409,7 +409,11 @@ import { routes } from "@/router/routes";
 import { useContact } from "@/store/contact";
 import type { Contact } from "@/types/contacts";
 import { genderAvatarColorStyle, personInitials } from "@/utils/avatar";
-import { useContactPermissions } from "@/module/contacts/contactPermission";
+import {
+  contactRowCanViewSensitive,
+  isEmptyContactValue,
+  useContactPermissions,
+} from "@/module/contacts/contactPermission";
 const AddContactModal = defineAsyncComponent(
   () => import("@/module/contacts/AddContactModal.vue"),
 );
@@ -724,12 +728,12 @@ function fullName(contact: Contact) {
 }
 
 /**
- * Kontak bawahan: BE mengirim `is_own_contact=false` dan sudah memasking email/
- * telepon. Data legacy tanpa flag ini dianggap milik sendiri (fail-open) agar
- * tidak salah tampil sebagai "disembunyikan" hanya karena cache lama.
+ * Email disembunyikan hanya bila BE menyatakan user tidak boleh melihat data
+ * sensitif (permissions.can_view_sensitive_data = false; BE sudah memasking
+ * nilainya) DAN email memang ada. Email kosong tetap "Email belum tersedia".
  */
 function isSubordinateContact(contact: Contact): boolean {
-  return contact.isOwnContact === false;
+  return !contactRowCanViewSensitive(contact) && !isEmptyContactValue(contact.email);
 }
 
 function sensitiveTooltip(contact: Contact): string {

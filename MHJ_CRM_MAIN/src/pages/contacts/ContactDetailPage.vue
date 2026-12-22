@@ -56,7 +56,7 @@ import { useContact } from "@/store/contact";
 import { useHospitalStore } from "@/store/hospital";
 import { confirmEditExit } from "@/utils/confirmEditExit";
 import { getApiErrorMessage } from "@/api/response";
-import { useContactPermissions } from "@/module/contacts/contactPermission";
+import { contactRowCanEdit, useContactPermissions } from "@/module/contacts/contactPermission";
 
 const GeneralDetails = defineAsyncComponent(
   () => import("@/module/contacts/GeneralDetails.vue"),
@@ -159,10 +159,10 @@ async function loadContact() {
     if (!contact) throw new Error("Data kontak tidak ditemukan.");
     contactState.value.activeContact = contact;
 
-    // Tolak mode edit untuk kontak milik user lain, bahkan bila URL punya `edit=1`.
-    // Ini sekadar defense-in-depth; BE juga akan mengembalikan 403 pada POST /input.
+    // Tolak mode edit untuk kontak di luar cakupan koreksi user (permissions dari
+    // BE), bahkan bila URL punya `edit=1`. Defense-in-depth; BE juga 403.
     if (
-      (!canEditContact.value || contact.isOwnContact === false) &&
+      (!canEditContact.value || !contactRowCanEdit(contact)) &&
       String(route.query.edit ?? "") === "1"
     ) {
       contactState.value.isEditContact = false;
@@ -207,9 +207,9 @@ watch(
   (edit) => {
     const routeIsEditing = String(edit ?? "") === "1";
     if (routeIsEditing && activeContact.value) {
-      // Kontak bukan milik user login: abaikan `edit=1`. BE pun akan menolak
-      // POST /input (403), jadi mode edit dipastikan tidak pernah terbuka.
-      if (!canEditContact.value || activeContact.value.isOwnContact === false) {
+      // Kontak di luar cakupan koreksi user: abaikan `edit=1`. BE pun akan
+      // menolak POST /input (403), jadi mode edit dipastikan tidak pernah terbuka.
+      if (!canEditContact.value || !contactRowCanEdit(activeContact.value)) {
         allowEditNavigation = true;
         contactState.value.isEditContact = false;
         void router.replace({ path: routes.App.Contacts, query: detailRouteQuery() });

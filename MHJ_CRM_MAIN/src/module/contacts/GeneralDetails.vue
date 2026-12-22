@@ -68,12 +68,13 @@
             Peluang ({{ opportunityCount }})
           </button>
           <!--
-            Link mailto hanya aktif untuk pemilik kontak. Pada kontak bawahan,
-            email yang BE kirim sudah ter-masking sehingga link Gmail juga
-            tidak akan valid; cukup tampilkan nilai masked tanpa <a>.
+            Link mailto hanya aktif bila user boleh melihat data sensitif
+            (permissions.can_view_sensitive_data). Selain itu email dari BE
+            sudah ter-masking, jadi cukup tampilkan keterangan "disembunyikan".
+            Email kosong tidak ditampilkan sebagai "disembunyikan".
           -->
           <a
-            v-if="contactState.activeContact.email && isOwnActiveContact"
+            v-if="hasActiveEmail && canViewSensitiveActive"
             :href="gmailComposeUrl(contactState.activeContact.email)"
             target="_blank"
             rel="noopener noreferrer"
@@ -87,7 +88,7 @@
             />
             {{ contactState.activeContact.email }}
           </a>
-          <span v-else-if="!isOwnActiveContact" :title="sensitiveOwnerNote">
+          <span v-else-if="hasActiveEmail" :title="sensitiveOwnerNote">
             <SolarIcon
               name="letter"
               :size="16"
@@ -109,13 +110,13 @@
       </div>
       <div class="contact-primary-actions">
         <!--
-          Tombol edit/hapus hanya dirender untuk pemilik kontak. BE juga
-          memvalidasi ulang (POST /input mengembalikan 403 bila bukan pemilik),
+          Tombol edit/hapus mengikuti saklar menu + permissions dari BE. BE juga
+          memvalidasi ulang (POST /input mengembalikan 403 bila di luar cakupan),
           jadi walau tombol dipaksa tampil via DevTools, request-nya tetap ditolak.
         -->
-        <template v-if="isOwnActiveContact">
+        <template v-if="canEditActiveContact || canDeleteActiveContact">
           <button
-            v-if="canEditContact"
+            v-if="canEditActiveContact"
             class="profile-action profile-action--primary"
             type="button"
             @click="editContact"
@@ -123,7 +124,7 @@
             <vue-feather type="edit-2" size="14" />Edit
           </button>
           <button
-            v-if="canDeleteContact"
+            v-if="canDeleteActiveContact"
             class="contact-delete-button"
             type="button"
             title="Hapus kontak"
@@ -185,12 +186,11 @@
           <div class="col-md-6">
             <span>Email</span>
             <!--
-              Kontak milik user lain: tampilkan keterangan jelas bahwa email
-              disembunyikan, bukan nilai masked polos. Nilai BE tetap bisa
-              dilihat di DevTools (karena sudah bentuk "a......@gmail.com"),
-              tapi UI menjelaskan ke user kenapa data tidak bisa dibaca.
+              Tanpa hak lihat data sensitif: tampilkan keterangan jelas bahwa
+              email disembunyikan, bukan nilai masked polos (BE sudah mengirim
+              bentuk "a......@gmail.com"). Email kosong tetap tampil "-".
             -->
-            <template v-if="isOwnActiveContact">
+            <template v-if="canViewSensitiveActive || !hasActiveEmail">
               <strong>{{ contactState.activeContact.email || "-" }}</strong>
             </template>
             <div v-else class="sensitive-hidden-note">
@@ -204,7 +204,7 @@
           </div>
           <div class="col-12 contact-phone-field">
             <span>Nomor Telepon</span>
-            <template v-if="isOwnActiveContact">
+            <template v-if="canViewSensitiveActive || !contactPhoneNumbers.length">
               <div v-if="contactPhoneNumbers.length" class="row g-3 contact-phone-list">
                 <div
                   v-for="phone in contactPhoneNumbers"
@@ -550,7 +550,13 @@ import { useContact } from "@/store/contact";
 import { useHospitalStore } from "@/store/hospital";
 import type { Hospital } from "@/types/hospital";
 import { genderAvatarColorStyle, personInitials } from "@/utils/avatar";
-import { useContactPermissions } from "@/module/contacts/contactPermission";
+import {
+  contactRowCanDelete,
+  contactRowCanEdit,
+  contactRowCanViewSensitive,
+  isEmptyContactValue,
+  useContactPermissions,
+} from "@/module/contacts/contactPermission";
 import { useHospitalPermissions } from "@/module/rumahSakit/hospitalPermission";
 import { indonesianMobilePhoneError } from "@/utils/indonesianPhone";
 import GoogleMapView from "@/components/GoogleMapView.vue";
@@ -575,7 +581,7 @@ onMounted(() => {
 });
 
 async function deleteContact() {
-  if (!canDeleteContact.value) return;
+  if (!canDeleteActiveContact.value) return;
   const deleted = await contactStore.deleteContact();
   if (deleted) await router.push(routes.App.Contacts);
 }
@@ -585,15 +591,22 @@ const fullName = computed(() =>
 );
 
 /**
- * Pemilik kontak = user yang membuat kontak di DB (contacts.created_by).
- * BE menandai kontak milik sendiri via `is_own_contact`. Data legacy yang
- * belum punya flag ini dianggap milik sendiri (undefined → true) sehingga
- * kontak lama tidak kehilangan tombol edit tanpa alasan.
+ * Hak atas kontak aktif mengikuti `permissions` dari BE (cakupan di halaman
+ * Peran & Hak Akses), digabung saklar menu Kontak. Contoh: superadmin dengan
+ * cakupan "Superadmin" boleh edit/hapus & melihat data kontak milik user lain.
  */
-const isOwnActiveContact = computed(() => {
-  const value = contactState.value.activeContact?.isOwnContact;
-  return value !== false;
-});
+const canEditActiveContact = computed(
+  () => canEditContact.value && contactRowCanEdit(contactState.value.activeContact),
+);
+const canDeleteActiveContact = computed(
+  () => canDeleteContact.value && contactRowCanDelete(contactState.value.activeContact),
+);
+const canViewSensitiveActive = computed(() =>
+  contactRowCanViewSensitive(contactState.value.activeContact),
+);
+const hasActiveEmail = computed(
+  () => !isEmptyContactValue(contactState.value.activeContact?.email),
+);
 
 const contactOwnerLabel = computed(() => {
   const owner = contactState.value.activeContact?.owner?.trim();
