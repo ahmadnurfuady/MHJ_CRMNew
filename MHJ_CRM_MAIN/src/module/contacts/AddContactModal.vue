@@ -396,19 +396,19 @@ import { initSelectField } from "@/core/data/common";
 import { genderOptions } from "@/core/data/contactCrm";
 import { useCompanyRegions } from "@/composable/useCompanyRegions";
 import { usePhoneNumberList } from "@/composable/usePhoneNumberList";
+import { contactPhoneError } from "@/module/contacts/contactPhoneValidator";
 import { useProjectsByCompany } from "@/composable/useProjectsByCompany";
 import { INDONESIA_COUNTRY, useContact } from "@/store/contact";
 import { useAuthStore } from "@/store/auth";
 import { useProjectStore } from "@/store/project";
 import {
-  indonesianMobilePhoneError,
   sanitizeIndonesianPhoneInput,
 } from "@/utils/indonesianPhone";
 
 const requiredPhoneValidator = (value: string) =>
-  indonesianMobilePhoneError(value, true);
+  contactPhoneError(value, true);
 const optionalPhoneValidator = (value: string) =>
-  indonesianMobilePhoneError(value);
+  contactPhoneError(value);
 import {
   formatDistanceKm,
   geolocationErrorMessage,
@@ -617,6 +617,7 @@ watch(
 
 const { canAddPhone, addPhoneHint, addPhone, removePhone } = usePhoneNumberList(
   () => contactState.value.contactForm.phoneNumbers,
+  contactPhoneError,
 );
 
 async function confirmRemovePhone(index: number) {

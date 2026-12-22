@@ -16,13 +16,16 @@ export const MAX_PHONE_NUMBERS = 5
  * array di dalam store Pinia (`contactState.contactForm.phoneNumbers`) maupun
  * pada `ref` lokal komponen (`form.value.phoneNumbers`).
  */
-export function usePhoneNumberList(getPhones: () => InputField[]) {
+export function usePhoneNumberList(
+  getPhones: () => InputField[],
+  validatePhone = indonesianMobilePhoneError
+) {
   const phoneNumbers = computed(() => getPhones())
 
   /** Baris pertama yang belum terisi nomor valid; -1 bila semuanya valid. */
   const incompleteIndex = computed(() =>
     phoneNumbers.value.findIndex(
-      (phone) => indonesianMobilePhoneError(String(phone?.data ?? ''), true) !== ''
+      (phone) => validatePhone(String(phone?.data ?? ''), true) !== ''
     )
   )
 
@@ -45,7 +48,7 @@ export function usePhoneNumberList(getPhones: () => InputField[]) {
     const index = incompleteIndex.value
     if (index !== -1) {
       // Tandai baris yang menghalangi agar user tahu bagian mana yang harus dibetulkan.
-      phones[index].errorMessage = indonesianMobilePhoneError(
+      phones[index].errorMessage = validatePhone(
         String(phones[index]?.data ?? ''),
         true
       )

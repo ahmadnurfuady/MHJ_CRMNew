@@ -253,9 +253,7 @@
                   </div>
 
                   <div class="col-12">
-                    <label class="form-label"
-                      >Kontak Person <span class="txt-danger">*</span></label
-                    >
+                    <label class="form-label">Kontak Person</label>
                     <Select
                       v-model="form.contact"
                       :options="availableContacts"
@@ -263,6 +261,7 @@
                       display-key="label"
                       get-value-key="value"
                       :multi-select="true"
+                      :required="false"
                       :form-submitted="formSubmitted"
                       :removable-tags="true"
                     />
@@ -298,8 +297,6 @@
                               formSubmitted && Boolean(scheduleValidationMessage),
                           }"
                           type="date"
-                          :min="minimumScheduleDate"
-                          @focus="refreshMinimumSchedule"
                         />
                       </div>
                       <div class="col-sm-5">
@@ -948,12 +945,6 @@ function toLocalDateTimeValue(date: Date) {
   return date.toISOString().slice(0, 16);
 }
 
-function currentScheduleMinimum() {
-  const date = new Date();
-  date.setSeconds(0, 0);
-  return toLocalDateTimeValue(date);
-}
-
 function defaultSchedule() {
   // Otomatis terisi waktu user saat membuka form (tetap bisa diubah).
   return toLocalDateTimeValue(new Date());
@@ -1001,11 +992,8 @@ const isTaskNameEditable = ref(false);
 const hasManualTaskName = ref(false);
 const manualTaskName = ref("");
 const formSubmitted = ref(false);
-const minimumSchedule = ref(currentScheduleMinimum());
-
 // UI memisah tanggal & jam, tapi sumber kebenarannya tetap satu string
 // `form.scheduledAt` (YYYY-MM-DDTHH:mm) supaya validasi & submit tidak berubah.
-const minimumScheduleDate = computed(() => minimumSchedule.value.split("T")[0] ?? "");
 const scheduleDate = computed({
   get: () => form.scheduledAt.split("T")[0] ?? "",
   set: (value: string) => {
@@ -1017,7 +1005,7 @@ const scheduleDate = computed({
 function applyScheduleTime(hour: number, minute: number) {
   const hh = String(Math.min(Math.max(hour, 0), 23)).padStart(2, "0");
   const mm = String(Math.min(Math.max(minute, 0), 59)).padStart(2, "0");
-  const date = form.scheduledAt.split("T")[0] || minimumScheduleDate.value;
+  const date = form.scheduledAt.split("T")[0] || defaultSchedule().split("T")[0];
   form.scheduledAt = date ? `${date}T${hh}:${mm}` : "";
 }
 const scheduleHour = computed(() => {
@@ -1087,10 +1075,6 @@ let cameraStream: MediaStream | null = null;
 let addressRequestId = 0;
 let projectConfirmationRequestId = 0;
 let restoringProjectSelection = false;
-
-function refreshMinimumSchedule() {
-  minimumSchedule.value = currentScheduleMinimum();
-}
 
 function normalizeRelation(value: string) {
   return value.trim().toLocaleLowerCase("id-ID");
@@ -2159,7 +2143,6 @@ function validateForm() {
   const errors: string[] = [];
   const categoryMissing = !form.category.selected;
   const projectMissing = form.hasProject && !selectedProject.value;
-  const contactMissing = !selectedContacts.value.length;
   const divisionMissing =
     !isAppSpecialistProject.value && !noDivision.value && !selectedDivisions.value.length;
   const productMissing =
@@ -2180,7 +2163,6 @@ function validateForm() {
       ? "Serial number wajib dipilih."
       : "Peluang wajib dipilih."
     : "";
-  form.contact.errorMessage = contactMissing ? "Kontak wajib dipilih." : "";
   form.divisions.errorMessage = divisionMissing ? "Divisi wajib dipilih." : "";
   form.products.errorMessage = productMissing ? "Product wajib dipilih." : "";
   form.pipeline.errorMessage = pipelineMissing
@@ -2200,7 +2182,6 @@ function validateForm() {
         : "Peluang wajib dipilih.",
     );
   if (hospitalMissing) errors.push("Faskes wajib dipilih.");
-  if (contactMissing) errors.push("Kontak wajib dipilih.");
   if (scheduleValidationMessage.value)
     errors.push(scheduleValidationMessage.value);
   if (divisionMissing) errors.push("Minimal satu divisi wajib dipilih.");
@@ -2215,7 +2196,6 @@ function validateForm() {
 
 async function submitTask() {
   if (isEditing.value ? !canEditTask.value : !canAddTask.value) return;
-  refreshMinimumSchedule();
   formSubmitted.value = true;
   const errors = validateForm();
   if (errors.length) {
@@ -2377,7 +2357,6 @@ async function handleModalShow() {
     }
     return;
   }
-  refreshMinimumSchedule();
   // Siapkan lokasi watermark begitu form dibuka (baik tugas baru maupun edit).
   void primePhotoLocation();
   // Muat opsi dropdown form tepat saat modal dibuka. Untuk tugas baru tidak perlu

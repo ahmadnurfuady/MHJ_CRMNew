@@ -376,6 +376,7 @@ import { initInputField, initSelectField } from "@/core/data/common";
 import { genderOptions } from "@/core/data/contactCrm";
 import { useCompanyRegions } from "@/composable/useCompanyRegions";
 import { usePhoneNumberList } from "@/composable/usePhoneNumberList";
+import { contactPhoneError } from "@/module/contacts/contactPhoneValidator";
 import { useProjectsByCompany } from "@/composable/useProjectsByCompany";
 import { useUserLocation } from "@/composable/useUserLocation";
 import {
@@ -386,7 +387,6 @@ import {
 import { useHospitalStore } from "@/store/hospital";
 import { useProjectStore } from "@/store/project";
 import {
-  indonesianMobilePhoneError,
   normalizeIndonesianMobilePhone,
   sanitizeIndonesianPhoneInput,
   splitPhoneNumbers,
@@ -448,9 +448,9 @@ const pinUpdating = ref(false);
 let suppressNextAddressSearch = false;
 const { ensureLocation } = useUserLocation();
 const requiredPhoneValidator = (value: string) =>
-  indonesianMobilePhoneError(value, true);
+  contactPhoneError(value, true);
 const optionalPhoneValidator = (value: string) =>
-  indonesianMobilePhoneError(value);
+  contactPhoneError(value);
 // Lookup langsung dari API (GET /api/contact/company & GET /api/contact/project), lihat fetchContactLookups.
 const companyOptions = computed(() => contactApi.value.companyLookup);
 const projectOptions = computed(() => contactApi.value.projectLookup);
@@ -543,6 +543,7 @@ function nullableNumber(value: unknown): number | null {
 
 const { canAddPhone, addPhoneHint, addPhone, removePhone } = usePhoneNumberList(
   () => form.value.phoneNumbers,
+  contactPhoneError,
 );
 
 async function confirmRemovePhone(index: number) {
@@ -949,7 +950,7 @@ async function save() {
 
   let phoneNumbersValid = true;
   form.value.phoneNumbers.forEach((phone, index) => {
-    phone.errorMessage = indonesianMobilePhoneError(phone.data, index === 0);
+    phone.errorMessage = contactPhoneError(phone.data, index === 0);
     if (phone.errorMessage) phoneNumbersValid = false;
   });
 
