@@ -75,6 +75,28 @@ export interface SaveCommentPayload {
   /** ID komentar untuk aksi update ('U'); kosong untuk insert ('I'). */
   idnote?: number | null
   choice?: 'I' | 'U' | 'D'
+  /** Id user yang di-mention (@nama); BE mengirim notif ke mereka. */
+  mentionedUserIds?: number[]
+}
+
+export interface MentionUser {
+  id: number
+  label: string
+}
+
+/**
+ * GET /api/history/mentionusers?project_id=X — kandidat mention untuk peluang X
+ * (hirarki jabatan dua arah + cabang user, divisi peluang, tipe marketing faskes).
+ */
+export async function fetchMentionUsers(projectId: number): Promise<MentionUser[]> {
+  const response = await api.getbydata<Array<{ value: number | string; label: string | null }>>(
+    '/history/mentionusers',
+    { project_id: projectId },
+  )
+  const rows = Array.isArray(response.data) ? response.data : []
+  return rows
+    .map((row) => ({ id: Number(row.value), label: String(row.label ?? '').trim() }))
+    .filter((row) => row.id > 0 && row.label !== '')
 }
 
 /** POST /api/history/inputnote (multipart). */
@@ -86,6 +108,7 @@ export async function saveComment(payload: SaveCommentPayload): Promise<void> {
   form.append('noteable_id', String(payload.parentId))
   form.append('body', payload.body)
   form.append('visibility', String(payload.visibility ?? 0))
+  payload.mentionedUserIds?.forEach((id) => form.append('mentioned_user_ids[]', String(id)))
 
   if (payload.existingAttachments?.length) {
     form.append('existing_attachments', JSON.stringify(payload.existingAttachments))

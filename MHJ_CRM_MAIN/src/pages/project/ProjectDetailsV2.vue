@@ -374,14 +374,14 @@
                   <div class="comment-item__meta"><time :datetime="group.messages[0]!.createdAt">{{ commentClock(group.messages[0]!.createdAt) }}</time><strong>Anda</strong></div>
                   <div v-for="comment in group.messages" :key="comment.id" class="comment-item__message">
                     <button type="button" class="comment-delete" aria-label="Hapus komentar" :disabled="deletingId === comment.id" @click="handleDelete(comment)"><vue-feather type="trash-2" size="14" /></button>
-                    <p class="comment-bubble">{{ comment.body }}</p>
+                    <p class="comment-bubble"><template v-for="(part, index) in commentSegments(comment.body)" :key="index"><strong v-if="part.mention" class="comment-mention">{{ part.text }}</strong><template v-else>{{ part.text }}</template></template></p>
                   </div>
                 </div>
                 <template v-else>
                   <span class="comment-avatar" aria-hidden="true">{{ contactInitials(group.messages[0]!.authorName) }}</span>
                   <div class="comment-item__content">
                     <div class="comment-item__meta"><strong>{{ group.messages[0]!.authorName }}</strong><time :datetime="group.messages[0]!.createdAt">{{ commentClock(group.messages[0]!.createdAt) }}</time></div>
-                    <p v-for="comment in group.messages" :key="comment.id" class="comment-bubble">{{ comment.body }}</p>
+                    <p v-for="comment in group.messages" :key="comment.id" class="comment-bubble"><template v-for="(part, index) in commentSegments(comment.body)" :key="index"><strong v-if="part.mention" class="comment-mention">{{ part.text }}</strong><template v-else>{{ part.text }}</template></template></p>
                   </div>
                 </template>
               </div>
@@ -389,9 +389,16 @@
             <p v-else class="comment-empty">Belum ada komentar pada peluang ini.</p>
             <form class="comment-form" @submit.prevent="addComment">
               <span class="comment-avatar" aria-hidden="true">{{ contactInitials(currentUser) }}</span>
-              <input v-model.trim="newComment" type="text" placeholder="Tambahkan komentar..." aria-label="Komentar baru" :disabled="submitting" />
-              <button type="submit" :disabled="!newComment || submitting">{{ submitting ? '...' : 'Kirim' }}</button>
+              <input ref="commentInput" v-model="newComment" type="text" placeholder="Tambahkan komentar... (ketik @ untuk menyebut)" aria-label="Komentar baru" :disabled="submitting" @input="onCommentInput" @click="onCommentInput" @keydown="onCommentKeydown" @blur="closeMentionList" />
+              <button type="submit" :disabled="!newComment.trim() || submitting">{{ submitting ? '...' : 'Kirim' }}</button>
             </form>
+            <!-- Saran mention tampil di dalam kartu (di bawah input), bukan melayang,
+                 supaya tidak terpotong overflow kartu / menutupi komentar. -->
+            <ul v-if="mentionOptions.length" ref="mentionMenu" class="dropdown-menu show comment-mention-menu" role="listbox">
+              <li v-for="(option, index) in mentionOptions" :key="option.id">
+                <a class="dropdown-item" :class="{ active: index === mentionIndex }" href="#" role="option" @mouseenter="mentionIndex = index" @mousedown.prevent="selectMention(option)">{{ option.label }}</a>
+              </li>
+            </ul>
           </div>
         </article>
       </section>
@@ -413,7 +420,7 @@ import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { getApiErrorMessage, isRecord, type Dict } from '@/api/response'
 import ActivityTimeline from '@/components/shared/ActivityTimeline.vue'
-import { fetchComments, saveComment, deleteComment, type Comment } from '@/services/commentService'
+import { fetchComments, saveComment, deleteComment, fetchMentionUsers, type Comment, type MentionUser } from '@/services/commentService'
 import { useAuthStore } from '@/store/auth'
 import { projectStageColor } from '@/core/data/project'
 import { usePageBackHandler, usePageTitle } from '@/composable/usePageHeader'
@@ -459,6 +466,18 @@ const { selectedDetail, selectedItem, selectedTasks, loading } = storeToRefs(sto
 
 const activeTab = ref<'info' | 'activity' | 'order-status'>('info')
 const newComment = ref('')
+// ─── Mention (@nama) di komentar ─────────────────────────────────────
+// Daftar user aktif dimuat sekali; user terpilih dicatat agar id-nya ikut
+// dikirim (BE mengirim notif "Anda disebut ..." ke mereka).
+const commentInput = ref<HTMLInputElement | null>(null)
+const mentionMenu = ref<HTMLUListElement | null>(null)
+const mentionUsers = ref<MentionUser[]>([])
+let mentionUsersRequest: Promise<void> | null = null
+let mentionUsersProjectId: number | null = null
+const mentionQuery = ref<string | null>(null)
+const mentionStart = ref(-1)
+const mentionIndex = ref(0)
+const selectedMentions = ref<MentionUser[]>([])
 const comments = ref<Comment[]>([])
 const loadingComments = ref(false)
 const commentsError = ref('')
@@ -758,7 +777,109 @@ function taskAssignee(task: Dict): string {
   return firstText(task, ['assigned_to_name', 'owner_name', 'pic_name', 'assignee_name'])
 }
 
+// Kandidat mention bergantung pada peluang (divisi & tipe faskes), jadi
+// dimuat ulang saat pindah ke peluang lain.
+function loadMentionUsers(): Promise<void> {
+  const id = detailId.value
+  if (!id) return Promise.resolve()
+  if (mentionUsersProjectId !== id) {
+    mentionUsersProjectId = id
+    mentionUsers.value = []
+    selectedMentions.value = []
+    mentionUsersRequest = null
+  }
+  mentionUsersRequest ??= fetchMentionUsers(id)
+    .then((users) => { if (id === detailId.value) mentionUsers.value = users })
+    .catch(() => { mentionUsersRequest = null })
+  return mentionUsersRequest
+}
+
+const mentionOptions = computed<MentionUser[]>(() => {
+  if (mentionQuery.value === null) return []
+  const query = mentionQuery.value.toLowerCase()
+  return mentionUsers.value.filter((option) => option.label.toLowerCase().includes(query)).slice(0, 30)
+})
+
+/** Cari "@kata" yang sedang diketik tepat sebelum kursor. */
+function onCommentInput(): void {
+  const input = commentInput.value
+  const caret = input?.selectionStart ?? newComment.value.length
+  const before = newComment.value.slice(0, caret)
+  const at = before.lastIndexOf('@')
+  const query = at >= 0 ? before.slice(at + 1) : ''
+  const validStart = at >= 0 && (at === 0 || /\s/.test(before.charAt(at - 1)))
+  if (!validStart || query.length > 40 || /\s{2}|\n/.test(query)) {
+    closeMentionList()
+    return
+  }
+  void loadMentionUsers()
+  mentionStart.value = at
+  mentionQuery.value = query
+  mentionIndex.value = 0
+}
+
+function closeMentionList(): void {
+  mentionQuery.value = null
+  mentionStart.value = -1
+}
+
+function selectMention(option: MentionUser): void {
+  if (mentionStart.value < 0) return
+  const caret = commentInput.value?.selectionStart ?? newComment.value.length
+  const inserted = `@${option.label} `
+  newComment.value = newComment.value.slice(0, mentionStart.value) + inserted + newComment.value.slice(caret)
+  if (!selectedMentions.value.some((item) => item.id === option.id)) {
+    selectedMentions.value = [...selectedMentions.value, option]
+  }
+  const position = mentionStart.value + inserted.length
+  closeMentionList()
+  requestAnimationFrame(() => commentInput.value?.setSelectionRange(position, position))
+}
+
+function onCommentKeydown(event: KeyboardEvent): void {
+  if (!mentionOptions.value.length) return
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault()
+    const total = mentionOptions.value.length
+    mentionIndex.value = (mentionIndex.value + (event.key === 'ArrowDown' ? 1 : total - 1)) % total
+    // Jaga item aktif tetap terlihat di daftar yang bisa di-scroll.
+    requestAnimationFrame(() => {
+      mentionMenu.value?.children[mentionIndex.value]?.scrollIntoView({ block: 'nearest' })
+    })
+  } else if (event.key === 'Enter' || event.key === 'Tab') {
+    event.preventDefault()
+    const option = mentionOptions.value[mentionIndex.value]
+    if (option) selectMention(option)
+  } else if (event.key === 'Escape') {
+    closeMentionList()
+  }
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/** Pecah isi komentar supaya "@Nama" user yang dikenal tampil tebal (tanpa v-html). */
+function commentSegments(body: string): Array<{ text: string; mention: boolean }> {
+  const names = [...mentionUsers.value.map((option) => option.label), user.value?.name ?? '']
+    .filter((name) => name.trim() !== '')
+    .sort((a, b) => b.length - a.length)
+  if (!names.length || !body.includes('@')) return [{ text: body, mention: false }]
+  const pattern = new RegExp(`@(?:${names.map(escapeRegExp).join('|')})`, 'g')
+  const parts: Array<{ text: string; mention: boolean }> = []
+  let last = 0
+  for (const match of body.matchAll(pattern)) {
+    const start = match.index ?? 0
+    if (start > last) parts.push({ text: body.slice(last, start), mention: false })
+    parts.push({ text: match[0], mention: true })
+    last = start + match[0].length
+  }
+  if (last < body.length) parts.push({ text: body.slice(last), mention: false })
+  return parts
+}
+
 async function loadComments(): Promise<void> {
+  void loadMentionUsers()
   const id = detailId.value
   if (!id) { comments.value = []; return }
   loadingComments.value = true
@@ -792,8 +913,14 @@ async function addComment(): Promise<void> {
   if (!message || !id || submitting.value) return
   submitting.value = true
   try {
-    await saveComment({ parentType: 'project', parentId: id, body: message })
+    // Hanya mention yang teks "@Nama"-nya masih ada di komentar yang dikirim.
+    const mentionedUserIds = selectedMentions.value
+      .filter((option) => message.includes(`@${option.label}`))
+      .map((option) => option.id)
+    await saveComment({ parentType: 'project', parentId: id, body: message, mentionedUserIds })
     newComment.value = ''
+    selectedMentions.value = []
+    closeMentionList()
     await loadComments()
   } catch {
     void Swal.fire({ icon: 'error', title: 'Gagal mengirim komentar' })
@@ -895,6 +1022,14 @@ watch(() => [activeTab.value, detailId.value], () => {
 .comment-form { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
 .comment-form input { min-width: 0; padding: 10px 14px; border: 1px solid #dce1e6; border-radius: 999px; outline: none; font-size: 13px; }
 .comment-form input { width: 100%; }
+/* Daftar mention: ikut alur kartu, maks. ~5 baris lalu scroll. */
+.comment-mention-menu { position: static; float: none; width: calc(100% - 44px); max-height: 190px; margin: 8px 0 0 44px; overflow-y: auto; transform: none; }
+.comment-mention-menu .dropdown-item { cursor: pointer; }
+/* Sorotan biru primary pada item aktif; mouse (mouseenter) & panah atas/bawah
+   sama-sama menggeser item aktif, jadi sorotan selalu satu. */
+.comment-mention-menu .dropdown-item.active { color: var(--app-primary, #18a6e4) !important; background-color: rgba(var(--app-primary-rgb, 24, 166, 228), .12) !important; }
+:global(body.dark-only) .comment-mention-menu .dropdown-item.active { color: var(--mhj-dark-text, #e6edf2) !important; background-color: rgba(var(--app-primary-rgb, 24, 166, 228), .16) !important; }
+.comment-mention { font-weight: 600; }
 .comment-form input:focus { border-color: var(--opportunity-blue); }
 .comment-form button { border: 0; color: var(--opportunity-blue); background: transparent; font-size: 12px; font-weight: 600; }
 .comment-form button:disabled { opacity: .45; }
