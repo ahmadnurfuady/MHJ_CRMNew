@@ -549,8 +549,8 @@ onMounted(async () => {
 
 async function handleSave() {
   if (!canAddContact.value) return;
-  const created = await saveContact();
-  if (created) emit("saved", created);
+  // Emit lewat callback (dipanggil store sebelum modal ditutup/unmount).
+  await saveContact((created) => emit("saved", created));
 }
 
 const cityOptions = computed(

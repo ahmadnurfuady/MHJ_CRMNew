@@ -1583,7 +1583,10 @@ export const useContact = defineStore("contact", () => {
     contactState.formSubmitted = false;
   }
 
-  async function saveContact() {
+  // `onCreated` dipanggil SEBELUM modal ditutup: menutup modal meng-unmount
+  // AddContactModal (v-if), dan Vue 3.5 membuang emit dari komponen yang sudah
+  // unmount, sehingga event `saved` ke form pemanggil (Tugas/Peluang/Faskes) hilang.
+  async function saveContact(onCreated?: (contact: Contact) => void) {
     if (!canContact("tambah")) return;
     contactState.formSubmitted = true;
 
@@ -1676,6 +1679,7 @@ export const useContact = defineStore("contact", () => {
         created_by: nullableId(formData.owner),
       };
       const created = await createRemoteContact(payload);
+      if (created) onCreated?.(created);
 
       contactState.openAddContactModal = false;
       contactState.contactForm = createContactForm();
