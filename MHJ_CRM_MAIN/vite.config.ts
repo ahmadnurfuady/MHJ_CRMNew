@@ -2,7 +2,7 @@ import { fileURLToPath, URL } from "node:url";
 import { readdirSync, readFileSync, watch } from "node:fs";
 import { join, relative } from "node:path";
 
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import vue from "@vitejs/plugin-vue";
 import vueDevTools from "vite-plugin-vue-devtools";
 
@@ -85,10 +85,18 @@ const globalFontSizeOffsetPlugin = {
 };
 
 // https://vite.dev/config/
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, mode }) => {
+  // White-label: judul tab dari env (.env / .env.idm)
+  const env = loadEnv(mode, process.cwd(), "VITE_");
+  const appTitle = `${env.VITE_APP_NAME || "MHJ CRM"} - ${env.VITE_COMPANY_NAME || "PT. Mulya Husada Jaya"}`;
+  const brandHtmlPlugin = {
+    name: "brand-html",
+    transformIndexHtml: (html: string) => html.replace(/%APP_TITLE%/g, appTitle),
+  };
+  return {
   base: "/",
   // devtools hanya saat dev, tidak ikut build production
-  plugins: [inlineMhjIconsPlugin, vue(), ...(command === "serve" ? [vueDevTools()] : [])],
+  plugins: [brandHtmlPlugin, inlineMhjIconsPlugin, vue(), ...(command === "serve" ? [vueDevTools()] : [])],
   resolve: {
     extensions: ['.ts', '.vue', '.js', '.mjs', '.tsx', '.jsx', '.json'],
     alias: {
@@ -112,4 +120,5 @@ export default defineConfig(({ command }) => ({
     reportCompressedSize: false,
     chunkSizeWarningLimit: 3000,
   },
-}));
+  };
+});

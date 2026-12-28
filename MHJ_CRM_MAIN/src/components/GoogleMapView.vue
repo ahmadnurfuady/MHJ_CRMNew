@@ -58,6 +58,7 @@
 
 <script setup lang="ts">
 /// <reference types="google.maps" />
+import { brand } from '@/config/brand'
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { GoogleMap, AdvancedMarker, Circle, Polygon } from 'vue3-google-map'
 import { MarkerClusterer } from '@googlemaps/markerclusterer'
@@ -194,7 +195,7 @@ async function syncClusterMarkers() {
 
 // Warna tiap marker, dipakai renderer cluster agar warna cluster sama dengan legenda.
 const markerColors = new WeakMap<object, string>()
-const DEFAULT_CLUSTER_COLOR = '#18a6e4'
+const DEFAULT_CLUSTER_COLOR = brand.primaryColor
 
 /**
  * Cluster berbentuk donat: tiap irisan = proporsi warna marker di dalamnya

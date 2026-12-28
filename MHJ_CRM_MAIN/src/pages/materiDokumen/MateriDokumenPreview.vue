@@ -98,7 +98,7 @@
 
             <header class="paper-header">
               <div class="paper-brand">
-                <span class="paper-brand__mark">MHJ</span>
+                <span class="paper-brand__mark">{{ brand.shortName }}</span>
                 <div>
                   <strong>PT. Mitra Husada Jaya</strong>
                   <small>Solusi Peralatan Kesehatan Terpercaya</small>
@@ -189,7 +189,7 @@
             </section>
 
             <footer class="paper-footer">
-              <span>MHJ/PRICE/Q2/2026-0512</span>
+              <span>{{ brand.shortName }}/PRICE/Q2/2026-0512</span>
               <strong>DOKUMEN INTERNAL - DILARANG MENYEBARLUASKAN</strong>
               <span>Halaman 1 dari 1</span>
             </footer>
@@ -201,6 +201,7 @@
 </template>
 
 <script setup lang="ts">
+import { brand } from '@/config/brand'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -689,7 +690,7 @@ function goBack() {
 
 .paper-notes {
   margin-top: 25px;
-  border-left: 3px solid #18a6e4;
+  border-left: 3px solid var(--app-primary, #18a6e4);
   padding: 2px 0 2px 15px;
 }
 

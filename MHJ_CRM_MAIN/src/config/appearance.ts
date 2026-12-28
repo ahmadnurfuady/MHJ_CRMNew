@@ -1,3 +1,5 @@
+import { brand } from './brand'
+
 export interface FontOption {
   label: string
   value: string
@@ -16,6 +18,7 @@ export const MAX_FONT_SIZE_OFFSET = 6
 export const FONT_SIZE_STEP = 2
 
 export const fontOptions: FontOption[] = [
+  { label: 'Plus Jakarta Sans', value: 'Plus Jakarta Sans', cssFamily: "'Plus Jakarta Sans', sans-serif" },
   { label: 'Montserrat', value: 'Montserrat', cssFamily: "'Montserrat', sans-serif" },
   { label: 'Inter', value: 'Inter', cssFamily: "'Inter', sans-serif" },
   { label: 'Poppins', value: 'Poppins', cssFamily: "'Poppins', sans-serif" },
@@ -23,9 +26,10 @@ export const fontOptions: FontOption[] = [
 ]
 
 export const defaultAppearance: AppearanceSettings = {
-  primaryColor: '#18A6E4',
-  secondaryColor: '#032A4E',
-  fontFamily: 'Montserrat',
+  // Default per klien dari env (src/config/brand.ts)
+  primaryColor: brand.primaryColor,
+  secondaryColor: brand.secondaryColor,
+  fontFamily: brand.fontFamily,
   fontSizeOffset: 2,
 }
 

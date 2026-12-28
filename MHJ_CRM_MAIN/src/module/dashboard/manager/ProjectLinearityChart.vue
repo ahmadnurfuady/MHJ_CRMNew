@@ -24,6 +24,7 @@
 </template>
 
 <script setup lang="ts">
+import { brand } from '@/config/brand'
 import { computed } from 'vue'
 
 import type { ProjectLinearityData, ProjectLinearityPoint } from '@/services/analyticsService'
@@ -63,7 +64,7 @@ const chartSeries = computed(() => [
 
 const chartOptions = computed(() => ({
   chart: { toolbar: { show: false }, zoom: { enabled: false }, fontFamily: 'inherit' },
-  colors: ['#18a6e4', '#032a4e'],
+  colors: [brand.primaryColor, brand.secondaryColor],
   stroke: { width: [0, 3], curve: 'smooth' as const },
   plotOptions: { bar: { columnWidth: '42%', borderRadius: 6 } },
   dataLabels: { enabled: false },

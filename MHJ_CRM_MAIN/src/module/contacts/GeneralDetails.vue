@@ -222,7 +222,7 @@
                         <SolarIcon
                           name="phone"
                           :size="16"
-                          color="#18A6E4"
+                          color="var(--app-primary, #18A6E4)"
                         />
                       </a>
                       <a

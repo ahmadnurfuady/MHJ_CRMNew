@@ -9,6 +9,7 @@ import {
   getFontOption,
   normalizeFontSizeOffset,
 } from '@/config/appearance'
+import { brandTokenCss } from '@/config/brand'
 
 export const useLayout = defineStore('layout', () => {
   type LayoutType = 'ltr' | 'rtl' | 'box-layout'
@@ -92,6 +93,7 @@ export const useLayout = defineStore('layout', () => {
             --color-primary-wash: var(--app-primary-wash);
             --color-secondary-cyan: var(--app-secondary);
             --bg-sidebar: var(--app-primary);
+            ${brandTokenCss()}
             --font-family: var(--app-font-family);
             --bs-primary: var(--app-primary);
             --bs-primary-rgb: var(--app-primary-rgb);

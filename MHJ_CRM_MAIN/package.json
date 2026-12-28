@@ -8,7 +8,9 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:idm": "vite --mode idm",
     "build": "run-s type-check \"build-only {@}\" --",
+    "build:idm": "run-s type-check \"build-only --mode idm\"",
     "preview": "vite preview",
     "build-only": "vite build",
     "firebase:configure-web": "node scripts/configure-firebase-web.mjs",

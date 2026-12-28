@@ -10,7 +10,7 @@
       </div>
       <div>
         <span class="promo-catalog__eyebrow">INFORMASI TERBARU</span>
-        <h1>Promo MHJ</h1>
+        <h1>Promo {{ brand.shortName }}</h1>
         <p>Temukan penawaran dan informasi promo terbaru untuk mendukung aktivitasmu.</p>
       </div>
       <span v-if="counts" class="promo-catalog__total">{{ counts.all }} promo</span>
@@ -195,6 +195,7 @@
 </template>
 
 <script setup lang="ts">
+import { brand } from '@/config/brand'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import ListPagination from '@/components/shared/ListPagination.vue'

@@ -48,7 +48,7 @@
 
       <div class="promo-detail__layout">
         <main class="promo-detail__main">
-          <span class="promo-detail__eyebrow">PROMO MHJ</span>
+          <span class="promo-detail__eyebrow">PROMO {{ brand.shortName.toUpperCase() }}</span>
           <h1>{{ promo.title }}</h1>
           <div class="promo-detail__divider"></div>
           <h2>Informasi Promo</h2>
@@ -83,6 +83,7 @@
 </template>
 
 <script setup lang="ts">
+import { brand } from '@/config/brand'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 

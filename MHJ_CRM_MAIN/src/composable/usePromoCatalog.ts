@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand'
 import { computed, ref } from 'vue'
 
 import {
@@ -42,7 +43,7 @@ function booleanValue(value: boolean | number): boolean {
 function normalizePromo(promo: PromoApiItem): PromoCatalogItem {
   return {
     id: Number(promo.id),
-    title: String(promo.title || 'Promo MHJ'),
+    title: String(promo.title || `Promo ${brand.shortName}`),
     content: String(promo.content || ''),
     imageUrl: String(promo.image_url || promo.image_path || ''),
     isPublished: booleanValue(promo.is_active),

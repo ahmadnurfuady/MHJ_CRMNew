@@ -16,7 +16,9 @@ COPY . .
 # build app for production with minification
 # naikkan batas heap Node agar build tidak "JavaScript heap out of memory"
 ENV NODE_OPTIONS=--max-old-space-size=6144
-RUN npm run build
+# BUILD_MODE=idm untuk klien IDM (butuh file .env.idm)
+ARG BUILD_MODE=production
+RUN npm run build -- --mode $BUILD_MODE
 
 FROM nginx AS production-stage
 EXPOSE 3000

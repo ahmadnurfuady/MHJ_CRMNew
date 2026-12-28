@@ -12,6 +12,19 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_MEASUREMENT_ID?: string
   readonly VITE_FIREBASE_VAPID_KEY?: string
   readonly VITE_FCM_TOKEN_ENDPOINT?: string
+  // White-label (lihat src/config/brand.ts)
+  readonly VITE_APP_NAME?: string
+  readonly VITE_BRAND_SHORT?: string
+  readonly VITE_COMPANY_NAME?: string
+  readonly VITE_BRAND_LOGO_DIR?: string
+  readonly VITE_BRAND_PRIMARY?: string
+  readonly VITE_BRAND_SECONDARY?: string
+  readonly VITE_BRAND_FONT?: string
+  readonly VITE_BRAND_BORDER?: string
+  readonly VITE_BRAND_TEXT_MUTED?: string
+  readonly VITE_BRAND_BACKGROUND?: string
+  readonly VITE_BRAND_BUTTON_RADIUS?: string
+  readonly VITE_BRAND_CARD_RADIUS?: string
 }
 
 interface ImportMeta {

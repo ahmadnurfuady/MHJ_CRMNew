@@ -1,3 +1,4 @@
+import { brand, appTitle } from '@/config/brand'
 import { createRouter, createWebHistory } from 'vue-router'
 import { routes } from './routes'
 import { canAccessRoute } from '@/utils/permission'
@@ -1901,9 +1902,11 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   // ── Judul halaman dinamis ──
   if (typeof to.meta.title === 'string') {
-    document.title = to.meta.title.replace(/Riho - Premium Vue Admin Template/g, 'MHJ CRM')
+    document.title = to.meta.title
+      .replace(/Riho - Premium Vue Admin Template/g, brand.appName)
+      .replace(/MHJ CRM/g, brand.appName)
   } else {
-    document.title = 'MHJ CRM - PT. Mulya Husada Jaya'
+    document.title = appTitle
   }
 
   const token = localStorage.getItem('token')

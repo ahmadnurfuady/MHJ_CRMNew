@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand'
 import type { TaskDetails } from '@/types/tasks'
 import type { Projects } from '@/types/project'
 
@@ -125,5 +126,5 @@ export function entryAccent(entry: CalendarEntry): string {
   if (entry.kind === 'project') {
     return '#10b981'
   }
-  return '#18a6e4'
+  return brand.primaryColor
 }

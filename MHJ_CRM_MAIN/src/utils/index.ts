@@ -12,6 +12,11 @@ export function getImages(path: string) {
     return path
   }
   const base = import.meta.env.BASE_URL
+  // White-label: logo/* diarahkan ke folder logo klien (VITE_BRAND_LOGO_DIR)
+  const logoDir = import.meta.env.VITE_BRAND_LOGO_DIR
+  if (logoDir && logoDir !== 'logo' && /^\/?logo\//.test(path)) {
+    path = path.replace(/^\/?logo\//, `${logoDir}/`)
+  }
 
   return `${base}images/${path.replace(/^\/+/, '')}`
 }

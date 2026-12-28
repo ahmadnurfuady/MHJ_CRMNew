@@ -146,12 +146,12 @@
 
               <fieldset class="option-group">
                 <legend>Biaya pengiriman</legend>
-                <label><input v-model="form.shippingCostBearer" type="radio" value="mhj" />Ditanggung MHJ</label>
+                <label><input v-model="form.shippingCostBearer" type="radio" value="mhj" />Ditanggung {{ brand.shortName }}</label>
                 <label><input v-model="form.shippingCostBearer" type="radio" value="customer" />Ditanggung pelanggan</label>
               </fieldset>
               <fieldset class="option-group">
                 <legend>Biaya asuransi</legend>
-                <label><input v-model="form.insuranceCostBearer" type="radio" value="mhj" />Ditanggung MHJ</label>
+                <label><input v-model="form.insuranceCostBearer" type="radio" value="mhj" />Ditanggung {{ brand.shortName }}</label>
                 <label><input v-model="form.insuranceCostBearer" type="radio" value="customer" />Ditanggung pelanggan</label>
               </fieldset>
               <fieldset class="option-group full-column option-group--inline">
@@ -320,6 +320,7 @@
 </template>
 
 <script setup lang="ts">
+import { brand } from '@/config/brand'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import Swal from 'sweetalert2'
 
@@ -638,7 +639,7 @@ function formatCurrency(value: number): string {
 }
 
 function bearerLabel(value: string): string {
-  if (value === 'mhj') return 'Ditanggung MHJ'
+  if (value === 'mhj') return `Ditanggung ${brand.shortName}`
   if (value === 'customer') return 'Ditanggung pelanggan'
   return ''
 }

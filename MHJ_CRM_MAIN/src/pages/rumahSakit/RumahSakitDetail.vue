@@ -23,8 +23,8 @@
             <SolarIcon
               name="hospital"
               :size="32"
-              color="#18A6E4"
-              secondary-color="#18A6E4"
+              color="var(--app-primary, #18A6E4)"
+              secondary-color="var(--app-primary, #18A6E4)"
               :secondary-opacity="1"
             />
           </div>
@@ -65,8 +65,8 @@
           <button class="profile-link" type="button" @click="openProfile">
             <SolarIcon
               name="hospital"
-              color="#18A6E4"
-              secondary-color="#18A6E4"
+              color="var(--app-primary, #18A6E4)"
+              secondary-color="var(--app-primary, #18A6E4)"
               :secondary-opacity="1"
             />
             <span class="profile-link-text">Profil Faskes</span
