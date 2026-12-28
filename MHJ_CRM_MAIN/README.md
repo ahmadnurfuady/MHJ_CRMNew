@@ -74,7 +74,7 @@ Semua kunci di bawah ini opsional. Kunci yang tidak diisi memakai nilai MHJ.
 
 ### Logo
 
-Folder `public/images/<VITE_BRAND_LOGO_DIR>/` harus berisi file dengan nama yang sama seperti di `public/images/logo/`: `logo.png`, `logo_dark.png`, `logo-white.png`, `logo-icon.png`, `logo-icon-white.png`, `logo-rounded.png`. Isi `public/images/brand/idm/` sementara masih logo MHJ.
+Folder `public/images/<VITE_BRAND_LOGO_DIR>/` harus berisi file dengan nama yang sama seperti di `public/images/logo/`: `logo.png`, `logo_dark.png`, `logo-white.png`, `logo-icon.png`, `logo-icon-white.png`, `logo-rounded.png`. Tambahkan juga `favicon.png` dan `favicon.ico` untuk favicon klien.
 
 ## Menambah klien baru
 

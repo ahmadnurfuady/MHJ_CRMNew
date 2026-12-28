@@ -91,7 +91,17 @@ export default defineConfig(({ command, mode }) => {
   const appTitle = `${env.VITE_APP_NAME || "MHJ CRM"} - ${env.VITE_COMPANY_NAME || "PT. Mulya Husada Jaya"}`;
   const brandHtmlPlugin = {
     name: "brand-html",
-    transformIndexHtml: (html: string) => html.replace(/%APP_TITLE%/g, appTitle),
+    transformIndexHtml: (html: string) => {
+      let out = html.replace(/%APP_TITLE%/g, appTitle);
+      // Favicon klien: public/images/<VITE_BRAND_LOGO_DIR>/favicon.png & favicon.ico
+      const logoDir = env.VITE_BRAND_LOGO_DIR;
+      if (logoDir && logoDir !== "logo") {
+        out = out
+          .replace('href="/images/favicon.png"', `href="/images/${logoDir}/favicon.png"`)
+          .replace('href="/favicon.ico"', `href="/images/${logoDir}/favicon.ico"`);
+      }
+      return out;
+    },
   };
   return {
   base: "/",
