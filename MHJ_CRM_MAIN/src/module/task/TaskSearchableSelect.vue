@@ -203,7 +203,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', handleDocumentCl
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   max-height: 280px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: 10px;
   background: #ffffff;
   box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
@@ -217,7 +217,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', handleDocumentCl
   border-bottom: 1px solid #eef2f7;
   padding: 8px 12px;
   background: #f8fafc;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .task-ss__search input {

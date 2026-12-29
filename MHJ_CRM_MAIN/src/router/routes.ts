@@ -42,6 +42,7 @@ export const routes = {
     Cabang: '/crmAdmin/master/cabang',
     Devisi: '/crmAdmin/master/devisi',
     TipeMarketing: '/crmAdmin/master/tipe-marketing',
+    Rekening: '/crmAdmin/master/rekening',
   },
   Widgets: {
     General: '/widgets/general',

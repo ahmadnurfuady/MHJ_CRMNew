@@ -582,6 +582,17 @@ const router = createRouter({
           },
         },
         {
+          path: routes.Master.Rekening,
+          name: 'master-rekening',
+          component: () => import('@/pages/master/MasterRekening.vue'),
+          meta: {
+            mainTitle: 'Rekening Perusahaan',
+            pageDescription: 'Rekening resmi yang tampil di Surat Pesanan dan dokumen proyek.',
+            title: 'Rekening Perusahaan | MHJ CRM',
+            breadcrumb: [{ text: 'Master Data', subText: 'Rekening Perusahaan' }],
+          },
+        },
+        {
           path: routes.Master.TipeMarketing,
           name: 'master-tipe-marketing',
           alias: ['/crmAdmin/master/tipemarketing', '/crmAdmin/master/tipe_marketing'],

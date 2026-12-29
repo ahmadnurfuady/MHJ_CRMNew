@@ -4,6 +4,7 @@ import type {
   MasterCabangItem,
   MasterDevisiItem,
   MasterErpJenis,
+  MasterRekeningItem,
   MasterJabatanItem,
   MasterTipeMarketingItem,
 } from '@/types/master'
@@ -38,6 +39,23 @@ export const masterDataService = {
       params: { ...(semua ? { semua: 1 } : {}), ...(termasukNonaktif ? { termasuk_nonaktif: 1 } : {}) },
     })
     return asArray<MasterDevisiItem>(res.data)
+  },
+
+  /**
+   * GET /api/master-data/rekening — rekening resmi perusahaan.
+   * Default hanya aktif dengan rekening Utama di urutan pertama.
+   */
+  async getRekening(termasukNonaktif = false): Promise<MasterRekeningItem[]> {
+    const res = await api.get('/master-data/rekening', {
+      params: termasukNonaktif ? { termasuk_nonaktif: 1 } : {},
+    })
+    return asArray<MasterRekeningItem>(res.data)
+  },
+
+  /** PUT /api/master-data/rekening/{kode}/utama — jadikan rekening utama. */
+  async setRekeningUtama(kode: string): Promise<{ msg?: string }> {
+    const res = await api.put<{ msg?: string }>(`/master-data/rekening/${encodeURIComponent(kode)}/utama`)
+    return res.data
   },
 
   /** POST /api/master-data/{jenis} — tambah master ERP (izin tambah dbFlMenuWebcrm). */

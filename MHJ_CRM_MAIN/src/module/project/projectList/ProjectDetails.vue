@@ -433,7 +433,7 @@ function openProjectDetail() {
 .opp-product-heading :deep(.product-image svg) { width: 46px; height: 46px; }
 .opp-product-heading__copy { min-width: 0; }
 .opp-product-heading__copy > small { display: block; margin-bottom: 4px; color: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: 0.035em; line-height: 1.2; text-transform: uppercase; }
-.opp-product-heading__types { display: block; margin-top: 4px; color: #64748b; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.opp-product-heading__types { display: block; margin-top: 4px; color: var(--text-muted, #64748b); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
 .opp-card--board .opp-card__copy > p { margin-top: 12px; }
 @media (max-width: 640px) {
   .opp-product-heading { gap: 12px; }
@@ -461,7 +461,7 @@ function openProjectDetail() {
   padding: 4px 9px;
   font-size: 10.5px;
   font-weight: 700;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   background: #f1f5f9;
   line-height: 1.1;
   white-space: nowrap;

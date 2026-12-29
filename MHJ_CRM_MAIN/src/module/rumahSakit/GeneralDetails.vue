@@ -199,7 +199,7 @@ function websiteHref(value: string) {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .hospital-primary-actions {
@@ -243,7 +243,7 @@ function websiteHref(value: string) {
 }
 
 .hospital-danger-zone p {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 12px;
 }
 

@@ -129,7 +129,7 @@ tbody {
 
       small,
       .text-secondary {
-        color: #64748b;
+        color: var(--text-muted, #64748b);
         font-size: 11px; //ukuran font teks kecil di tabel utama CRM
         font-weight: 400;
       }

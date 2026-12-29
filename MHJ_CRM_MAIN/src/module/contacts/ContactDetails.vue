@@ -906,7 +906,7 @@ onBeforeUnmount(() => {
 }
 
 .contact-total {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 13px;
   font-weight: 500;
   text-align: left;
@@ -934,7 +934,7 @@ onBeforeUnmount(() => {
   border-radius: 8px;
   padding: 0 11px;
   background: #ffffff;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
@@ -999,7 +999,7 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   padding: 0;
   background: #f1f5f9;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .add-contact-header-button {
@@ -1188,7 +1188,7 @@ onBeforeUnmount(() => {
   max-width: 190px;
   flex: 1 1 auto;
   overflow: hidden;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1348,7 +1348,7 @@ onBeforeUnmount(() => {
 
 .last-contacted small {
   margin-top: 2px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 11px;
 }
 
@@ -1386,7 +1386,7 @@ onBeforeUnmount(() => {
 
 .contact-table-state {
   height: 210px;
-  color: #64748b !important;
+  color: var(--text-muted, #64748b) !important;
   text-align: center;
 }
 
@@ -1464,7 +1464,7 @@ onBeforeUnmount(() => {
 
 .pagination-ellipsis {
   min-width: 20px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   text-align: center;
 }
 
@@ -1659,7 +1659,7 @@ onBeforeUnmount(() => {
     min-width: 0;
     max-width: calc(100% - 96px);
     overflow: hidden;
-    color: #64748b;
+    color: var(--text-muted, #64748b);
     font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1910,7 +1910,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   padding: 12px 14px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border-subtle, #e2e8f0);
   color: #304250;
   font-size: 11px;
   font-weight: 700;
@@ -1931,7 +1931,7 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 8px;
   padding: 12px 14px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border-subtle, #e2e8f0);
 }
 
 .contact-filter__tabs button {
@@ -1956,7 +1956,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 10px;
   padding: 14px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border-subtle, #e2e8f0);
   background: #ffffff;
 }
 
@@ -1991,7 +1991,7 @@ onBeforeUnmount(() => {
 
 .contact-filter__search {
   padding: 14px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border-subtle, #e2e8f0);
   background: #ffffff;
 }
 
@@ -2041,7 +2041,7 @@ onBeforeUnmount(() => {
   min-height: 62px;
   align-items: center;
   gap: 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: 12px;
   padding: 12px 14px;
   background: #ffffff;
@@ -2124,7 +2124,7 @@ onBeforeUnmount(() => {
 }
 
 .contact-filter__card-meta {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 12px;
   line-height: 1.4;
 }
@@ -2150,7 +2150,7 @@ onBeforeUnmount(() => {
   justify-content: flex-end;
   gap: 10px;
   padding: 12px 14px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--border-subtle, #e2e8f0);
   background: #ffffff;
 }
 

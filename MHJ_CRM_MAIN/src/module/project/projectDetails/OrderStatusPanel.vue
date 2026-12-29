@@ -448,7 +448,7 @@ const fileSize = computed(() => formatBytes(props.salesOrder.size))
 .step-date :deep(.solar-icon) { flex: 0 0 auto; }
 .step-date--start { color: #a16207; background: #fef3c7; }
 .step-date--done { color: #16884d; background: #e7f8ef; }
-.order-step.is-pending .step-date--start { color: #64748b; background: #e2e8f0; }
+.order-step.is-pending .step-date--start { color: var(--text-muted, #64748b); background: var(--border-subtle, #e2e8f0); }
 
 /* ── Tombol Detail per tahap + modal dokumennya ─────────────────────── */
 .step-title-actions { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; }

@@ -240,7 +240,7 @@ onMounted(load)
 .app-release__hero,
 .app-release__card {
   background: #fff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: 16px;
   padding: 20px;
 }
@@ -276,7 +276,7 @@ onMounted(load)
 }
 .app-release__hero p {
   margin: 0;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 .app-release__title {
   margin: 0 0 14px;
@@ -321,7 +321,7 @@ onMounted(load)
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 .app-release__latest-head {
   display: flex;
@@ -340,7 +340,7 @@ onMounted(load)
 .app-release__latest h2 small,
 .app-release__history strong small {
   font-weight: 500;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 .app-release__latest h3 {
   margin: 0 0 6px;
@@ -360,7 +360,7 @@ onMounted(load)
 .app-release__meta {
   margin: 0;
   font-size: 12px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 .app-release__changelog {
   margin: 0;
@@ -444,7 +444,7 @@ onMounted(load)
 .app-release__form input,
 .app-release__form textarea {
   width: 100%;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: 10px;
   padding: 9px 12px;
   font-size: 14px;

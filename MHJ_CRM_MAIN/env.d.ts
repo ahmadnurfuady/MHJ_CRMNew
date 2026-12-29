@@ -25,6 +25,9 @@ interface ImportMetaEnv {
   readonly VITE_BRAND_BACKGROUND?: string
   readonly VITE_BRAND_BUTTON_RADIUS?: string
   readonly VITE_BRAND_CARD_RADIUS?: string
+  readonly VITE_BANK_NAME?: string
+  readonly VITE_BANK_ACCOUNT_NUMBER?: string
+  readonly VITE_BANK_ACCOUNT_NAME?: string
 }
 
 interface ImportMeta {

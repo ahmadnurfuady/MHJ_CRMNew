@@ -1131,7 +1131,7 @@ onBeforeUnmount(() => {
 }
 
 .task-total {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 13px;
   font-weight: 500;
 }
@@ -1152,7 +1152,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 16px;
   border-top: 1px solid #eef2f7;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border-subtle, #e2e8f0);
   padding: 12px 24px;
   background: #f8fafc;
 }
@@ -1230,7 +1230,7 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   width: min(520px, calc(100vw - 32px));
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: 12px;
   background: #ffffff;
   box-shadow: 0 18px 44px rgba(15, 23, 42, 0.18);
@@ -1271,7 +1271,7 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: 6px;
   padding: 0;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   background: transparent;
   cursor: pointer;
 }
@@ -1327,7 +1327,7 @@ onBeforeUnmount(() => {
 
 .task-toolbar-label,
 .task-export-hint {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
@@ -1347,7 +1347,7 @@ onBeforeUnmount(() => {
   border-radius: 6px;
   padding: 0 11px;
   background: transparent;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
@@ -1414,7 +1414,7 @@ onBeforeUnmount(() => {
   border-radius: 6px;
   padding: 0 11px;
   background: transparent;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -1438,7 +1438,7 @@ onBeforeUnmount(() => {
   border-radius: 8px;
   padding: 0 11px;
   background: #ffffff;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
@@ -1485,7 +1485,7 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   padding: 0;
   background: #f1f5f9;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .add-task-header-button {
@@ -1697,7 +1697,7 @@ onBeforeUnmount(() => {
 
 .task-contact-link {
   display: inline;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 11px;
 }
 
@@ -1717,7 +1717,7 @@ onBeforeUnmount(() => {
 .pipeline-change small,
 .task-products {
   margin-top: 2px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 11px;
 }
 
@@ -1793,13 +1793,13 @@ onBeforeUnmount(() => {
 }
 
 .task-contacts__extra {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 11px;
   font-weight: 600;
 }
 
 .task-contacts__phone {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1906,7 +1906,7 @@ onBeforeUnmount(() => {
 
 .task-table-state {
   height: 210px;
-  color: #64748b !important;
+  color: var(--text-muted, #64748b) !important;
   text-align: center;
 }
 
@@ -1979,7 +1979,7 @@ onBeforeUnmount(() => {
 
 .pagination-ellipsis {
   min-width: 20px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   text-align: center;
 }
 
@@ -2166,7 +2166,7 @@ onBeforeUnmount(() => {
     display: block;
     content: attr(data-label);
     margin-bottom: 5px;
-    color: #64748b;
+    color: var(--text-muted, #64748b);
     font-size: 12px;
     font-weight: 400;
     text-align: left;
@@ -2249,7 +2249,7 @@ onBeforeUnmount(() => {
 
   .task-table tbody td[data-label="Aksi"] {
     order: 9;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--border-subtle, #e2e8f0);
     padding: 12px 16px;
     background: #f8fafc;
   }

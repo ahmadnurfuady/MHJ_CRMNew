@@ -640,7 +640,7 @@ onMounted(async () => {
 
 .pagination-ellipsis {
   min-width: 20px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   text-align: center;
 }
 </style>

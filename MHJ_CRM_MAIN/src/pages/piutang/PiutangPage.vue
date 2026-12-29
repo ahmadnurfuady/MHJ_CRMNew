@@ -571,7 +571,7 @@ watch(
   border-radius: 8px;
   padding: 0 11px;
   background: #ffffff;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -616,7 +616,7 @@ watch(
   border-radius: 50%;
   padding: 0;
   background: #f1f5f9;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .piutang-filter {

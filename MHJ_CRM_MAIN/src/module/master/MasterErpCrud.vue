@@ -70,9 +70,11 @@
               <td class="text-center">
                 <span v-if="isActive(item)" class="badge badge-light-success">Aktif</span>
                 <span v-else class="badge badge-light-danger">Nonaktif</span>
+                <slot name="status-extra" :item="item" />
               </td>
               <td v-if="hasActions" class="text-end text-nowrap">
                 <div class="master-actions">
+                  <slot name="row-actions" :item="item" :reload="fetchList" :active="isActive(item)" />
                   <a
                     v-if="can('koreksi')"
                     class="master-action-button"

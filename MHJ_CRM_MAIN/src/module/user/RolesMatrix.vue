@@ -901,7 +901,7 @@ onMounted(async () => {
 /* ─── Kontrol izin: checkbox + scope dinamis dari backend ───────────────── */
 .permission-column {
   min-width: 160px;
-  border-left: 1px solid #e2e8f0;
+  border-left: 1px solid var(--border-subtle, #e2e8f0);
 }
 
 .permission-column--all {

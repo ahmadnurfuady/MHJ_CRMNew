@@ -14,6 +14,10 @@ export function canMasterDevisi(action: PermissionAction): boolean {
   return canAny(action, [routes.Master.Devisi])
 }
 
+export function canMasterRekening(action: PermissionAction): boolean {
+  return canAny(action, [routes.Master.Rekening])
+}
+
 export function canMasterCabang(action: PermissionAction): boolean {
   return canAny(action, [routes.Master.Cabang])
 }

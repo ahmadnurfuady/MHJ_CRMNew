@@ -321,6 +321,7 @@
 
 <script setup lang="ts">
 import { brand } from '@/config/brand'
+import { masterDataService } from '@/services/masterDataService'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import Swal from 'sweetalert2'
 
@@ -387,6 +388,32 @@ onBeforeUnmount(() => {
   document.removeEventListener('click', handleOutsideClick)
 })
 
+// Rekening resmi: dari Master Rekening (backend), cadangan dari env build.
+const rekeningResmi = reactive({
+  bank: brand.bankName,
+  accountName: brand.bankAccountName,
+  accountNumber: brand.bankAccountNumber,
+})
+
+async function muatRekeningResmi() {
+  try {
+    const [utama] = await masterDataService.getRekening()
+    if (!utama) return
+    const sebelum = { ...rekeningResmi }
+    Object.assign(rekeningResmi, {
+      bank: utama.NamaBank || rekeningResmi.bank,
+      accountName: utama.AtasNama || rekeningResmi.accountName,
+      accountNumber: utama.NoRekening || rekeningResmi.accountNumber,
+    })
+    // Form yang belum diubah user ikut memakai rekening dari server.
+    if (form.bank === sebelum.bank && form.accountNumber === sebelum.accountNumber) {
+      Object.assign(form, { ...rekeningResmi })
+    }
+  } catch {
+    // Server/tabel belum siap -> tetap pakai rekening cadangan.
+  }
+}
+
 const form = reactive({
   documentNumber: '',
   documentDate: '',
@@ -400,9 +427,9 @@ const form = reactive({
   totalValue: '',
   paymentTerms: '',
   destination: '',
-  bank: 'BCA Cab. Tunjungan / Surabaya',
-  accountName: 'PT. Mulya Husada Jaya',
-  accountNumber: '014.126.7565',
+  bank: rekeningResmi.bank,
+  accountName: rekeningResmi.accountName,
+  accountNumber: rekeningResmi.accountNumber,
   warranty: '',
   notes: '',
   itemType: '',
@@ -480,9 +507,9 @@ function resetForm(): void {
     totalValue: formatCurrency(totalValue),
     paymentTerms: '',
     destination: props.project.companyName || '',
-    bank: 'BCA Cab. Tunjungan / Surabaya',
-    accountName: 'PT. Mulya Husada Jaya',
-    accountNumber: '014.126.7565',
+    bank: rekeningResmi.bank,
+    accountName: rekeningResmi.accountName,
+    accountNumber: rekeningResmi.accountNumber,
     warranty: '',
     notes: '',
     itemType: firstProduct,
@@ -1077,7 +1104,10 @@ function downloadDraft(format: 'pdf' | 'docx'): void {
 }
 
 watch(() => props.project.id, loadDocuments)
-onMounted(loadDocuments)
+onMounted(() => {
+  loadDocuments()
+  muatRekeningResmi()
+})
 </script>
 
 <style scoped>

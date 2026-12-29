@@ -494,7 +494,7 @@ async function showOpportunityReminder(showProjectList = true, allowSessionMute 
     return;
   }
 
-  const popupContent = `${count ? '<p style="margin:0;color:#64748b;font-size:13px">Segera buat Data Pelanggan agar proses pesanan dapat dilanjutkan.</p>' : ''}${expiring.length ? `<p style="margin:12px 0 6px;color:#b31d1d;font-size:13px;font-weight:700">${expiring.length} peluang mendekati 3 bulan tanpa pindah stage. Segera tindak lanjuti sebelum dihapus permanen:</p><ul style="max-height:180px;margin:0;padding-left:20px;text-align:left">${expiring.map((project) => `<li>${escapeHtml(project.projectName || 'Peluang tanpa nama')} (${90 - Math.floor(Number(project.stalledDays))} hari tersisa)</li>`).join('')}</ul>` : ''}`;
+  const popupContent = `${count ? '<p style="margin:0;color:var(--text-muted, #64748b);font-size:13px">Segera buat Data Pelanggan agar proses pesanan dapat dilanjutkan.</p>' : ''}${expiring.length ? `<p style="margin:12px 0 6px;color:#b31d1d;font-size:13px;font-weight:700">${expiring.length} peluang mendekati 3 bulan tanpa pindah stage. Segera tindak lanjuti sebelum dihapus permanen:</p><ul style="max-height:180px;margin:0;padding-left:20px;text-align:left">${expiring.map((project) => `<li>${escapeHtml(project.projectName || 'Peluang tanpa nama')} (${90 - Math.floor(Number(project.stalledDays))} hari tersisa)</li>`).join('')}</ul>` : ''}`;
 
   const result = await Swal.fire({
     icon: "info",
@@ -506,7 +506,7 @@ async function showOpportunityReminder(showProjectList = true, allowSessionMute 
     confirmButtonColor: "var(--theme-default)",
     customClass: allowSessionMute ? { popup: "win-reminder-popup" } : undefined,
     footer: allowSessionMute
-      ? '<div style="width:100%;margin:0;padding-left:50px;text-align:left"><label for="mute-win-reminder" style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;color:#64748b;font-size:12px"><input id="mute-win-reminder" type="checkbox" style="width:16px;height:16px;flex:0 0 16px;accent-color:var(--theme-default)" /> Jangan tampilkan untuk sesi ini</label></div>'
+      ? '<div style="width:100%;margin:0;padding-left:50px;text-align:left"><label for="mute-win-reminder" style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;color:var(--text-muted, #64748b);font-size:12px"><input id="mute-win-reminder" type="checkbox" style="width:16px;height:16px;flex:0 0 16px;accent-color:var(--theme-default)" /> Jangan tampilkan untuk sesi ini</label></div>'
       : undefined,
     didOpen: () => {
       if (!allowSessionMute) return;
@@ -1331,7 +1331,7 @@ function selectStage(value: string) {
   border-radius: 11px;
   padding: 0 11px;
   background: #ffffff;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
@@ -1378,12 +1378,12 @@ function selectStage(value: string) {
   border-radius: 50%;
   padding: 0;
   background: #f1f5f9;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .project-result-count,
 .project-page-summary {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
@@ -1406,7 +1406,7 @@ function selectStage(value: string) {
   min-width: 0;
   height: 100%;
   overflow: visible;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: 18px;
   color: #172033;
   background: #ffffff;
@@ -1800,7 +1800,7 @@ function selectStage(value: string) {
   border: 1px solid #dce4eb;
   border-radius: 9px;
   padding: 0;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   background: #f8fafc;
   transition: 0.18s ease;
 }
@@ -1837,7 +1837,7 @@ function selectStage(value: string) {
   margin: 0 0 5px;
   padding: 2px 5px 7px;
   border-bottom: 1px solid #edf1f5;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -2173,7 +2173,7 @@ function selectStage(value: string) {
   min-height: 42px;
   justify-content: center;
   flex-direction: column;
-  border-right: 1px solid #e2e8f0;
+  border-right: 1px solid var(--border-subtle, #e2e8f0);
   padding: 0 18px;
 }
 
@@ -2340,7 +2340,7 @@ function selectStage(value: string) {
   justify-content: center;
   flex-direction: column;
   gap: 8px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   text-align: center;
 }
 
@@ -2451,7 +2451,7 @@ function selectStage(value: string) {
 
 .pagination-ellipsis {
   min-width: 20px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   text-align: center;
 }
 

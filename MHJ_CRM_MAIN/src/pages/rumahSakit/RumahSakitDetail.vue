@@ -1739,7 +1739,7 @@ watch(() => props.hospitalId, loadDetail, { immediate: true });
   font-size: 6px;
 }
 .status-badge.unrated {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   background: #eef2f6;
 }
 .status-badge:hover,
@@ -2598,7 +2598,7 @@ watch(() => props.hospitalId, loadDetail, { immediate: true });
   font-weight: 600;
 }
 .contact-owner-note :deep(svg) {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 .contact-top {
   display: grid;

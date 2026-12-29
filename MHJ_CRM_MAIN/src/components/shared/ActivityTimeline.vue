@@ -215,7 +215,7 @@ defineExpose({ reload: load })
   bottom: 16px;
   left: 19px;
   width: 2px;
-  background: #e2e8f0;
+  background: var(--border-subtle, #e2e8f0);
   z-index: 0;
 }
 
@@ -240,7 +240,7 @@ defineExpose({ reload: load })
   background: var(--app-primary-soft, #e0f2fe);
   color: var(--app-primary-dark, #116e96);
   border: 2px solid #fff;
-  box-shadow: 0 0 0 1px #e2e8f0;
+  box-shadow: 0 0 0 1px var(--border-subtle, #e2e8f0);
 }
 
 .timeline-item--success .timeline-item__marker {
@@ -271,7 +271,7 @@ defineExpose({ reload: load })
 .timeline-item--secondary .timeline-item__marker,
 .timeline-item--muted .timeline-item__marker {
   background: #f1f5f9;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .timeline-item__body {
@@ -293,7 +293,7 @@ defineExpose({ reload: load })
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .timeline-item__ago {
@@ -354,7 +354,7 @@ defineExpose({ reload: load })
   padding: 26px;
   border-radius: 10px;
   background: #f8fafc;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   text-align: center;
 }
 

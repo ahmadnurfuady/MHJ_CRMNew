@@ -181,7 +181,7 @@
   --theme-secondary: var(--color-secondary-cyan);
   --light-background: rgba(241, 245, 249, 0.7);
   --body-font-color: #475569;
-  --chart-border: #e2e8f0;
+  --chart-border: var(--border-subtle, #e2e8f0);
   --recent-chart-bg: #fcfcfd;
   --light-bg: #eef1f6;
   --white: #fff;
@@ -199,7 +199,7 @@
   --view-grid-bg: #ecf3fa80;
   --view-border-marker: rgba(var(--app-primary-rgb), 0.1);
   --light-slate: #f8fafc;
-  --text-gray: #64748b;
+  --text-gray: var(--text-muted, #64748b);
   --product-shadow: 0px 1px 0px rgba(82, 82, 108, 0.15);
   --bs-heading-color: #1e293b;
   --bs-card-color: #1e293b;

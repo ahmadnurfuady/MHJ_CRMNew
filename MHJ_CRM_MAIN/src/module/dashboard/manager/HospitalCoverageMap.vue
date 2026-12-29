@@ -1496,7 +1496,7 @@ onBeforeUnmount(() => {
 .detail-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; }
 .detail-route { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 126px; border: 1px solid var(--app-primary, #18a6e4); border-radius: 10px; padding: 9px 12px; color: var(--app-primary-dark, #0e7490); background: rgba(var(--app-primary-rgb, 24, 166, 228), 0.16); font-size: 11px; font-weight: 700; cursor: pointer; }
 
-.hospital-map__coordinate-note { position: absolute; left: 12px; bottom: 12px; z-index: 499; border-radius: 8px; padding: 6px 9px; color: #64748b; background: rgba(255,255,255,.92); font-size: 9px; box-shadow: 0 3px 10px rgba(15,23,42,.12); }
+.hospital-map__coordinate-note { position: absolute; left: 12px; bottom: 12px; z-index: 499; border-radius: 8px; padding: 6px 9px; color: var(--text-muted, #64748b); background: rgba(255,255,255,.92); font-size: 9px; box-shadow: 0 3px 10px rgba(15,23,42,.12); }
 .hospital-map__detail ~ .hospital-map__coordinate-note { display: none; }
 
 /* Overlay peta tetap memakai palet terang, termasuk saat halaman beralih ke dark mode. */
@@ -1515,7 +1515,7 @@ onBeforeUnmount(() => {
 :global(body.dark-only .hospital-map .detail-badges .urgency) { color: #6d7882 !important; }
 :global(body.dark-only .hospital-map .detail-metrics > span) { color: #263442 !important; }
 :global(body.dark-only .hospital-map .detail-metrics small) { color: #667887 !important; }
-:global(body.dark-only .hospital-map .hospital-map__coordinate-note) { color: #64748b !important; }
+:global(body.dark-only .hospital-map .hospital-map__coordinate-note) { color: var(--text-muted, #64748b) !important; }
 :global(body.dark-only .hospital-map .map-control-tooltip) { color: #fff !important; }
 
 @keyframes map-spin { to { transform: rotate(360deg); } }

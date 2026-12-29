@@ -1385,7 +1385,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', warnBeforeUnloa
 
 .product-lines__header {
   margin-bottom: 0.35rem;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -1393,7 +1393,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', warnBeforeUnloa
 .product-line + .product-line {
   margin-top: 0.65rem;
   padding-top: 0.65rem;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--border-subtle, #e2e8f0);
 }
 
 .product-line__name {

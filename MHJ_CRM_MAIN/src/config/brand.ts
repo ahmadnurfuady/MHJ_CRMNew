@@ -16,6 +16,11 @@ export const brand = {
   /** Folder logo di public/images/, mis. "logo" (MHJ) atau "brand/idm" */
   logoDir: env.VITE_BRAND_LOGO_DIR || 'logo',
 
+  // ---- Rekening resmi (dokumen proyek / surat pesanan) ----
+  bankName: env.VITE_BANK_NAME || 'BCA Cab. Tunjungan / Surabaya',
+  bankAccountNumber: env.VITE_BANK_ACCOUNT_NUMBER || '014.126.7565',
+  bankAccountName: env.VITE_BANK_ACCOUNT_NAME || 'PT. Mulya Husada Jaya',
+
   // ---- Tema ----
   primaryColor: env.VITE_BRAND_PRIMARY || '#18A6E4',
   secondaryColor: env.VITE_BRAND_SECONDARY || '#032A4E',
@@ -39,4 +44,12 @@ export function brandTokenCss(): string {
   if (brand.buttonRadius) v.push(`--radius-button: ${brand.buttonRadius}px;`)
   if (brand.cardRadius) v.push(`--radius-card: ${brand.cardRadius}px;`)
   return v.join('\n            ')
+}
+
+/** Aturan bentuk global (radius tombol & card) bila diisi di env. */
+export function brandRuleCss(): string {
+  const r: string[] = []
+  if (brand.buttonRadius) r.push(`.btn, .btn-sm, .btn-lg, button.btn { border-radius: ${brand.buttonRadius}px !important; }`)
+  if (brand.cardRadius) r.push(`.card, .modal-content, .dropdown-menu { border-radius: ${brand.cardRadius}px !important; }`)
+  return r.join(' ')
 }

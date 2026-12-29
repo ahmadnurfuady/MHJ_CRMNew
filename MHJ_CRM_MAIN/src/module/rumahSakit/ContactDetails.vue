@@ -883,7 +883,7 @@ onBeforeUnmount(() => {
 }
 
 .hospital-total {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 13px;
   font-weight: 500;
 }
@@ -899,7 +899,7 @@ onBeforeUnmount(() => {
   border-radius: 8px;
   padding: 0 11px;
   background: #ffffff;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -950,7 +950,7 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   padding: 0;
   background: #f1f5f9;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .hospital-filter {
@@ -1255,7 +1255,7 @@ onBeforeUnmount(() => {
 .hospital-identity__text span {
   max-width: 210px;
   overflow: hidden;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1263,7 +1263,7 @@ onBeforeUnmount(() => {
 
 .last-visit small {
   margin-top: 2px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 11px;
 }
 
@@ -1272,7 +1272,7 @@ onBeforeUnmount(() => {
  * sebaran faskes di dashboard supaya kedua tampilan terbaca sebagai satu bahasa.
  */
 .last-visit {
-  --visit-color: #64748b;
+  --visit-color: var(--text-muted, #64748b);
 }
 
 .last-visit--fresh { --visit-color: #14b88a; }
@@ -1339,7 +1339,7 @@ onBeforeUnmount(() => {
 }
 
 .empty-value {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 12px;
 }
 
@@ -1431,7 +1431,7 @@ onBeforeUnmount(() => {
 
 .hospital-table-state {
   height: 210px;
-  color: #64748b !important;
+  color: var(--text-muted, #64748b) !important;
   text-align: center;
 }
 
@@ -1504,7 +1504,7 @@ onBeforeUnmount(() => {
 
 .pagination-ellipsis {
   min-width: 20px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   text-align: center;
 }
 
@@ -1646,7 +1646,7 @@ onBeforeUnmount(() => {
   }
 
   .hospital-identity__text span {
-    color: #64748b;
+    color: var(--text-muted, #64748b);
     font-size: 12px;
   }
 

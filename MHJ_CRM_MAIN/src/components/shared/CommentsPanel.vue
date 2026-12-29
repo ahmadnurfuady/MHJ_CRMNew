@@ -368,7 +368,7 @@ function documentAttachments(comment: Comment): CommentAttachment[] {
 
 .comments-header p {
   margin: 0;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 12px;
 }
 
@@ -413,7 +413,7 @@ function documentAttachments(comment: Comment): CommentAttachment[] {
   grid-template-columns: 38px 1fr;
   gap: 12px;
   padding: 12px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: 10px;
   background: #ffffff;
 }
@@ -486,7 +486,7 @@ function documentAttachments(comment: Comment): CommentAttachment[] {
   border-radius: 8px;
   overflow: hidden;
   display: inline-block;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-subtle, #e2e8f0);
 }
 
 .comment-item__photo img {
@@ -501,7 +501,7 @@ function documentAttachments(comment: Comment): CommentAttachment[] {
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: 999px;
   font-size: 12px;
   color: var(--app-primary-dark, #116e96);
@@ -524,7 +524,7 @@ function documentAttachments(comment: Comment): CommentAttachment[] {
   padding: 22px;
   border-radius: 10px;
   background: #f8fafc;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   text-align: center;
 }
 
@@ -543,7 +543,7 @@ function documentAttachments(comment: Comment): CommentAttachment[] {
   flex-direction: column;
   gap: 8px;
   padding-top: 10px;
-  border-top: 1px dashed #e2e8f0;
+  border-top: 1px dashed var(--border-subtle, #e2e8f0);
 }
 
 .comment-composer__input {

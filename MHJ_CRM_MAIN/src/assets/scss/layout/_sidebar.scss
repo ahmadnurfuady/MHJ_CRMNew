@@ -1712,7 +1712,8 @@
             border-top-right-radius: 15px;
 
             img {
-              filter: brightness(0) invert(1);
+              // Logo *-white.png sudah berwarna putih; filter pemutih dihapus
+              // agar logo berwarna (mis. IDM) tetap tampil.
               opacity: 1;
             }
           }

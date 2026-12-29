@@ -46,7 +46,18 @@ export interface MasterDevisiItem {
 }
 
 /** Jenis master ERP yang bisa di-CRUD lewat /api/master-data/{jenis}. */
-export type MasterErpJenis = 'devisi' | 'cabang' | 'tipe'
+export type MasterErpJenis = 'devisi' | 'cabang' | 'tipe' | 'rekening'
+
+/** dbo.dbRekeningPerusahaan — rekening resmi perusahaan (white-label). */
+export interface MasterRekeningItem {
+  KodeRekening: string
+  NamaBank: string
+  NoRekening: string
+  AtasNama: string
+  Keterangan?: string | null
+  Utama?: boolean | number | null
+  NonAktif?: boolean | number | null
+}
 
 export interface MasterTipeMarketingItem {
   KodeTipeMarketing: string

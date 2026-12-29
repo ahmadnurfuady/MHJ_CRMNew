@@ -250,7 +250,7 @@ onMounted(() => {
 }
 .notif-mon__card {
   background: #fff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: 16px;
   padding: 18px;
 }
@@ -263,12 +263,12 @@ onMounted(() => {
   display: grid;
   gap: 4px;
   background: #fff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: 14px;
   padding: 14px 16px;
 }
 .notif-mon__stat small {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 12px;
 }
 .notif-mon__stat strong {
@@ -298,7 +298,7 @@ onMounted(() => {
   align-items: center;
 }
 .notif-mon__tabs button {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: 999px;
   padding: 7px 16px;
   font-weight: 600;
@@ -322,7 +322,7 @@ onMounted(() => {
 }
 .notif-mon__filters input,
 .notif-mon__filters select {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: 10px;
   padding: 7px 10px;
   font-size: 13px;
@@ -354,11 +354,11 @@ onMounted(() => {
 }
 .notif-mon__table th {
   padding: 10px 8px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border-subtle, #e2e8f0);
   text-align: left;
   font-size: 12px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 .notif-mon__table td {
   padding: 10px 8px;
@@ -396,7 +396,7 @@ onMounted(() => {
 .notif-mon__empty {
   padding: 24px;
   text-align: center;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 .notif-mon__pager {
   display: flex;
@@ -405,11 +405,11 @@ onMounted(() => {
   gap: 12px;
   margin-top: 12px;
   font-size: 13px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 .notif-mon__pager button {
   margin-left: 6px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: 8px;
   padding: 5px 12px;
   background: #fff;
@@ -417,6 +417,6 @@ onMounted(() => {
 .notif-mon__note {
   margin: 0;
   font-size: 12px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 </style>

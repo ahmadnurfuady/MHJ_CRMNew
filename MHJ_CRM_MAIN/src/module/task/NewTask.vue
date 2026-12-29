@@ -1690,15 +1690,15 @@ function projectConfirmationSummary(project: ProjectOption) {
   ];
 
   return `<div style="margin-top:8px;text-align:left">
-    <p style="margin:0 0 12px;color:#64748b">Pastikan data peluang Sales berikut sudah sesuai.</p>
-    <div style="overflow:hidden;border:1px solid #e2e8f0;border-radius:10px">
+    <p style="margin:0 0 12px;color:var(--text-muted, #64748b)">Pastikan data peluang Sales berikut sudah sesuai.</p>
+    <div style="overflow:hidden;border:1px solid var(--border-subtle, #e2e8f0);border-radius:10px">
       ${rows
         .map(
           ([
             label,
             value,
           ]) => `<div style="display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:9px 12px;border-bottom:1px solid #edf2f7">
-            <span style="color:#64748b">${escapeHtml(label)}</span>
+            <span style="color:var(--text-muted, #64748b)">${escapeHtml(label)}</span>
             <span style="overflow-wrap:anywhere;color:#1e293b;font-weight:600">${escapeHtml(value)}</span>
           </div>`,
         )

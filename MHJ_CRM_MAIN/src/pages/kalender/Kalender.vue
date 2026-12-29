@@ -425,8 +425,8 @@ onMounted(() => {
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  border-top: 1px solid #e2e8f0;
-  border-bottom: 1px solid #e2e8f0;
+  border-top: 1px solid var(--border-subtle, #e2e8f0);
+  border-bottom: 1px solid var(--border-subtle, #e2e8f0);
   padding: 12px 24px;
   background: #f8fafc;
 }
@@ -445,7 +445,7 @@ onMounted(() => {
 
 .kalender-toolbar-label,
 .kalender-export-hint {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
@@ -453,7 +453,7 @@ onMounted(() => {
 
 .kalender-period-options {
   gap: 2px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: 8px;
   padding: 3px;
   background: #ffffff;

@@ -96,7 +96,7 @@ function formatPercent(value: number): string {
 .outcome-card__total {
   border-radius: 999px;
   padding: 5px 10px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   background: #f1f5f9;
   font-size: 10.5px;
   font-weight: 700;

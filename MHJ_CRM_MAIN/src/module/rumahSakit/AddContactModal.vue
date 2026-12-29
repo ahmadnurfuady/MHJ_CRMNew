@@ -1160,7 +1160,7 @@ function clearCurrentAddress() {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border-subtle, #e2e8f0);
   padding-top: 8px;
   padding-bottom: 8px;
 }
@@ -1172,7 +1172,7 @@ function clearCurrentAddress() {
 }
 
 .hospital-form-section small {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .rumah-sakit-form-body {
@@ -1254,7 +1254,7 @@ function clearCurrentAddress() {
 }
 
 .location-clear-button:hover {
-  background: #e2e8f0;
+  background: var(--border-subtle, #e2e8f0);
   color: #344054;
 }
 

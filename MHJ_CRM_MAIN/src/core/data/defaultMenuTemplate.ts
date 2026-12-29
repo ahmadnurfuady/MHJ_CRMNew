@@ -66,4 +66,5 @@ export const DEFAULT_CRM_MENU_TEMPLATE: FlMenuRawItem[] = [
   row('1102', 'Tipe Marketing', '/crmAdmin/master/tipemarketing', 'Tag', '11'),
   row('1103', 'Divisi', '/crmAdmin/master/devisi', 'Layers', '11'),
   row('1104', 'Cabang', '/crmAdmin/master/cabang', 'Map', '11'),
+  row('1105', 'Rekening Perusahaan', '/crmAdmin/master/rekening', 'CreditCard', '11'),
 ]

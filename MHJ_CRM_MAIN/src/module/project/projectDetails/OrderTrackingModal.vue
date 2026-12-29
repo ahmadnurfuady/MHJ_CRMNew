@@ -164,7 +164,7 @@ watch(
 .step-date { display: inline-flex; align-items: center; gap: 4px; border-radius: 8px; padding: 3px 7px; font-size: 10px; font-weight: 600; white-space: nowrap; }
 .step-date--start { color: #a16207; background: #fef3c7; }
 .step-date--done  { color: #16884d; background: #e7f8ef; }
-.tracking-step.is-pending .step-date--start { color: #64748b; background: #e2e8f0; }
+.tracking-step.is-pending .step-date--start { color: var(--text-muted, #64748b); background: var(--border-subtle, #e2e8f0); }
 .step-ref { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 8px; color: var(--app-primary-dark, #087fae); background: var(--app-primary-wash, #eaf7fd); font-size: 9.5px; font-weight: 700; }
 .modal-footer { gap: 8px; padding: 14px 24px; }
 .modal-footer .btn { display: inline-flex; align-items: center; gap: 7px; min-width: 110px; justify-content: center; font-size: 13px; font-weight: 500; }

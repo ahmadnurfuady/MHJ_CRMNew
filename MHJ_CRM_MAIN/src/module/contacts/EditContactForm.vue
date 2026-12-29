@@ -1267,7 +1267,7 @@ onMounted(async () => {
 }
 
 .location-clear-button:hover {
-  background: #e2e8f0;
+  background: var(--border-subtle, #e2e8f0);
   color: #344054;
 }
 

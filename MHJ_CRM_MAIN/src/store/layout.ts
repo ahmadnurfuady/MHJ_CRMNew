@@ -9,7 +9,7 @@ import {
   getFontOption,
   normalizeFontSizeOffset,
 } from '@/config/appearance'
-import { brandTokenCss } from '@/config/brand'
+import { brandRuleCss, brandTokenCss } from '@/config/brand'
 
 export const useLayout = defineStore('layout', () => {
   type LayoutType = 'ltr' | 'rtl' | 'box-layout'
@@ -108,6 +108,7 @@ export const useLayout = defineStore('layout', () => {
             --bs-body-font-family: var(--app-font-family);
             --bs-progress-bar-bg: var(--app-primary);
           }
+          ${brandRuleCss()}
         `,
       },
     ]),
