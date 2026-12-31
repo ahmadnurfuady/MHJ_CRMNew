@@ -33,12 +33,18 @@ export const defaultAppearance: AppearanceSettings = {
   fontSizeOffset: 2,
 }
 
+// Key localStorage diberi prefix per klien agar pengaturan tampilan MHJ
+// (origin yang sama, mis. localhost) tidak menimpa default tema klien lain.
+// MHJ tetap tanpa prefix supaya pengaturan pengguna lama tidak hilang.
+const storagePrefix =
+  brand.shortName.toUpperCase() === 'MHJ' ? '' : `${brand.shortName.toLowerCase()}_`
+
 export const appearanceStorageKeys = {
-  primaryColor: 'primary_color',
-  secondaryColor: 'secondary_color',
-  fontFamily: 'font_family',
-  fontSizeOffset: 'font_size_offset',
-} as const
+  primaryColor: `${storagePrefix}primary_color`,
+  secondaryColor: `${storagePrefix}secondary_color`,
+  fontFamily: `${storagePrefix}font_family`,
+  fontSizeOffset: `${storagePrefix}font_size_offset`,
+}
 
 export function normalizeFontSizeOffset(value: unknown): number {
   if (value === null || value === undefined || value === '') {

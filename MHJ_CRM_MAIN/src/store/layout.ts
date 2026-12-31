@@ -189,6 +189,9 @@ export const useLayout = defineStore('layout', () => {
       fontFamily: defaultAppearance.fontFamily,
       fontSizeOffset: defaultAppearance.fontSizeOffset,
     })
+    // Default tidak disimpan: hapus key agar tampilan selalu mengikuti tema
+    // build yang sedang jalan (MHJ/IDM), bukan warna klien lain yang tersimpan.
+    Object.values(appearanceStorageKeys).forEach((key) => localStorage.removeItem(key))
   }
 
   function setColorScheme(color: { primary: string; secondary: string }) {

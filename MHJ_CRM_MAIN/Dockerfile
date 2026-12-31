@@ -18,7 +18,8 @@ COPY . .
 ENV NODE_OPTIONS=--max-old-space-size=6144
 # BUILD_MODE=idm untuk klien IDM (butuh file .env.idm)
 ARG BUILD_MODE=production
-RUN npm run build -- --mode $BUILD_MODE
+# vite dipanggil langsung: lewat run-s argumen --mode terpecah jadi "vite build idm"
+RUN npm run type-check && npx vite build --mode $BUILD_MODE
 
 FROM nginx AS production-stage
 EXPOSE 3000

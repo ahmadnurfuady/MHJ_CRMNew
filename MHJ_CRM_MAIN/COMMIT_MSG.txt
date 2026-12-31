@@ -1,0 +1,15 @@
+Siapkan build dan deploy Docker untuk klien IDM
+
+- Isi .env.idm dengan Google Maps key dan konfigurasi Firebase project IDM
+- Dockerfile: jalankan type-check lalu panggil vite build langsung, karena
+  lewat run-s argumen --mode terpecah jadi "vite build idm"
+- buildpush.bat: bisa build dan push vuemhjcrm, vueidmcrm, atau keduanya,
+  dengan versi bisa dipilih (default 1.0.0)
+- Pasang tema klien lewat useLayout() di App.vue, supaya halaman login
+  juga ikut tema
+- Beri prefix per klien pada key tampilan di localStorage. MHJ tetap
+  tanpa prefix supaya pengaturan pengguna lama tidak hilang
+- Reset tampilan sekarang menghapus key di localStorage, jadi tampilan
+  kembali mengikuti tema build yang sedang jalan
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
